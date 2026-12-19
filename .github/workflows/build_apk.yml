@@ -34,6 +34,8 @@ jobs:
       - name: Build release APK
         working-directory: ecommerce_app
         run: |
+          sed -i '/^org\.gradle\.java\.home=/d' android/gradle.properties
+          sed -i 's/-Xmx8G/-Xmx4G/g' android/gradle.properties
           flutter build apk --release \
             --dart-define="API_BASE_URL=${{ inputs.api_base_url }}"
 
