@@ -3057,12 +3057,13 @@ public static class ErpBillingAndOrdersEndpoints
                         await slCmd.ExecuteNonQueryAsync(ct);
 
                         var imageUrl = Str(row, "imageUrl", "ImageUrl", "image_url", "image");
+                        Guid? importedMediaId = null;
                         var importedImages = Array.Empty<string>();
                         if (!string.IsNullOrWhiteSpace(imageUrl))
                         {
-                            var mediaId = await TryImportImageFromUrlAsync(conn, tenant.TenantId, pid, name, imageUrl, now, ct);
-                            if (mediaId.HasValue)
-                                importedImages = new[] { $"/api/images/{mediaId.Value}" };
+                            importedMediaId = await TryImportImageFromUrlAsync(conn, tenant.TenantId, pid, name, imageUrl, now, ct);
+                            if (importedMediaId.HasValue)
+                                importedImages = new[] { $"/api/images/{importedMediaId.Value}" };
                         }
                         var productSnapshot = new
                         {
@@ -3082,6 +3083,7 @@ public static class ErpBillingAndOrdersEndpoints
                             slug = ErpSql.Slug($"{name}-{sku}"),
                             description = Str(row, "description", "notes"),
                             images = importedImages,
+                            imageMediaId = importedMediaId?.ToString(),
                             family = string.IsNullOrWhiteSpace(itemStr) ? "Jewellery" : itemStr,
                             style = string.IsNullOrWhiteSpace(designStr) ? "Classic" : designStr,
                             audience = "All",
@@ -4537,11 +4539,18 @@ public static class ErpBillingAndOrdersEndpoints
         double? NetWeightMaxGrams = null,
         int? Quantity = null);
 
-    private static readonly HttpClient ExcelImageHttpClient = new()
+    private static readonly HttpClient ExcelImageHttpClient = CreateExcelImageHttpClient();
+
+    private static HttpClient CreateExcelImageHttpClient()
     {
-        Timeout = TimeSpan.FromSeconds(15),
-        MaxResponseContentBufferSize = 10 * 1024 * 1024,
-    };
+        var client = new HttpClient
+        {
+            Timeout = TimeSpan.FromSeconds(15),
+            MaxResponseContentBufferSize = 10 * 1024 * 1024,
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("OrnamentaERP/1.0");
+        return client;
+    }
 
     private static async Task<Guid?> TryImportImageFromUrlAsync(
         System.Data.Common.DbConnection conn,
