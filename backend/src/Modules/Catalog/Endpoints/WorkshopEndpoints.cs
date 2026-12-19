@@ -516,7 +516,7 @@ public static class WorkshopEndpoints
             CatalogDbContext db, ITenantContext tenant, ICurrentUser current, CancellationToken ct) =>
         {
             if (!current.IsAuthenticated) return Results.Unauthorized();
-            if (!current.IsInRole(Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
+            if (!current.IsInRole(Roles.Kaarigar, Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
                 return Results.Forbid();
             var kaarigar = (await ReadKaarigarsAsync(db, tenant.TenantId, ct))
                 .FirstOrDefault(k => k.UserId == current.UserId && k.IsActive);
@@ -531,7 +531,7 @@ public static class WorkshopEndpoints
         {
             if (!current.IsAuthenticated)
                 return Results.Unauthorized();
-            if (!current.IsInRole(Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
+            if (!current.IsInRole(Roles.Kaarigar, Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
                 return Results.Forbid();
             await ErpSchemaBootstrap.EnsureAsync(db, ct);
             var allOrders = await ReadWorkshopOrdersAsync(db, tenant.TenantId, null, null, ct);
@@ -557,7 +557,7 @@ public static class WorkshopEndpoints
             IAuditLog audit, IRealtimeEventPublisher realtime, CancellationToken ct) =>
         {
             if (!current.IsAuthenticated) return Results.Unauthorized();
-            if (!current.IsInRole(Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
+            if (!current.IsInRole(Roles.Kaarigar, Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
                 return Results.Forbid();
             var isSeller = current.IsInRole(Roles.SellerOwner, Roles.Admin);
             return await UpdateWorkshopOrderStatusCoreAsync(
@@ -570,7 +570,7 @@ public static class WorkshopEndpoints
             IAuditLog audit, IRealtimeEventPublisher realtime, CancellationToken ct) =>
         {
             if (!current.IsAuthenticated) return Results.Unauthorized();
-            if (!current.IsInRole(Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
+            if (!current.IsInRole(Roles.Kaarigar, Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
                 return Results.Forbid();
             var isSeller = current.IsInRole(Roles.SellerOwner, Roles.Admin);
             return await ConsumeWorkshopOrderCoreAsync(
@@ -583,7 +583,7 @@ public static class WorkshopEndpoints
             IAuditLog audit, IRealtimeEventPublisher realtime, CancellationToken ct) =>
         {
             if (!current.IsAuthenticated) return Results.Unauthorized();
-            if (!current.IsInRole(Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
+            if (!current.IsInRole(Roles.Kaarigar, Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
                 return Results.Forbid();
             var isSeller = current.IsInRole(Roles.SellerOwner, Roles.Admin);
             var items = req.Items ?? [];
@@ -611,7 +611,7 @@ public static class WorkshopEndpoints
             CatalogDbContext db, ITenantContext tenant, ICurrentUser current, CancellationToken ct) =>
         {
             if (!current.IsAuthenticated) return Results.Unauthorized();
-            if (!current.IsInRole(Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
+            if (!current.IsInRole(Roles.Kaarigar, Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
                 return Results.Forbid();
             var allLogs = await ReadConsumptionLogsAsync(db, tenant.TenantId, workshopOrderId, onlyUnstocked: false, ct);
             if (current.IsInRole(Roles.SellerOwner, Roles.Admin))
@@ -630,7 +630,7 @@ public static class WorkshopEndpoints
             CatalogDbContext db, ITenantContext tenant, ICurrentUser current, CancellationToken ct) =>
         {
             if (!current.IsAuthenticated) return Results.Unauthorized();
-            if (!current.IsInRole(Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
+            if (!current.IsInRole(Roles.Kaarigar, Roles.SellerStaff, Roles.SellerOwner, Roles.Admin))
                 return Results.Forbid();
             if (current.IsInRole(Roles.SellerOwner, Roles.Admin))
                 return Results.Ok(await ReadKaarigarPaymentsAsync(db, tenant.TenantId, null, ct));
@@ -1122,7 +1122,7 @@ public static class WorkshopEndpoints
         try
         {
             var userId = await ErpSql.EnsureIdentityUserAsync(
-                conn, tenant.TenantId, req.Name, req.Phone, req.Email, Roles.SellerStaff, ct, current.SellerId);
+                conn, tenant.TenantId, req.Name, req.Phone, req.Email, Roles.Kaarigar, ct, current.SellerId);
 
             var id = string.IsNullOrWhiteSpace(req.Id) ? $"K-{Guid.CreateVersion7():N}"[..16] : req.Id.Trim();
             var rateMinor = (long)Math.Round(req.RatePerGram * 100.0, MidpointRounding.AwayFromZero);

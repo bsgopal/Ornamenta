@@ -6,10 +6,11 @@ public static class Roles
     public const string Customer = "customer";
     public const string SellerOwner = "seller_owner";
     public const string SellerStaff = "seller_staff";
+    public const string Kaarigar = "kaarigar";
     public const string Admin = "admin";
     public const string Support = "support";
 
-    public static readonly string[] All = [Customer, SellerOwner, SellerStaff, Admin, Support];
+    public static readonly string[] All = [Customer, SellerOwner, SellerStaff, Kaarigar, Admin, Support];
     public static readonly string[] SellerRoles = [SellerOwner, SellerStaff];
 }
 

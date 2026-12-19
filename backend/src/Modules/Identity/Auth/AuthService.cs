@@ -35,11 +35,11 @@ public sealed class AuthService(
     IConfiguration configuration,
     ILogger<AuthService> logger)
 {
-    private static readonly string[] AllRoles = ["customer", "seller_owner", "seller_staff", "admin", "support"];
+    private static readonly string[] AllRoles = ["customer", "seller_owner", "seller_staff", "kaarigar", "admin", "support"];
 
     /// <summary>Privilege order — <c>Roles[0]</c> (and therefore the auth DTO's
     /// single <c>role</c>) is always the most privileged one the account holds.</summary>
-    private static readonly string[] RolePriority = ["admin", "seller_owner", "seller_staff", "support", "customer"];
+    private static readonly string[] RolePriority = ["admin", "seller_owner", "seller_staff", "kaarigar", "support", "customer"];
     private static readonly Lazy<string> DummyHash = new(() => new PasswordHasher().Hash(Guid.NewGuid().ToString()));
 
     private static TimeSpan LockoutWindow => TimeSpan.FromMinutes(15);
@@ -189,7 +189,8 @@ public sealed class AuthService(
             {
                 "customer" => roles.Contains("customer"),
                 "owner" or "seller_owner" => roles.Any(r => r is "seller_owner" or "admin" or "seller_staff"),
-                "kaarigar" or "seller_staff" => roles.Any(r => r is "seller_staff" or "seller_owner"),
+                "kaarigar" => roles.Any(r => r is "kaarigar" or "seller_staff" or "seller_owner"),
+                "seller_staff" => roles.Any(r => r is "seller_staff" or "seller_owner"),
                 _ => true
             };
             if (!allowed)
@@ -224,6 +225,7 @@ public sealed class AuthService(
         var role = request.Role?.Trim().ToLowerInvariant() switch
         {
             "customer" => "customer",
+            "kaarigar" => "kaarigar",
             "seller_owner" => "seller_owner",
             _ => "seller_staff"
         };

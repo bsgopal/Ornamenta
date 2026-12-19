@@ -563,6 +563,7 @@ static async Task EnsureBootstrapSuperAdminAsync(WebApplication app)
                     ('01a20224-fabd-7e26-984a-7ca377493578', 'seller_owner'),
                     ('01a20224-fabe-72bf-84b0-9b4bf702600e', 'admin'),
                     ('01a20224-fabe-74e1-947b-ba138611a763', 'seller_staff'),
+                    ('01a20224-fabe-7a01-9f00-112233445566', 'kaarigar'),
                     ('01a20224-fabe-7e65-a0f1-9fbe03123fbd', 'support')
                 ON CONFLICT (name) DO NOTHING;
                 """, ("tenantId", tenantId));

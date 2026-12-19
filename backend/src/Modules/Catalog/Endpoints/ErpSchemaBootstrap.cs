@@ -792,9 +792,14 @@ public static class ErpSchemaBootstrap
                         ON ordering.transport_stocks (tenant_id, customer_order_id)
                         WHERE customer_order_id IS NOT NULL;
 
+                    -- Ensure dedicated 'kaarigar' role exists.
+                    INSERT INTO identity.roles (id, name)
+                    VALUES ('01a20224-fabe-7a01-9f00-112233445566', 'kaarigar')
+                    ON CONFLICT (name) DO NOTHING;
+
                     -- Repair swapped roles from earlier Excel bulk imports:
                     -- ensure imported ERP customers have 'customer' (not accidental 'seller_staff'),
-                    -- and ensure imported kaarigars have 'seller_staff' (not accidental 'customer').
+                    -- and ensure imported kaarigars have 'kaarigar' (not accidental 'customer' or 'seller_staff').
                     INSERT INTO identity.user_roles (user_id, role_id)
                     SELECT DISTINCT ec.user_id, r.id
                     FROM ordering.erp_customers ec
@@ -808,31 +813,36 @@ public static class ErpSchemaBootstrap
                     WHERE ur.role_id = r.id
                       AND r.name = 'seller_staff'
                       AND ur.user_id IN (SELECT ec.user_id FROM ordering.erp_customers ec WHERE ec.user_id IS NOT NULL)
-                      AND ur.user_id NOT IN (SELECT k.user_id FROM workshop.kaarigars k WHERE k.user_id IS NOT NULL)
                       AND ur.user_id NOT IN (
                           SELECT ur2.user_id FROM identity.user_roles ur2
                           JOIN identity.roles r2 ON r2.id = ur2.role_id
                           WHERE r2.name IN ('admin', 'seller_owner', 'support')
+                      )
+                      AND ur.user_id NOT IN (
+                          SELECT sp.user_id FROM identity.staff_permissions sp WHERE sp.is_active = true
                       );
 
                     INSERT INTO identity.user_roles (user_id, role_id)
                     SELECT DISTINCT k.user_id, r.id
                     FROM workshop.kaarigars k
                     CROSS JOIN identity.roles r
-                    WHERE r.name = 'seller_staff'
+                    WHERE r.name = 'kaarigar'
                       AND k.user_id IS NOT NULL
                     ON CONFLICT DO NOTHING;
 
                     DELETE FROM identity.user_roles ur
                     USING identity.roles r
                     WHERE ur.role_id = r.id
-                      AND r.name = 'customer'
+                      AND r.name IN ('customer', 'seller_staff')
                       AND ur.user_id IN (SELECT k.user_id FROM workshop.kaarigars k WHERE k.user_id IS NOT NULL)
                       AND ur.user_id NOT IN (SELECT ec.user_id FROM ordering.erp_customers ec WHERE ec.user_id IS NOT NULL)
                       AND ur.user_id NOT IN (
                           SELECT ur2.user_id FROM identity.user_roles ur2
                           JOIN identity.roles r2 ON r2.id = ur2.role_id
                           WHERE r2.name IN ('admin', 'seller_owner', 'support')
+                      )
+                      AND ur.user_id NOT IN (
+                          SELECT sp.user_id FROM identity.staff_permissions sp WHERE sp.is_active = true
                       );
                     """;
                 await cmd.ExecuteNonQueryAsync(ct);
