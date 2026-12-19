@@ -2851,7 +2851,7 @@ public static class ErpBillingAndOrdersEndpoints
                         var phone = Str(row, "phone", "Phone", "mobile");
                         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(phone))
                             throw new Exception("Name and Phone are required.");
-                        var userId = await ErpSql.EnsureIdentityUserAsync(conn, tenant.TenantId, name, phone, Str(row, "email", "Email"), Roles.SellerStaff, ct);
+                        var userId = await ErpSql.EnsureIdentityUserAsync(conn, tenant.TenantId, name, phone, Str(row, "email", "Email"), Roles.Customer, ct);
                         var customerId = Guid.CreateVersion7();
                         var email = Str(row, "email", "Email");
                         var firmName = Str(row, "firmName", "FirmName");
@@ -2898,7 +2898,7 @@ public static class ErpBillingAndOrdersEndpoints
                         var phone = Str(row, "phone", "Phone", "mobile");
                         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(phone))
                             throw new Exception("Name and Phone are required.");
-                        var userId = await ErpSql.EnsureIdentityUserAsync(conn, tenant.TenantId, name, phone, Str(row, "email", "Email"), Roles.Customer, ct);
+                        var userId = await ErpSql.EnsureIdentityUserAsync(conn, tenant.TenantId, name, phone, Str(row, "email", "Email"), Roles.SellerStaff, ct);
                         var kaarigarId = $"K-{Guid.CreateVersion7():N}"[..16];
                         var email = Str(row, "email", "Email");
                         var workshopName = Str(row, "workshopName", "Workshop");
