@@ -3053,6 +3053,15 @@ public static class ErpBillingAndOrdersEndpoints
                         ErpSql.AddParam(slCmd, "pid", pid);
                         ErpSql.AddParam(slCmd, "now", now);
                         await slCmd.ExecuteNonQueryAsync(ct);
+
+                        var imageUrl = Str(row, "imageUrl", "ImageUrl", "image_url", "image");
+                        var importedImages = Array.Empty<string>();
+                        if (!string.IsNullOrWhiteSpace(imageUrl))
+                        {
+                            var mediaId = await TryImportImageFromUrlAsync(conn, tenant.TenantId, pid, name, imageUrl, now, ct);
+                            if (mediaId.HasValue)
+                                importedImages = new[] { $"/api/images/{mediaId.Value}" };
+                        }
                         var productSnapshot = new
                         {
                             id = pid,
@@ -3070,7 +3079,7 @@ public static class ErpBillingAndOrdersEndpoints
                             ownerId = sellerId.ToString(),
                             slug = ErpSql.Slug($"{name}-{sku}"),
                             description = Str(row, "description", "notes"),
-                            images = Array.Empty<string>(),
+                            images = importedImages,
                             family = string.IsNullOrWhiteSpace(itemStr) ? "Jewellery" : itemStr,
                             style = string.IsNullOrWhiteSpace(designStr) ? "Classic" : designStr,
                             audience = "All",
@@ -4525,6 +4534,83 @@ public static class ErpBillingAndOrdersEndpoints
         double? NetWeightMinGrams = null,
         double? NetWeightMaxGrams = null,
         int? Quantity = null);
+
+    private static readonly HttpClient ExcelImageHttpClient = new()
+    {
+        Timeout = TimeSpan.FromSeconds(15),
+        MaxResponseContentBufferSize = 10 * 1024 * 1024,
+    };
+
+    private static async Task<Guid?> TryImportImageFromUrlAsync(
+        System.Data.Common.DbConnection conn,
+        Guid tenantId,
+        Guid productId,
+        string altText,
+        string rawUrl,
+        DateTime now,
+        CancellationToken ct)
+    {
+        try
+        {
+            var trimmed = rawUrl.Trim();
+            if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                return null;
+
+            using var resp = await ExcelImageHttpClient.GetAsync(uri, ct);
+            if (!resp.IsSuccessStatusCode) return null;
+
+            var bytes = await resp.Content.ReadAsByteArrayAsync(ct);
+            if (bytes.Length == 0 || bytes.Length > 10 * 1024 * 1024) return null;
+
+            var contentType = resp.Content.Headers.ContentType?.MediaType;
+            if (string.IsNullOrWhiteSpace(contentType) || !contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+                contentType = "image/jpeg";
+
+            var ext = contentType.ToLowerInvariant() switch
+            {
+                "image/png" => ".png",
+                "image/webp" => ".webp",
+                "image/gif" => ".gif",
+                _ => ".jpg",
+            };
+            var mediaId = Guid.CreateVersion7();
+            var filename = $"{ErpSql.Slug(altText)}-{mediaId.ToString("N")[..8]}{ext}";
+
+            await using var mCmd = conn.CreateCommand();
+            mCmd.CommandText = """
+                INSERT INTO catalog.binary_media (id, tenant_id, data, content_type, filename, alt, size_bytes, created_at)
+                VALUES (@id, @t, @data, @ct, @fn, @alt, @sz, @now);
+                """;
+            ErpSql.AddParam(mCmd, "id", mediaId);
+            ErpSql.AddParam(mCmd, "t", tenantId);
+            ErpSql.AddParam(mCmd, "data", bytes);
+            ErpSql.AddParam(mCmd, "ct", contentType);
+            ErpSql.AddParam(mCmd, "fn", filename);
+            ErpSql.AddParam(mCmd, "alt", altText ?? "");
+            ErpSql.AddParam(mCmd, "sz", (long)bytes.Length);
+            ErpSql.AddParam(mCmd, "now", now);
+            await mCmd.ExecuteNonQueryAsync(ct);
+
+            await using var piCmd = conn.CreateCommand();
+            piCmd.CommandText = """
+                INSERT INTO catalog.product_images (id, product_id, media_id, position, alt)
+                VALUES (@id, @pid, @mid, 0, @alt);
+                """;
+            ErpSql.AddParam(piCmd, "id", Guid.CreateVersion7());
+            ErpSql.AddParam(piCmd, "pid", productId);
+            ErpSql.AddParam(piCmd, "mid", mediaId);
+            ErpSql.AddParam(piCmd, "alt", altText ?? "");
+            await piCmd.ExecuteNonQueryAsync(ct);
+
+            return mediaId;
+        }
+        catch
+        {
+            // Keep stock import resilient if a single external image URL fails.
+            return null;
+        }
+    }
 
     private sealed record UpdateCustomOrderStatusRequest(
         string Status,

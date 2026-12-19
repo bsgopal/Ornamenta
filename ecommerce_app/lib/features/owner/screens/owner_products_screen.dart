@@ -288,6 +288,7 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
                 'LiveValuation',
                 'HSNCode',
                 'HUID',
+                'ImageUrl',
               ],
               exportRowsBuilder: () => rows
                   .map(
@@ -310,6 +311,9 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
                       (erp.currentStockValuation(r) ?? r.price).toStringAsFixed(2),
                       r.hsnCode,
                       r.huid,
+                      r.imageMediaId == null || r.imageMediaId!.isEmpty
+                          ? ''
+                          : '/api/images/${r.imageMediaId}',
                     ],
                   )
                   .toList(),
