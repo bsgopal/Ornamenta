@@ -3051,7 +3051,7 @@ public static class ErpBillingAndOrdersEndpoints
                         await pCmd.ExecuteNonQueryAsync(ct);
 
                         await using var slCmd = conn.CreateCommand();
-                        slCmd.CommandText = "INSERT INTO catalog.stock_levels (product_id, track_inventory, on_hand, reserved, updated_at) VALUES (@pid, true, 1, 0, @now) ON CONFLICT (product_id) DO NOTHING;";
+                        slCmd.CommandText = "INSERT INTO catalog.stock_levels (product_id, track_inventory, on_hand, reserved, low_stock_threshold, updated_at) VALUES (@pid, true, 1, 0, 0, @now) ON CONFLICT (product_id) DO NOTHING;";
                         ErpSql.AddParam(slCmd, "pid", pid);
                         ErpSql.AddParam(slCmd, "now", now);
                         await slCmd.ExecuteNonQueryAsync(ct);
