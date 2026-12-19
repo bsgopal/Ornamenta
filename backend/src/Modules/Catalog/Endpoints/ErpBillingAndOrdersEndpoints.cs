@@ -2993,8 +2993,9 @@ public static class ErpBillingAndOrdersEndpoints
                         await using var pCmd = conn.CreateCommand();
                         pCmd.CommandText = """
                             INSERT INTO catalog.products (
-                                id, tenant_id, seller_id, brand_id, category_id, sku, slug, name, description,
-                                pricing_mode, price_minor, mrp_minor, currency, hsn_code, status,
+                                id, tenant_id, seller_id, brand_id, category_id, sku, slug, name, seo_title, description,
+                                pricing_mode, price_minor, mrp_minor, price_usd_minor, hsn_code, status,
+                                minimum_order_quantity, delivery_days, rating_sum, review_count,
                                 family, style, audience, occasions, highlights, search_text,
                                 metal, purity, gross_weight_mg, net_weight_mg,
                                 making_charge_kind, making_charge_value, stone_value_minor,
@@ -3002,8 +3003,9 @@ public static class ErpBillingAndOrdersEndpoints
                                 stone_weight_mg, wastage_percent, stock_status,
                                 batch_id, batch_number, created_by_user_id, created_by_name, huid, created_at, updated_at
                             ) VALUES (
-                                @id, @t, @sel, @bid, @cid, @sku, @slug, @name, @desc,
-                                @pmode, @up, @up, 'INR', @hsn, 'draft',
+                                @id, @t, @sel, @bid, @cid, @sku, @slug, @name, @name, @desc,
+                                @pmode, @up, @up, 0, @hsn, 'draft',
+                                1, 7, 0, 0,
                                 @fam, @sty, 'All', ARRAY[]::text[], ARRAY[]::text[], @stxt,
                                 @met, @pur, @gmg, @nmg,
                                 'per_gram', @mc, @sc,
