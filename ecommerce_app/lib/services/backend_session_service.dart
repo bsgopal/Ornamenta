@@ -109,7 +109,7 @@ class BackendSessionService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode({'phone': e164Phone, 'role': backendRole}),
           )
-          .timeout(const Duration(seconds: 6));
+          .timeout(ApiConstants.timeout);
       if (resp.statusCode == 200 || resp.statusCode == 202) {
         final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
         return (
@@ -167,7 +167,7 @@ class BackendSessionService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode({'phone': e164Phone, 'code': code}),
           )
-          .timeout(const Duration(seconds: 8));
+          .timeout(ApiConstants.timeout);
       if (resp.statusCode == 200 || resp.statusCode == 201) {
         await _saveTokenResponse(
           resp.body,
@@ -229,7 +229,7 @@ class BackendSessionService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode(regBody),
           )
-          .timeout(const Duration(seconds: 6));
+          .timeout(ApiConstants.timeout);
 
       if (regResp.statusCode == 200 || regResp.statusCode == 201) {
         await _saveTokenResponse(
@@ -277,7 +277,7 @@ class BackendSessionService {
               'role': role,
             }),
           )
-          .timeout(const Duration(seconds: 6));
+          .timeout(ApiConstants.timeout);
       if (resp.statusCode < 200 || resp.statusCode >= 300) {
         // Loud, not silent: the row never reached PostgreSQL, so the caller
         // must be able to tell the user rather than showing a phantom record.
@@ -414,7 +414,7 @@ class BackendSessionService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode({'refreshToken': refresh}),
           )
-          .timeout(const Duration(seconds: 8));
+          .timeout(ApiConstants.timeout);
       if (resp.statusCode == 200) {
         return _saveTokenResponse(resp.body, role);
       }
@@ -563,7 +563,7 @@ class BackendSessionService {
               headers: const {'Content-Type': 'application/json'},
               body: jsonEncode({'identifier': candidateId, 'password': primaryPassword}),
             )
-            .timeout(const Duration(seconds: 6));
+            .timeout(ApiConstants.timeout);
 
         if (loginResp.statusCode == 200) {
           return await _saveTokenResponse(
@@ -613,7 +613,7 @@ class BackendSessionService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode(regBody),
           )
-          .timeout(const Duration(seconds: 6));
+          .timeout(ApiConstants.timeout);
 
       if (regResp.statusCode == 200 || regResp.statusCode == 201) {
         return await _saveTokenResponse(
@@ -655,7 +655,7 @@ class BackendSessionService {
                 if (isOwner) 'stateCode': 'TS',
               }),
             )
-            .timeout(const Duration(seconds: 6));
+            .timeout(ApiConstants.timeout);
         if (syncRegResp.statusCode == 200 || syncRegResp.statusCode == 201) {
           return await _saveTokenResponse(
             syncRegResp.body,
@@ -740,7 +740,7 @@ class BackendSessionService {
               headers: {'Content-Type': 'application/json'},
               body: jsonEncode(body),
             )
-            .timeout(const Duration(seconds: 8));
+            .timeout(ApiConstants.timeout);
         if (resp.statusCode == 200) {
           final parsed = Map<String, dynamic>.from(jsonDecode(resp.body) as Map);
           await TokenManager.saveToken(
