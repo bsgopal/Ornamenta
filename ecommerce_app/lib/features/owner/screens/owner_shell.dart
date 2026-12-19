@@ -561,7 +561,13 @@ class _OwnerShellState extends State<OwnerShell> {
                   topBar,
                   const _DbSyncBanner(),
                   _OwnerRealtimeAlertBanner(onNavigate: (path) => context.go(path)),
-                  Expanded(child: child),
+                  Expanded(
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeTop: true,
+                      child: child,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -577,7 +583,13 @@ class _OwnerShellState extends State<OwnerShell> {
           topBar,
           const _DbSyncBanner(),
           _OwnerRealtimeAlertBanner(onNavigate: (path) => context.go(path)),
-          Expanded(child: child),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: child,
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -1032,14 +1044,20 @@ class _OwnerTopHeader extends StatelessWidget {
         final compactHeader = availableW < 540;
         final veryTight = availableW < 360;
 
-        return Container(
-          height: 56,
-          padding: EdgeInsets.symmetric(horizontal: compactHeader ? 10 : 18),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: const Border(bottom: BorderSide(color: AppPalette.divider)),
-          ),
-          child: Row(
+        return ColoredBox(
+          color: Theme.of(context).colorScheme.surface,
+          child: SafeArea(
+            bottom: false,
+            child: Container(
+              height: 56,
+              padding: EdgeInsets.symmetric(horizontal: compactHeader ? 10 : 18),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                border: const Border(
+                  bottom: BorderSide(color: AppPalette.divider),
+                ),
+              ),
+              child: Row(
             children: [
               if (!compactHeader && companyName.isNotEmpty) ...[
                 ConstrainedBox(
@@ -1227,6 +1245,8 @@ class _OwnerTopHeader extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
           ),
         );
       },
