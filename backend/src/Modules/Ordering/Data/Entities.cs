@@ -113,6 +113,12 @@ public class Order
     public long RoundOffMinor { get; set; }
     public long TotalMinor { get; set; }
     public string? CancelledReason { get; set; }
+    /// <summary>
+    /// True when at least one line could not be fully reserved and ships on
+    /// restock (design §6.37 backorder). The order is still placed and paid
+    /// normally — the shop fulfills the shortfall when stock returns.
+    /// </summary>
+    public bool AwaitingStock { get; set; }
     public DateTime PlacedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     public uint Xmin { get; set; }
@@ -141,6 +147,8 @@ public class OrderItem
     public long DiscountMinor { get; set; } // allocated share of the coupon
     public int TaxRateBps { get; set; }
     public long TaxMinor { get; set; }
+    /// <summary>Customer line-level cancellation (design §6.5) — stock is released per line.</summary>
+    public bool Cancelled { get; set; }
     /// <summary>weight_based: {rate, karat, netWeightMg, making, stones, rateAt} (design §5.3).</summary>
     public string? PricingSnapshot { get; set; }
 }
@@ -209,4 +217,62 @@ public class OrderReturn
     public long RefundMinor { get; set; }
     public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
     public DateTime? ResolvedAt { get; set; }
+}
+
+/// <summary>Customer custom order status (matches Flutter CustomOrderStatus enum).</summary>
+public enum CustomOrderStatus
+{
+    [PgName("draft")] Draft,
+    [PgName("submitted")] Submitted,
+    [PgName("under_review")] UnderReview,
+    [PgName("approved")] Approved,
+    [PgName("rejected")] Rejected,
+    [PgName("converted_to_shop_order")] ConvertedToShopOrder
+}
+
+/// <summary>Customer-created custom order for bespoke jewellery.</summary>
+public class CustomOrder
+{
+    public Guid Id { get; set; }
+    public string CustomOrderNumber { get; set; } = null!; // 'CORD-YYMMDD-NNNN'
+    public Guid TenantId { get; set; }
+    public Guid CustomerId { get; set; }
+    public string CustomerName { get; set; } = null!;
+    public string CustomerPhone { get; set; } = null!;
+    public CustomOrderStatus Status { get; set; } = CustomOrderStatus.Draft;
+    public string? ReviewNotes { get; set; }
+    public long? EstimatedTotalMinor { get; set; }
+    public DateTime? ExpectedDeliveryDate { get; set; }
+    public Guid? ReviewedBy { get; set; }
+    public DateTime? ReviewedAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public Guid? AssignedShopOrderId { get; set; }
+
+    public List<CustomOrderItem> Items { get; set; } = [];
+}
+
+/// <summary>Line item within a custom order.</summary>
+public class CustomOrderItem
+{
+    public Guid Id { get; set; }
+    public Guid CustomOrderId { get; set; }
+    public CustomOrder? CustomOrder { get; set; }
+    public string ItemName { get; set; } = null!;
+    public string? Category { get; set; }
+    public string? Metal { get; set; }
+    public string? Purity { get; set; }
+    public string? DesignReference { get; set; }
+    public string? DesignImagesJson { get; set; } // JSON array of image URLs/keys
+    public string? DesignVideosJson { get; set; } // JSON array of video URLs/keys
+    public double? GrossWeightGrams { get; set; }
+    public double? NetWeightGrams { get; set; }
+    public string? StoneDetails { get; set; }
+    public double? StoneWeightGrams { get; set; }
+    public int? StoneCount { get; set; }
+    public double? MakingCharges { get; set; }
+    public double? StoneCharges { get; set; }
+    public double? EstimatedRatePerGram { get; set; }
+    public double? EstimatedTotal { get; set; }
+    public string? Notes { get; set; }
 }

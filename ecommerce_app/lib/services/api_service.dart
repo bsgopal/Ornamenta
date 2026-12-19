@@ -1,10 +1,14 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:http/http.dart' as http;
+
+import '../core/net/authed_client.dart';
 import '../utils/token_manager.dart';
 import 'api_constants.dart';
+import 'backend_session_service.dart';
 
 class ApiService {
-  final http.Client _client = http.Client();
+  final http.Client _client = AuthedClient();
 
   Future<Map<String, dynamic>> login(String email, String password) async {
     final uri = Uri.parse('${ApiConstants.baseUrl}/api/v1/auth/login');
@@ -41,7 +45,8 @@ class ApiService {
   }
 
   Future<Map<String, dynamic>?> getMe() async {
-    final token = await TokenManager.getToken();
+    final token =
+        TokenManager.getToken() ?? await BackendSessionService.ensureFreshToken();
     if (token == null) return null;
     final uri = Uri.parse('${ApiConstants.baseUrl}/api/v1/me');
     final response = await _client.get(uri, headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 30));
@@ -77,13 +82,31 @@ class ApiService {
     return null;
   }
 
-  Future<Map<String, dynamic>> placeOrder(Map<String, dynamic> orderData) async {
-    final token = await TokenManager.getToken();
+  static String _generateIdempotencyKey() {
+    final rng = math.Random.secure();
+    String hex(int count) => List.generate(
+      count,
+      (_) => rng.nextInt(16).toRadixString(16),
+    ).join();
+    final variant = (8 + rng.nextInt(4)).toRadixString(16);
+    return '${hex(8)}-${hex(4)}-4${hex(3)}-$variant${hex(3)}-${hex(12)}';
+  }
+
+  Future<Map<String, dynamic>> placeOrder(
+    Map<String, dynamic> orderData, {
+    String? idempotencyKey,
+  }) async {
+    final token =
+        TokenManager.getToken() ?? await BackendSessionService.ensureFreshToken();
     if (token == null) throw Exception('No authentication token');
     final uri = Uri.parse('${ApiConstants.baseUrl}/api/v1/orders');
     final response = await _client.post(
       uri,
-      headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+        'Idempotency-Key': idempotencyKey ?? _generateIdempotencyKey(),
+      },
       body: jsonEncode(orderData),
     ).timeout(const Duration(seconds: 30));
     if (response.statusCode == 201) {

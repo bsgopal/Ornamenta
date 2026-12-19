@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../core/responsive.dart';
 
 class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
@@ -13,6 +14,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   final double? elevation;
   final Widget? bottom;
   final double? bottomHeight;
+  final double? titleSpacing;
 
   const AppBarWidget({
     super.key,
@@ -27,6 +29,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     this.elevation = 0,
     this.bottom,
     this.bottomHeight,
+    this.titleSpacing,
   });
 
   @override
@@ -34,41 +37,112 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     kToolbarHeight + (bottom != null ? (bottomHeight ?? 56) : 0),
   );
 
-  @override
-  Widget build(BuildContext context) {
+  ThemeData _barTheme(BuildContext context, Color bg, Color fg) {
     final theme = Theme.of(context);
-
-    return AppBar(
-      title: Text(
-        title,
-        style: TextStyle(
-          fontSize: Responsive.fontSize(context, mobile: 18, tablet: 20, desktop: 22),
-          fontWeight: FontWeight.w600,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+    if (bg.computeLuminance() > 0.5) return theme;
+    // Keep popup menus/dropdowns opened from dark headers light-surfaced, while
+    // giving TabBar labels and action buttons crisp contrast on #4A0E17/black.
+    const champagnePill = Color(0xFFF4EAD4);
+    const goldIndicator = Color(0xFFF3DFA2);
+    return theme.copyWith(
+      tabBarTheme: theme.tabBarTheme.copyWith(
+        labelColor: fg,
+        unselectedLabelColor: fg.withValues(alpha: 0.78),
+        indicatorColor: goldIndicator,
+        dividerColor: Colors.transparent,
+        overlayColor: WidgetStatePropertyAll(fg.withValues(alpha: 0.12)),
       ),
-      leading: leading ?? (showBack ? _buildBackButton(context) : null),
-      actions: actions,
-      backgroundColor: backgroundColor ?? theme.primaryColor,
-      foregroundColor: foregroundColor ?? Colors.white,
-      centerTitle: centerTitle,
-      elevation: elevation,
-      bottom: bottom != null
-          ? PreferredSize(
-              preferredSize: Size.fromHeight(bottomHeight ?? 56),
-              child: bottom!,
-            )
-          : null,
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: fg,
+          iconColor: fg,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: fg,
+          iconColor: fg,
+          side: BorderSide(color: fg.withValues(alpha: 0.55)),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: champagnePill,
+          foregroundColor: bg,
+          iconColor: bg,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(foregroundColor: fg),
+      ),
     );
   }
 
-  Widget? _buildBackButton(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final effectiveBg = backgroundColor ?? theme.primaryColor;
+    final effectiveFg = foregroundColor ??
+        (effectiveBg.computeLuminance() > 0.5 ? Colors.black : Colors.white);
+
+    return Theme(
+      data: _barTheme(context, effectiveBg, effectiveFg),
+      child: AppBar(
+        title: Text(
+          title,
+          style: TextStyle(
+            fontSize: Responsive.fontSize(context, mobile: 18, tablet: 20, desktop: 22),
+            fontWeight: FontWeight.w600,
+            color: effectiveFg,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        leading: leading ?? (showBack ? _buildBackButton(context, effectiveFg) : null),
+        actions: actions,
+        backgroundColor: effectiveBg,
+        foregroundColor: effectiveFg,
+        iconTheme: IconThemeData(color: effectiveFg, size: 22),
+        actionsIconTheme: IconThemeData(color: effectiveFg, size: 22),
+        centerTitle: centerTitle,
+        elevation: elevation,
+        titleSpacing: titleSpacing,
+        bottom: bottom != null
+            ? PreferredSize(
+                preferredSize: Size.fromHeight(bottomHeight ?? 56),
+                child: bottom!,
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget? _buildBackButton(BuildContext context, Color foreground) {
     if (!showBack) return null;
 
     return IconButton(
-      icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-      onPressed: onBackPressed ?? () => Navigator.of(context).pop(),
+      icon: Icon(Icons.arrow_back_ios_new, size: 20, color: foreground),
+      tooltip: 'Back',
+      onPressed: onBackPressed ??
+          () {
+            final router = GoRouter.maybeOf(context);
+            if (router != null) {
+              if (router.canPop()) {
+                router.pop();
+                return;
+              }
+              final path = router.routeInformationProvider.value.uri.path;
+              if (path.startsWith('/owner')) {
+                router.go('/owner');
+              } else if (path.startsWith('/kaarigar')) {
+                router.go('/kaarigar');
+              } else {
+                router.go('/app');
+              }
+              return;
+            }
+            Navigator.of(context).maybePop();
+          },
     );
   }
 }
@@ -155,13 +229,41 @@ class SliverAppBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverAppBar(
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      actions: actions,
-      flexibleSpace: flexibleSpace,
-      expandedHeight: expandedHeight,
-      pinned: pinned,
-      floating: floating,
+    final theme = Theme.of(context);
+    final effectiveBg = theme.primaryColor;
+    final effectiveFg =
+        effectiveBg.computeLuminance() > 0.5 ? Colors.black : Colors.white;
+    return Theme(
+      data: effectiveBg.computeLuminance() > 0.5
+          ? theme
+          : theme.copyWith(
+              textButtonTheme: TextButtonThemeData(
+                style: TextButton.styleFrom(
+                  foregroundColor: effectiveFg,
+                  iconColor: effectiveFg,
+                ),
+              ),
+              iconButtonTheme: IconButtonThemeData(
+                style: IconButton.styleFrom(foregroundColor: effectiveFg),
+              ),
+            ),
+      child: SliverAppBar(
+        title: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: effectiveFg),
+        ),
+        actions: actions,
+        flexibleSpace: flexibleSpace,
+        expandedHeight: expandedHeight,
+        pinned: pinned,
+        floating: floating,
+        backgroundColor: effectiveBg,
+        foregroundColor: effectiveFg,
+        iconTheme: IconThemeData(color: effectiveFg, size: 22),
+        actionsIconTheme: IconThemeData(color: effectiveFg, size: 22),
+      ),
     );
   }
 }

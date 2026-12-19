@@ -25,6 +25,13 @@ public sealed class CatalogModule : IModule
     public void MapModule(IEndpointRouteBuilder endpoints)
     {
         endpoints.MapCatalogEndpoints();
-        // Catalog endpoints are added in Step 5 (design §7.2).
+        endpoints.MapMasterDataEndpoints();
+        endpoints.MapUserPrefsEndpoints();
+        endpoints.MapCompanySettingsEndpoints();
+        endpoints.MapWorkshopEndpoints();
+        endpoints.MapErpBillingAndOrdersEndpoints();
+        endpoints.MapTransportStockEndpoints();
+        endpoints.MapPromotionNotificationEndpoints();
+        endpoints.MapMediaLibraryEndpoints();
     }
 }

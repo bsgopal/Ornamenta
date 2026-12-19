@@ -23,6 +23,8 @@ public class OrderingDbContext : DbContext, IEnlistedDbContext
     public DbSet<Shipment> Shipments => Set<Shipment>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<OrderReturn> OrderReturns => Set<OrderReturn>();
+    public DbSet<CustomOrder> CustomOrders => Set<CustomOrder>();
+    public DbSet<CustomOrderItem> CustomOrderItems => Set<CustomOrderItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -98,7 +100,7 @@ public class OrderingDbContext : DbContext, IEnlistedDbContext
             e.ToTable("orders");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).ValueGeneratedNever();
-            e.Property(x => x.OrderNumber).HasMaxLength(30);
+            e.Property(x => x.OrderNumber).HasMaxLength(120);
             e.Property(x => x.Status).HasDefaultValue(OrderStatus.Placed);
             e.Property(x => x.PaymentStatus).HasMaxLength(30);
             e.Property(x => x.PaymentMethod).HasMaxLength(20);
@@ -202,5 +204,75 @@ public class OrderingDbContext : DbContext, IEnlistedDbContext
             e.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.OrderItem).WithMany().HasForeignKey(x => x.OrderItemId).OnDelete(DeleteBehavior.Restrict);
         });
+
+        modelBuilder.Entity<CustomOrder>(e =>
+        {
+            e.ToTable("custom_orders");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.CustomOrderNumber).HasMaxLength(120);
+            e.Property(x => x.CustomerName).HasMaxLength(300);
+            e.Property(x => x.CustomerPhone).HasMaxLength(30);
+            e.Property(x => x.Status)
+                .HasConversion(
+                    v => CustomOrderStatusMap.ToDb(v),
+                    v => CustomOrderStatusMap.FromDb(v))
+                .HasColumnType("text")
+                .HasDefaultValue(CustomOrderStatus.Draft);
+            e.Property(x => x.ReviewNotes).HasMaxLength(2000);
+            e.Property(x => x.CreatedAt).HasDefaultValueSql("now()");
+            e.Property(x => x.UpdatedAt).HasDefaultValueSql("now()");
+
+            e.HasCheckConstraint("ck_custom_orders_status",
+                "status in ('draft','submitted','under_review','approved','rejected','converted_to_shop_order')");
+
+            e.HasIndex(x => x.CustomOrderNumber).IsUnique();
+            e.HasIndex(x => new { x.CustomerId, x.CreatedAt, x.Id })
+                .IsDescending(false, true, true)
+                .HasDatabaseName("ix_custom_orders_customer");
+            e.HasIndex(x => new { x.TenantId, x.Status });
+            e.HasQueryFilter(x => x.TenantId == _tenantId);
+        });
+
+        modelBuilder.Entity<CustomOrderItem>(e =>
+        {
+            e.ToTable("custom_order_items");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.ItemName).HasMaxLength(300);
+            e.Property(x => x.Category).HasMaxLength(100);
+            e.Property(x => x.Metal).HasMaxLength(50);
+            e.Property(x => x.Purity).HasMaxLength(50);
+            e.Property(x => x.DesignReference).HasMaxLength(500);
+            e.Property(x => x.DesignImagesJson).HasColumnType("text");
+            e.Property(x => x.DesignVideosJson).HasColumnType("text");
+            e.Property(x => x.StoneDetails).HasMaxLength(500);
+            e.Property(x => x.Notes).HasMaxLength(2000);
+            e.HasIndex(x => x.CustomOrderId);
+            e.HasOne(x => x.CustomOrder).WithMany(o => o.Items).HasForeignKey(x => x.CustomOrderId).OnDelete(DeleteBehavior.Cascade);
+        });
     }
+}
+
+internal static class CustomOrderStatusMap
+{
+    public static string ToDb(CustomOrderStatus status) => status switch
+    {
+        CustomOrderStatus.Submitted => "submitted",
+        CustomOrderStatus.UnderReview => "under_review",
+        CustomOrderStatus.Approved => "approved",
+        CustomOrderStatus.Rejected => "rejected",
+        CustomOrderStatus.ConvertedToShopOrder => "converted_to_shop_order",
+        _ => "draft"
+    };
+
+    public static CustomOrderStatus FromDb(string? value) => value switch
+    {
+        "submitted" => CustomOrderStatus.Submitted,
+        "under_review" => CustomOrderStatus.UnderReview,
+        "approved" => CustomOrderStatus.Approved,
+        "rejected" => CustomOrderStatus.Rejected,
+        "converted_to_shop_order" => CustomOrderStatus.ConvertedToShopOrder,
+        _ => CustomOrderStatus.Draft
+    };
 }

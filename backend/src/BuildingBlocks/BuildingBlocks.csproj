@@ -13,7 +13,8 @@
     <PackageReference Include="StackExchange.Redis" />
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="AWSSDK.S3" />
-    <PackageReference Include="SixLabors.ImageSharp" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <PackageReference Include="Dapper" />
   </ItemGroup>
 

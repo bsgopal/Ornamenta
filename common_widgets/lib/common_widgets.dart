@@ -11,4 +11,6 @@ export 'widgets/category_carousel.dart';
 export 'widgets/color_picker_sheet.dart';
 export 'widgets/navigation_shell.dart';
 export 'widgets/product_image_carousel.dart';
+export 'widgets/product_video_player.dart';
+export 'widgets/searchable_combo_box.dart';
 export 'widgets/skeleton.dart';

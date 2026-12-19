@@ -8,17 +8,23 @@ using BuildingBlocks.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace BuildingBlocks.Media;
 
 public sealed class MediaOptions
 {
     public int[] Widths { get; set; } = [400, 800, 1600];
-    public long MaxBytes { get; set; } = 10 * 1024 * 1024;
+    public long MaxBytes { get; set; } = 50 * 1024 * 1024;
     public long MaxPixels { get; set; } = 50_000_000; // decompression-bomb guard
-    public string[] AllowedContentTypes { get; set; } = ["image/jpeg", "image/png", "image/webp"];
+    public string[] AllowedContentTypes { get; set; } =
+    [
+        "image/jpeg", "image/jpg", "image/png", "image/webp",
+        "image/gif", "image/avif", "image/svg+xml", "image/bmp",
+        "image/x-icon", "image/heic", "image/heif",
+        "video/mp4", "video/webm", "video/quicktime",
+        "video/x-msvideo", "video/x-m4v"
+    ];
     public string[] AllowedPurposes { get; set; } = ["product", "category", "hero", "collection", "invoice", "kyc"];
 }
 
@@ -101,24 +107,47 @@ public sealed class MediaService(
             asset.Sha256 = SHA256.HashData(source.ToArray());
             source.Position = 0;
 
-            Image image;
-            try
+            var ctype = (asset.ContentType ?? "").Trim().ToLowerInvariant();
+            var isPassthrough = ctype.StartsWith("video/", StringComparison.OrdinalIgnoreCase) ||
+                ctype is "image/gif" or "image/avif" or "image/svg+xml" or "image/heic" or "image/heif";
+            if (isPassthrough)
             {
-                image = Image.Load(source);
-            }
-            catch (UnknownImageFormatException)
-            {
-                throw DomainException.Validation("content_type", "The uploaded file is not a supported image.");
+                var publicUrl = asset.IsPrivate ? asset.StorageKey : storage.GetPublicUrl(asset.StorageKey);
+                var passthroughVariants = new Dictionary<string, string>
+                {
+                    ["original"] = publicUrl,
+                    ["thumb"] = publicUrl,
+                    ["medium"] = publicUrl,
+                    ["large"] = publicUrl,
+                };
+                asset.Variants = JsonSerializer.Serialize(passthroughVariants);
+                asset.Status = "ready";
+                await platform.SaveChangesAsync(ct);
+                return asset;
             }
 
-            using (image)
+            SKBitmap? bitmap;
+            try
             {
-                if ((long)image.Width * image.Height > _options.MaxPixels)
+                source.Position = 0;
+                bitmap = SKBitmap.Decode(source);
+            }
+            catch
+            {
+                bitmap = null;
+            }
+
+            if (bitmap is null)
+                throw DomainException.Validation("content_type", "The uploaded file is not a supported image.");
+
+            using (bitmap)
+            {
+                if ((long)bitmap.Width * bitmap.Height > _options.MaxPixels)
                     throw DomainException.Validation("image_dimensions",
                         $"Image exceeds {_options.MaxPixels / 1_000_000} megapixels.");
 
-                asset.Width = image.Width;
-                asset.Height = image.Height;
+                asset.Width = bitmap.Width;
+                asset.Height = bitmap.Height;
 
                 var variants = new Dictionary<string, string>();
                 for (var i = 0; i < _options.Widths.Length; i++)
@@ -126,24 +155,20 @@ public sealed class MediaService(
                     var width = _options.Widths[i];
                     var name = i < VariantNames.Length ? VariantNames[i] : $"w{width}";
 
-                    source.Position = 0;
                     var webpKey = VariantKey(asset.StorageKey, width, "webp");
-                    using (var rendered = await RenderVariantAsync(source, width, ct))
-                    using (var buffer = new MemoryStream())
+                    var webpBytes = SkiaImageHelper.ResizeAndEncode(
+                        bitmap, width, SKEncodedImageFormat.Webp, 82, out _, out _);
+                    using (var buffer = new MemoryStream(webpBytes, writable: false))
                     {
-                        await rendered.SaveAsync(buffer, new SixLabors.ImageSharp.Formats.Webp.WebpEncoder { Quality = 82 }, ct);
-                        buffer.Position = 0;
                         await storage.PutAsync(webpKey, buffer, "image/webp", ct);
                     }
                     variants[name] = asset.IsPrivate ? webpKey : storage.GetPublicUrl(webpKey);
 
-                    source.Position = 0;
                     var jpgKey = VariantKey(asset.StorageKey, width, "jpg");
-                    using (var rendered = await RenderVariantAsync(source, width, ct))
-                    using (var buffer = new MemoryStream())
+                    var jpgBytes = SkiaImageHelper.ResizeAndEncode(
+                        bitmap, width, SKEncodedImageFormat.Jpeg, 85, out _, out _);
+                    using (var buffer = new MemoryStream(jpgBytes, writable: false))
                     {
-                        await rendered.SaveAsync(buffer, new SixLabors.ImageSharp.Formats.Jpeg.JpegEncoder { Quality = 85 }, ct);
-                        buffer.Position = 0;
                         await storage.PutAsync(jpgKey, buffer, "image/jpeg", ct);
                     }
                     variants[$"{name}_jpg"] = asset.IsPrivate ? jpgKey : storage.GetPublicUrl(jpgKey);
@@ -166,18 +191,6 @@ public sealed class MediaService(
     public Task<MediaAsset?> GetAsync(Guid assetId, CancellationToken ct = default) =>
         platform.MediaAssets.AsNoTracking()
             .FirstOrDefaultAsync(a => a.Id == assetId && a.TenantId == tenant.TenantId, ct);
-
-    private static async Task<Image> RenderVariantAsync(Stream source, int width, CancellationToken ct)
-    {
-        var image = Image.Load(source);
-        image.Metadata.ExifProfile = null;
-        image.Metadata.XmpProfile = null;
-        image.Metadata.IptcProfile = null;
-        if (image.Width > width)
-            image.Mutate(x => x.Resize(width, 0));
-        await Task.CompletedTask;
-        return image;
-    }
 
     private static string VariantKey(string originalKey, int width, string ext)
     {

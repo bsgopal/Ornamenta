@@ -39,6 +39,7 @@ public sealed record ProductDto(
     string SeoTitle,
     IReadOnlyList<string> CollectionIds,
     bool IsVerifiedSupplier,
+    bool IsPublished,
     uint Version,
     DateTime CreatedAt);
 
@@ -62,7 +63,14 @@ public sealed record ProductQuote(
     IReadOnlyList<WholesalePriceQuote> Tiers,
     IReadOnlyList<string> Sizes, IReadOnlyList<string> Shades,
     int? NetWeightMg, long StoneValueMinor, string? MakingChargeKind, long? MakingChargeValue,
-    string Metal, string Purity, string? ImageUrl);
+    string Metal, string Purity, string? ImageUrl,
+    /// <summary>
+    /// Rate <c>PriceMinor</c> was valued at, in minor units per gram —
+    /// <c>null</c> when the shop has published no usable rate yet. Checkout
+    /// refuses weight-based lines without it rather than charging a price it
+    /// cannot justify.
+    /// </summary>
+    long? LiveRatePerGramMinor = null);
 
 public interface ICatalogPricing
 {

@@ -34,29 +34,67 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cardPadding = padding ?? const EdgeInsets.all(AppSpacing.lg);
 
-    Widget card = Container(
-      width: width,
-      height: height,
-      padding: cardPadding,
-      margin: margin,
-      decoration: BoxDecoration(
-        color: color ?? AppPalette.surface,
-        borderRadius: BorderRadius.circular(radius),
-        border: border ?? const Border.fromBorderSide(BorderSide(color: AppPalette.border)),
-        gradient: gradient,
-        boxShadow: shadow ?? AppShadows.none,
+    final effectiveRadius = BorderRadius.circular(radius);
+
+    if (gradient != null) {
+      Widget card = Container(
+        width: width,
+        height: height,
+        padding: cardPadding,
+        margin: margin,
+        decoration: BoxDecoration(
+          color: color ?? AppPalette.surface,
+          borderRadius: effectiveRadius,
+          border: border ??
+              const Border.fromBorderSide(
+                BorderSide(color: AppPalette.border),
+              ),
+          gradient: gradient,
+          boxShadow: shadow ?? AppShadows.none,
+        ),
+        child: Material(type: MaterialType.transparency, child: child),
+      );
+      if (onTap != null) {
+        card = Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: effectiveRadius,
+            child: card,
+          ),
+        );
+      }
+      return card;
+    }
+
+    Widget content = Padding(padding: cardPadding, child: child);
+    if (onTap != null) {
+      content = InkWell(
+        onTap: onTap,
+        borderRadius: effectiveRadius,
+        child: content,
+      );
+    }
+
+    final borderSide = border?.top ?? const BorderSide(color: AppPalette.border);
+    Widget card = Material(
+      color: color ?? AppPalette.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: effectiveRadius,
+        side: borderSide,
       ),
-      child: child,
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(width: width, height: height, child: content),
     );
 
-    if (onTap != null) {
-      card = Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(radius),
-          child: card,
+    if (margin != null || (shadow != null && shadow!.isNotEmpty)) {
+      card = Container(
+        margin: margin,
+        decoration: BoxDecoration(
+          borderRadius: effectiveRadius,
+          boxShadow: shadow ?? AppShadows.none,
         ),
+        child: card,
       );
     }
 

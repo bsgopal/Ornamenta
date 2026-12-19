@@ -9,14 +9,15 @@ public sealed record RegisterRequest(
     string? ShopName, string? GstIn, string? StateCode);
 
 public sealed record LoginRequest(string Identifier, string Password);
-public sealed record OtpRequest(string Phone);
+public sealed record OtpRequest(string Phone, string? Role = null);
 public sealed record OtpVerifyRequest(string Phone, string Code);
+public sealed record OwnerTeamMemberRequest(string Name, string Phone, string? Email, string Role, string? Password = null);
 public sealed record RefreshRequest(string RefreshToken, string? DeviceId);
 public sealed record LogoutRequest(string RefreshToken);
 public sealed record ForgotPasswordRequest(string Email);
 public sealed record ResetPasswordRequest(string Email, string Code, string NewPassword);
 
-public sealed record UpdateProfileRequest(string? Name, string? Phone);
+public sealed record UpdateProfileRequest(string? Name, string? Phone, string? Email = null);
 
 public sealed record AddressRequest(
     Guid? Id, string? Label, string ContactName, string Phone,
@@ -26,6 +27,8 @@ public sealed record AddressRequest(
 public sealed record DeviceRequest(string Token, string Platform);
 
 public sealed record BuyerProfileUpsertRequest(string BusinessName, string? GstIn, string? Pan, Guid[]? KycMediaIds);
+
+public sealed record UpdateKycRequest(string? Status);
 
 // ── Responses ─────────────────────────────────────────────────────────────────
 
@@ -48,6 +51,11 @@ public sealed record AddressDto(
 public sealed record BuyerProfileDto(
     Guid UserId, string BusinessName, string? GstIn, string? Pan, string KycStatus,
     Guid[] KycMediaIds, long CreditLimitMinor, int PaymentTermsDays);
+
+/// <summary>Admin console view: user info + buyer profile KYC state (design §7.6).</summary>
+public sealed record AdminBuyerDto(
+    Guid UserId, string Name, string Email, string Phone,
+    string BusinessName, string? GstIn, string? Pan, string KycStatus, DateTime CreatedAt);
 
 // ── Validators ────────────────────────────────────────────────────────────────
 
@@ -136,6 +144,14 @@ public sealed class AddressRequestValidator : AbstractValidator<AddressRequest>
             RuleFor(x => x.GstIn!).Matches(@"^\d{2}[A-Z]{5}\d{4}[A-Z]\d[A-Z]Z[A-Z\d]$")
                 .WithMessage("GSTIN format is invalid."));
     }
+}
+
+public sealed class UpdateKycRequestValidator : AbstractValidator<UpdateKycRequest>
+{
+    public UpdateKycRequestValidator() =>
+        RuleFor(x => x.Status)
+            .Must(status => status is "approved" or "rejected" or "pending")
+            .WithMessage("Status must be 'approved', 'rejected' or 'pending'.");
 }
 
 public static class ValidationExtensions

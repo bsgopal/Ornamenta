@@ -2,6 +2,8 @@ using System.Text.Json;
 using BuildingBlocks.Caching;
 using BuildingBlocks.Errors;
 using BuildingBlocks.Results;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Identity.Auth;
@@ -32,11 +34,17 @@ public sealed class LoggingSmsSender(ILogger<LoggingSmsSender> logger) : ISmsSen
     }
 }
 
-public sealed class OtpService(ITicketStore tickets, ISmsSender sms, ILogger<OtpService> logger) : IOtpService
+public sealed class OtpService(
+    ITicketStore tickets,
+    ISmsSender sms,
+    ILogger<OtpService> logger,
+    IHostEnvironment environment,
+    IConfiguration? configuration = null) : IOtpService
 {
     private static readonly TimeSpan CodeTtl = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan ResendThrottle = TimeSpan.FromSeconds(60);
 
+    private const string DevelopmentDemoCode = "123456";
     private const int MaxAttempts = 5;
     private const int MaxSendsPerHour = 10;
 
@@ -65,7 +73,12 @@ public sealed class OtpService(ITicketStore tickets, ISmsSender sms, ILogger<Otp
         if (throttleRaw is not null)
             throw DomainException.TooManyRequests("Please wait a minute before requesting another code.");
 
-        var code = Random.Shared.Next(0, 1_000_000).ToString("D6");
+        var configuredCode = configuration?["Otp:FixedCode"]?.Trim();
+        var code = !string.IsNullOrWhiteSpace(configuredCode)
+            ? configuredCode
+            : environment.IsDevelopment()
+                ? DevelopmentDemoCode
+                : Random.Shared.Next(0, 1_000_000).ToString("D6");
         var sends = (record?.Sends ?? 0) + 1;
         await tickets.SetAsync(key, JsonSerializer.Serialize(new OtpRecord(code, 0, sends)), CodeTtl, ct);
         await tickets.SetAsync(ThrottleKey(phone), "1", ResendThrottle, ct);

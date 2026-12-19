@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+**/App_Data/
+**/*.pem
+**/*.key
+**/*.user
+tests/

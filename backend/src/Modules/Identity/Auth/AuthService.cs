@@ -36,6 +36,10 @@ public sealed class AuthService(
     ILogger<AuthService> logger)
 {
     private static readonly string[] AllRoles = ["customer", "seller_owner", "seller_staff", "admin", "support"];
+
+    /// <summary>Privilege order — <c>Roles[0]</c> (and therefore the auth DTO's
+    /// single <c>role</c>) is always the most privileged one the account holds.</summary>
+    private static readonly string[] RolePriority = ["admin", "seller_owner", "seller_staff", "support", "customer"];
     private static readonly Lazy<string> DummyHash = new(() => new PasswordHasher().Hash(Guid.NewGuid().ToString()));
 
     private static TimeSpan LockoutWindow => TimeSpan.FromMinutes(15);
@@ -103,7 +107,7 @@ public sealed class AuthService(
             outbox.Enqueue("identity.user_registered.v1", "user", user.Id,
                 new UserRegisteredEvent(user.Id, user.TenantId, role, user.Name), user.TenantId);
 
-            response = CreateSession(user, role, deviceId, userAgent, ip);
+            response = CreateSession(user, new[] { role }, deviceId, userAgent, ip);
             await db.SaveChangesAsync(inner);
         }, ct);
 
@@ -151,8 +155,126 @@ public sealed class AuthService(
             await db.SaveChangesAsync(ct);
         }
 
-        var role = await GetRoleAsync(user.Id, ct);
-        return CreateSession(user, role, deviceId, userAgent, ip, save: true, ct: ct);
+        var roles = await GetRolesAsync(user.Id, ct);
+        return CreateSession(user, roles, deviceId, userAgent, ip, save: true, ct: ct);
+    }
+
+    public async Task<(User User, string Role)> ValidatePhoneRegisteredAsync(
+        string rawPhone,
+        string? requestedRole,
+        CancellationToken ct)
+    {
+        var phone = NormalizePhone(rawPhone);
+        var legacyPhone = LegacyLocalPhone(phone);
+        var user = await db.Users.AsNoTracking()
+            .FirstOrDefaultAsync(
+                u => u.IsActive &&
+                    (u.Phone == phone || (legacyPhone != null && u.Phone == legacyPhone)),
+                ct)
+            ?? throw new DomainException(
+                new Error(
+                    "unknown_phone",
+                    "No registered account found for this phone number. Create an account or ask Admin to onboard you."),
+                404);
+
+        var roles = await GetRolesAsync(user.Id, ct);
+        var actualRole = roles[0];
+        if (!string.IsNullOrWhiteSpace(requestedRole))
+        {
+            var req = requestedRole.Trim().ToLowerInvariant();
+            // Set membership, not "the single role": an owner who also holds
+            // `customer` must still be able to shop, and a super admin satisfies
+            // every seller request.
+            var allowed = req switch
+            {
+                "customer" => roles.Contains("customer"),
+                "owner" or "seller_owner" => roles.Any(r => r is "seller_owner" or "admin" or "seller_staff"),
+                "kaarigar" or "seller_staff" => roles.Any(r => r is "seller_staff" or "seller_owner"),
+                _ => true
+            };
+            if (!allowed)
+            {
+                throw new DomainException(
+                    new Error(
+                        "role_mismatch",
+                        $"This phone number is registered as '{string.Join(" + ", roles)}'. Switch role or use the matching account."),
+                    403);
+            }
+        }
+        return (user, actualRole);
+    }
+
+    public async Task<AuthUserDto> ProvisionTeamMemberAsync(
+        OwnerTeamMemberRequest request,
+        Guid? ownerSellerId,
+        CancellationToken ct)
+    {
+        await EnsureRolesAsync(ct);
+        var phone = NormalizePhone(request.Phone);
+        if (string.IsNullOrWhiteSpace(request.Name))
+            throw DomainException.Validation("name", "Name is required.");
+
+        var existing = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Phone == phone, ct);
+        if (existing is not null)
+        {
+            var existingRole = await GetRoleAsync(existing.Id, ct);
+            return ToDto(existing, existingRole);
+        }
+
+        var role = request.Role?.Trim().ToLowerInvariant() switch
+        {
+            "customer" => "customer",
+            "seller_owner" => "seller_owner",
+            _ => "seller_staff"
+        };
+        var digits = new string(phone.Where(char.IsDigit).ToArray());
+        var phone10 = digits.Length >= 10 ? digits[^10..] : digits;
+        var emailAddress = !string.IsNullOrWhiteSpace(request.Email) && request.Email.Contains('@')
+            ? request.Email.Trim().ToLowerInvariant()
+            : (role == "customer"
+                ? $"buyer.{phone10}@aurellejewels.local"
+                : $"staff.{phone10}@aurellejewels.local");
+
+        if (await db.Users.AnyAsync(u => u.Email == emailAddress, ct))
+            emailAddress = $"{role}.{Guid.NewGuid().ToString("N")[..8]}@aurellejewels.local";
+
+        var password = !string.IsNullOrWhiteSpace(request.Password) && request.Password.Length >= 8
+            ? request.Password
+            : (role == "customer"
+                ? $"Aurelle#Buyer2026!{phone10}"
+                : $"Aurelle#Staff2026!{phone10}");
+
+        var user = new User
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = tenant.TenantId,
+            SellerId = role == "customer" ? null : ownerSellerId,
+            Name = request.Name.Trim(),
+            Email = emailAddress,
+            Phone = phone,
+            PasswordHash = hasher.Hash(password),
+            IsActive = true,
+            PhoneVerifiedAt = DateTime.UtcNow
+        };
+
+        await unitOfWork.ExecuteAsync(async inner =>
+        {
+            db.Users.Add(user);
+            if (role == "customer")
+            {
+                db.BuyerProfiles.Add(new BuyerProfile
+                {
+                    UserId = user.Id,
+                    BusinessName = user.Name,
+                    KycStatus = "approved"
+                });
+            }
+            var roleId = await db.Roles.Where(r => r.Name == role).Select(r => r.Id).FirstAsync(inner);
+            db.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = roleId });
+            await db.SaveChangesAsync(inner);
+        }, ct);
+
+        return ToDto(user, role);
     }
 
     // ── OTP login (design §8) ──────────────────────────────────────────────────
@@ -162,15 +284,19 @@ public sealed class AuthService(
         var phone = NormalizePhone(request.Phone);
         await otp.VerifyAsync(phone, request.Code, ip, ct);
 
-        var user = await db.Users.FirstOrDefaultAsync(u => u.Phone == phone, ct);
+        var legacyPhone = LegacyLocalPhone(phone);
+        var user = await db.Users.FirstOrDefaultAsync(
+            u => u.IsActive &&
+                (u.Phone == phone || (legacyPhone != null && u.Phone == legacyPhone)),
+            ct);
         if (user is null || !user.IsActive)
             throw new DomainException(new Error("unknown_phone", "No account is registered with this phone number. Register first."), 401);
 
         user.PhoneVerifiedAt ??= DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
 
-        var role = await GetRoleAsync(user.Id, ct);
-        return CreateSession(user, role, deviceId, userAgent, ip, save: true, ct: ct);
+        var roles = await GetRolesAsync(user.Id, ct);
+        return CreateSession(user, roles, deviceId, userAgent, ip, save: true, ct: ct);
     }
 
     // ── Refresh rotation with reuse detection (design §8) ──────────────────────
@@ -204,7 +330,7 @@ public sealed class AuthService(
         if (!user.IsActive)
             throw new DomainException(new Error("invalid_refresh", "The account is deactivated."), 401);
 
-        var role = await GetRoleAsync(user.Id, ct);
+        var roles = await GetRolesAsync(user.Id, ct);
         var newRaw = tokens.CreateOpaqueRefreshToken();
         var replacement = new RefreshToken
         {
@@ -222,8 +348,8 @@ public sealed class AuthService(
         row.ReplacedBy = replacement.Id;
         await db.SaveChangesAsync(ct);
 
-        var (access, expires) = tokens.CreateAccessToken(user, role);
-        return new TokenResponse(access, newRaw, expires, ToDto(user, role));
+        var (access, expires) = tokens.CreateAccessToken(user, roles);
+        return new TokenResponse(access, newRaw, expires, ToDto(user, roles[0]));
     }
 
     // ── Logout — revokes the whole family, idempotent ──────────────────────────
@@ -286,15 +412,15 @@ public sealed class AuthService(
         if (!user.IsActive)
             throw DomainException.Forbidden("The demo account is disabled.");
 
-        var role = await GetRoleAsync(user.Id, ct);
-        return CreateSession(user, role, deviceId, userAgent, ip, save: true, ct: ct);
+        var roles = await GetRolesAsync(user.Id, ct);
+        return CreateSession(user, roles, deviceId, userAgent, ip, save: true, ct: ct);
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────
 
-    private TokenResponse CreateSession(User user, string role, string? deviceId, string? userAgent, string? ip, bool save = false, CancellationToken ct = default)
+    private TokenResponse CreateSession(User user, IReadOnlyList<string> roles, string? deviceId, string? userAgent, string? ip, bool save = false, CancellationToken ct = default)
     {
-        var (access, expires) = tokens.CreateAccessToken(user, role);
+        var (access, expires) = tokens.CreateAccessToken(user, roles);
         var rawRefresh = tokens.CreateOpaqueRefreshToken();
         db.RefreshTokens.Add(new RefreshToken
         {
@@ -308,7 +434,7 @@ public sealed class AuthService(
             CreatedIp = ip
         });
         if (save) db.SaveChanges();
-        return new TokenResponse(access, rawRefresh, expires, ToDto(user, role));
+        return new TokenResponse(access, rawRefresh, expires, ToDto(user, roles[0]));
     }
 
     private async Task EnsureRolesAsync(CancellationToken ct)
@@ -319,16 +445,40 @@ public sealed class AuthService(
         if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
     }
 
-    private async Task<string> GetRoleAsync(Guid userId, CancellationToken ct)
+    /// <summary>
+    /// Every role the account holds, most privileged first, never empty.
+    ///
+    /// The token carries one claim per entry — collapsing to a single value
+    /// meant a super admin who is also a seller owner lost one of them, and
+    /// every <c>IsInRole</c> check against the lost role then denied access
+    /// to a screen the account legitimately owns.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> GetRolesAsync(Guid userId, CancellationToken ct)
     {
-        var role = await db.UserRoles
+        var roles = await db.UserRoles
             .Where(ur => ur.UserId == userId)
             .Select(ur => ur.Role!.Name)
-            .FirstOrDefaultAsync(ct);
-        if (role is not null) return role;
-        logger.LogWarning("User {UserId} has no role row — defaulting to customer", userId);
-        return "customer";
+            .Distinct()
+            .ToListAsync(ct);
+
+        var ordered = new List<string>(roles.Count + 1);
+        foreach (var preferred in RolePriority)
+        {
+            if (roles.Any(r => string.Equals(r, preferred, StringComparison.Ordinal)))
+                ordered.Add(preferred);
+        }
+        ordered.AddRange(roles.Where(r => !ordered.Contains(r, StringComparer.Ordinal)));
+
+        if (ordered.Count == 0)
+        {
+            logger.LogWarning("User {UserId} has no role row — defaulting to customer", userId);
+            ordered.Add("customer");
+        }
+        return ordered;
     }
+
+    private async Task<string> GetRoleAsync(Guid userId, CancellationToken ct) =>
+        (await GetRolesAsync(userId, ct))[0];
 
     private static AuthUserDto ToDto(User user, string role) =>
         new(user.Id, user.Name, user.Email, user.Phone, role, user.SellerId, user.TenantId, user.CreatedAt);
@@ -340,4 +490,9 @@ public sealed class AuthService(
         if (!digits.StartsWith('+') && digits.All(char.IsDigit)) return $"+{digits}";
         return digits;
     }
+
+    private static string? LegacyLocalPhone(string phone) =>
+        phone.StartsWith("+91", StringComparison.Ordinal) && phone.Length == 13
+            ? phone[3..]
+            : null;
 }

@@ -2,6 +2,25 @@ import 'package:flutter/material.dart';
 import '../core/responsive.dart';
 
 class AppDialog {
+  /// Wraps dialog body content with a responsive width cap and height ceiling
+  /// so dialogs shrink gracefully on narrow phones without overflowing.
+  static Widget constrainContent(
+    BuildContext context, {
+    required Widget child,
+    double maxWidth = 480,
+    double maxHeightFactor = 0.78,
+  }) {
+    final size = MediaQuery.sizeOf(context);
+    final allowedWidth = (size.width - 48).clamp(240.0, maxWidth);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: allowedWidth,
+        maxHeight: size.height * maxHeightFactor,
+      ),
+      child: SizedBox(width: allowedWidth, child: child),
+    );
+  }
+
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,

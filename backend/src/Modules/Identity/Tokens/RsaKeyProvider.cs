@@ -26,24 +26,36 @@ public sealed class RsaKeyProvider
         _issuer = configuration["Jwt:Issuer"] ?? "jewelryb2b";
         _audience = configuration["Jwt:Audience"] ?? "jewelryb2b-client";
 
-        var configuredPath = configuration["Jwt:PrivateKeyPath"];
-        var path = string.IsNullOrWhiteSpace(configuredPath)
-            ? Path.Combine(AppContext.BaseDirectory, "App_Data", "dev-jwt", "jwt.pem")
-            : configuredPath;
-
-        if (!File.Exists(path))
+        var configuredPem = configuration["Jwt:PrivateKeyPem"];
+        if (!string.IsNullOrWhiteSpace(configuredPem))
         {
-            if (environment.IsEnvironment("Production"))
-                throw new InvalidOperationException(
-                    $"JWT private key not found at '{path}'. Configure Jwt:PrivateKeyPath (a missing key in Production is a startup failure — design §8).");
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            using var rsa = RSA.Create(2048);
-            File.WriteAllText(path, rsa.ExportRSAPrivateKeyPem());
+            var normalizedPem = configuredPem.Replace("\\n", "\n");
+            _current = RSA.Create();
+            _current.ImportFromPem(normalizedPem);
+            CurrentKid = ComputeKid(_current);
         }
+        else
+        {
+            var configuredPath = configuration["Jwt:PrivateKeyPath"];
+            var path = string.IsNullOrWhiteSpace(configuredPath)
+                ? Path.Combine(AppContext.BaseDirectory, "App_Data", "dev-jwt", "jwt.pem")
+                : configuredPath;
 
-        _current = RSA.Create();
-        _current.ImportFromPem(File.ReadAllText(path));
-        CurrentKid = ComputeKid(_current);
+            var allowEphemeral = bool.TryParse(configuration["Jwt:AllowEphemeralKey"], out var ephem) && ephem;
+            if (!File.Exists(path))
+            {
+                if (environment.IsEnvironment("Production") && !allowEphemeral)
+                    throw new InvalidOperationException(
+                        $"JWT private key not found at '{path}'. Configure Jwt:PrivateKeyPath, Jwt:PrivateKeyPem, or Jwt:AllowEphemeralKey=true (design §8).");
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                using var rsa = RSA.Create(2048);
+                File.WriteAllText(path, rsa.ExportRSAPrivateKeyPem());
+            }
+
+            _current = RSA.Create();
+            _current.ImportFromPem(File.ReadAllText(path));
+            CurrentKid = ComputeKid(_current);
+        }
 
         var previous = configuration["Jwt:PreviousPrivateKeys"];
         if (!string.IsNullOrWhiteSpace(previous))

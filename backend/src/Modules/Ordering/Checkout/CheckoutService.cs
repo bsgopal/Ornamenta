@@ -4,6 +4,7 @@ using BuildingBlocks.Data;
 using BuildingBlocks.Data.Platform;
 using BuildingBlocks.Errors;
 using BuildingBlocks.Outbox;
+using BuildingBlocks.Realtime;
 using BuildingBlocks.Security;
 using Catalog.Contracts;
 using Catalog.Data;
@@ -33,6 +34,7 @@ public sealed class CheckoutService(
     ITenantContext tenant,
     IUnitOfWork unitOfWork,
     IOutbox outbox,
+    IRealtimeEventPublisher realtime,
     TimeProvider clock)
 {
     private sealed record AddressSnapshot(
@@ -66,7 +68,16 @@ public sealed class CheckoutService(
         var buyerSnapshot = await users.GetActiveUserAsync(current.UserId, ct)
             ?? throw DomainException.Forbidden("The buyer account is inactive.");
 
+        var numCfg = catalog.Database.IsRelational()
+            ? await Catalog.Endpoints.OrderNumberGenerator.ReadConfigAsync(catalog, tenant.TenantId, ct)
+            : Catalog.Endpoints.OrderNumberGenerator.DefaultConfig;
+
         PlaceOrderResponseDto? response = null;
+        var stockUpdates = new HashSet<Guid>();
+        var reservedByProduct = new Dictionary<Guid, int>();
+        var awaitingStock = false;
+        var orderEvents = new List<(Order Order, Guid SellerId)>();
+        var erpNumbersByOrderId = new List<(Guid OrderId, string ErpOrderNumber)>();
         await unitOfWork.ExecuteAsync(async token =>
         {
             await LockBuyerAsync(token);
@@ -86,17 +97,21 @@ public sealed class CheckoutService(
             foreach (var item in cart.Items.OrderBy(x => x.ProductId).ThenBy(x => x.SelectedSize).ThenBy(x => x.SelectedShade))
             {
                 var product = quotes[item.ProductId];
-                if (product.PricingMode == "weight_based")
-                    throw DomainException.RuleViolation("live_rate_required", "Weight-based jewellery needs a live-rate quote before checkout.");
+                if (product.PricingMode == "weight_based" && product.LiveRatePerGramMinor is null)
+                    throw DomainException.RuleViolation("live_rate_required", "Weight-based jewellery needs a live-rate quote before checkout. The shop hasn't published today's rate yet.");
                 if (item.Quantity < product.MinimumOrderQuantity)
                     throw DomainException.RuleViolation("minimum_order_quantity", $"{product.Name} requires at least {product.MinimumOrderQuantity} units.");
                 if (!HasVariant(product.Sizes, item.SelectedSize) || !HasVariant(product.Shades, item.SelectedShade))
                     throw DomainException.RuleViolation("variant_unavailable", $"A selected option for {product.Name} is no longer available.");
-                if (product.TrackInventory && product.AvailableStock < item.Quantity)
-                    throw DomainException.StockConflict([product.Id]);
-                var unit = product.Tiers.Where(x => x.MinimumQuantity <= item.Quantity)
-                    .OrderByDescending(x => x.MinimumQuantity).Select(x => x.UnitPriceMinor)
-                    .FirstOrDefault(product.PriceMinor);
+                // A shortfall is allowed: only what is on hand gets reserved and
+                // the order is flagged awaiting_stock (see the reservation loop).
+                // Tiers are a fixed-price device; weight-based lines take the
+                // live-valued price so a stale tier can never win.
+                var unit = product.PricingMode == "weight_based"
+                    ? product.PriceMinor
+                    : product.Tiers.Where(x => x.MinimumQuantity <= item.Quantity)
+                        .OrderByDescending(x => x.MinimumQuantity).Select(x => x.UnitPriceMinor)
+                        .FirstOrDefault(product.PriceMinor);
                 var line = checked(unit * item.Quantity);
                 priced.Add(new PricedLine(item, product, unit, line, 0));
             }
@@ -120,17 +135,43 @@ public sealed class CheckoutService(
                     taxByHsn.GetValueOrDefault("*", 1800))
             }).ToList();
 
-            // Reserve in stable product order. Conditional updates ensure two buyers
-            // cannot both consume the final available units.
+            // Reserve in stable product order. The conditional update is still a
+            // compare-and-swap, so two buyers cannot both take the final units —
+            // but a shortfall no longer fails the order. Whatever fits is
+            // reserved, the rest ships on restock, and the order is flagged
+            // awaiting_stock.
             foreach (var group in priced.GroupBy(x => x.Product.Id).OrderBy(x => x.Key))
             {
                 if (!group.First().Product.TrackInventory) continue;
                 var quantity = group.Sum(x => x.CartItem.Quantity);
-                var changed = await catalog.StockLevels.Where(x => x.ProductId == group.Key &&
-                        (!x.TrackInventory || x.OnHand - x.Reserved >= quantity))
-                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.Reserved, x => x.Reserved + quantity)
-                        .SetProperty(x => x.UpdatedAt, clock.GetUtcNow().UtcDateTime), token);
-                if (changed == 0) throw DomainException.StockConflict([group.Key]);
+                var level = await catalog.StockLevels.AsNoTracking()
+                    .Where(x => x.ProductId == group.Key)
+                    .Select(x => new { x.TrackInventory, x.OnHand, x.Reserved })
+                    .FirstOrDefaultAsync(token);
+                if (level is null)
+                {
+                    // No stock record at all — nothing exists to reserve.
+                    reservedByProduct[group.Key] = 0;
+                    awaitingStock = true;
+                    continue;
+                }
+                var reserve = level.TrackInventory
+                    ? Math.Min(quantity, Math.Max(0, level.OnHand - level.Reserved))
+                    : quantity;
+                if (reserve > 0)
+                {
+                    var want = reserve;
+                    var changed = await catalog.StockLevels.Where(x => x.ProductId == group.Key &&
+                            (!x.TrackInventory || x.OnHand - x.Reserved >= want))
+                        .ExecuteUpdateAsync(s => s.SetProperty(x => x.Reserved, x => x.Reserved + want)
+                            .SetProperty(x => x.UpdatedAt, clock.GetUtcNow().UtcDateTime), token);
+                    // Lost the race for the last units: proceed unreserved rather
+                    // than rejecting an order the buyer is happy to await.
+                    if (changed == 0) reserve = 0;
+                }
+                reservedByProduct[group.Key] = reserve;
+                if (reserve > 0) stockUpdates.Add(group.Key);
+                if (reserve < quantity) awaitingStock = true;
             }
 
             var checkoutId = Guid.CreateVersion7();
@@ -179,10 +220,16 @@ public sealed class CheckoutService(
                     });
                 }
                 var taxTotal = checked(cgst + sgst + igst);
-                var sequence = await platform.NextSequenceAsync($"order:{now:yyyy}", token);
+                var customerOrderNumber = catalog.Database.IsRelational()
+                    ? await Catalog.Endpoints.OrderNumberGenerator.NextCustomerOrderNumberAsync(catalog, tenant.TenantId, now, numCfg, token)
+                    : Catalog.Endpoints.OrderNumberGenerator.GenerateCustomerFacingOrderNumber(now, numCfg.CustomerOrderPattern, numCfg.CustomerOrderPrefix);
+                var erpOrderNumber = catalog.Database.IsRelational()
+                    ? await Catalog.Endpoints.OrderNumberGenerator.NextErpOrderNumberAsync(catalog, tenant.TenantId, now, numCfg, token)
+                    : Catalog.Endpoints.OrderNumberGenerator.GenerateErpOrderNumber(1, now, numCfg.ErpOrderPattern, numCfg.ErpOrderPrefix, numCfg.ErpOrderSeqDigits);
+                erpNumbersByOrderId.Add((orderId, erpOrderNumber));
                 var order = new Order
                 {
-                    Id = orderId, OrderNumber = $"ORD-{now:yyyy}-{sequence:000000}",
+                    Id = orderId, OrderNumber = customerOrderNumber,
                     TenantId = tenant.TenantId, CheckoutId = checkoutId, CustomerId = current.UserId,
                     SellerId = seller.Id, CustomerName = buyerSnapshot.Name, SellerName = seller.Name,
                     Status = OrderStatus.Placed, PaymentStatus = paymentStatus,
@@ -190,6 +237,7 @@ public sealed class CheckoutService(
                     SubtotalMinor = subtotal, TaxableMinor = subtotal, CgstMinor = cgst, SgstMinor = sgst,
                     IgstMinor = igst, TaxMinor = taxTotal, TotalMinor = checked(subtotal + taxTotal),
                     PlacedAt = now, UpdatedAt = now,
+                    AwaitingStock = awaitingStock,
                     Items = lines,
                     History = [new OrderStatusHistory
                     {
@@ -199,16 +247,23 @@ public sealed class CheckoutService(
                 };
                 ordering.Orders.Add(order);
                 checkout.Orders.Add(order);
-                foreach (var line in group)
-                    if (line.Product.TrackInventory)
-                        catalog.StockMovements.Add(new StockMovement
-                        {
-                            Id = Guid.CreateVersion7(), ProductId = line.Product.Id, OnHandDelta = 0, ReservedDelta = line.CartItem.Quantity,
-                            Reason = "reserve", OrderId = orderId, ActorId = current.UserId, CreatedAt = now
-                        });
+                // One movement per product with the amount actually reserved —
+                // not one per line, which double-counted sizes and shades.
+                foreach (var productGroup in group.GroupBy(x => x.Product.Id))
+                {
+                    if (!reservedByProduct.TryGetValue(productGroup.Key, out var reserved) || reserved <= 0)
+                        continue;
+                    catalog.StockMovements.Add(new StockMovement
+                    {
+                        Id = Guid.CreateVersion7(), ProductId = productGroup.Key,
+                        OnHandDelta = 0, ReservedDelta = reserved,
+                        Reason = "reserve", OrderId = orderId, ActorId = current.UserId, CreatedAt = now
+                    });
+                }
                 grandTotal = checked(grandTotal + order.TotalMinor);
                 responseOrders.Add(new PlacedOrderDto(order.Id, order.OrderNumber, "placed",
-                    WholeRupees(order.TotalMinor), order.PaymentStatus));
+                    WholeRupees(order.TotalMinor), order.PaymentStatus, order.AwaitingStock));
+                orderEvents.Add((order, seller.Id));
                 outbox.Enqueue("Order.Placed", "Order", order.Id,
                     new { orderId = order.Id, checkoutId, customerId = current.UserId, sellerId = seller.Id, tenantId = tenant.TenantId }, tenant.TenantId);
             }
@@ -219,6 +274,14 @@ public sealed class CheckoutService(
             cart.CouponCode = null;
             cart.UpdatedAt = now;
             await ordering.SaveChangesAsync(token);
+            if (ordering.Database.IsRelational())
+            {
+                foreach (var (oid, erpNum) in erpNumbersByOrderId)
+                {
+                    await ordering.Database.ExecuteSqlInterpolatedAsync(
+                        $"UPDATE ordering.orders SET erp_order_number = {erpNum} WHERE id = {oid}", token);
+                }
+            }
             await catalog.SaveChangesAsync(token);
             outbox.Enqueue("Checkout.Placed", "Checkout", checkoutId,
                 new { checkoutId, tenantId = tenant.TenantId, customerId = current.UserId, grandTotalMinor = grandTotal }, tenant.TenantId);
@@ -226,6 +289,69 @@ public sealed class CheckoutService(
             response = new PlaceOrderResponseDto(checkoutId, responseOrders, WholeRupees(grandTotal),
                 request.PaymentMethod != "COD", request.PaymentMethod, expiresAt);
         }, ct);
+        foreach (var productId in stockUpdates)
+        {
+            var stock = await catalog.StockLevels.AsNoTracking()
+                .Where(level => level.ProductId == productId)
+                .Select(level => new { level.OnHand, level.Reserved })
+                .SingleAsync(ct);
+            await realtime.PublishAsync(tenant.TenantId, RealtimeEventNames.StockChanged, new
+            {
+                productId,
+                availableStock = stock.OnHand - stock.Reserved,
+                stock.OnHand,
+                stock.Reserved
+            }, ct: CancellationToken.None);
+        }
+        foreach (var (order, _) in orderEvents)
+        {
+            var payload = new
+            {
+                orderId = order.Id,
+                orderNumber = order.OrderNumber,
+                paymentStatus = order.PaymentStatus,
+                order = new
+                {
+                    id = order.Id,
+                    orderNumber = order.OrderNumber,
+                    customerId = order.CustomerId,
+                    customerName = order.CustomerName,
+                    sellerId = order.SellerId,
+                    sellerName = order.SellerName,
+                    status = "placed",
+                    paymentStatus = order.PaymentStatus,
+                    paymentMethod = order.PaymentMethod,
+                    subtotal = order.SubtotalMinor,
+                    tax = order.TaxMinor,
+                    total = order.TotalMinor,
+                    itemCount = order.Items.Where(item => !item.Cancelled).Sum(item => item.Quantity),
+                    placedAt = order.PlacedAt,
+                    updatedAt = order.UpdatedAt,
+                    items = order.Items.Select(item => new
+                    {
+                        item.Id,
+                        item.ProductId,
+                        item.Name,
+                        item.Sku,
+                        item.Quantity,
+                        unitPrice = item.UnitPriceMinor,
+                        lineTotal = item.LineNetMinor,
+                        item.Cancelled
+                    })
+                }
+            };
+            await realtime.PublishToTenantOwnersAsync(
+                tenant, RealtimeEventNames.OrderCreated, payload);
+            var customerAudience = new RealtimeAudience(UserId: current.UserId);
+            await realtime.PublishAsync(tenant.TenantId, RealtimeEventNames.OrderCreated, payload,
+                customerAudience, CancellationToken.None);
+            await realtime.PublishAsync(tenant.TenantId, RealtimeEventNames.PaymentUpdated, new
+            {
+                orderId = order.Id,
+                paymentStatus = order.PaymentStatus,
+                paymentMethod = response!.PaymentMethod
+            }, customerAudience, CancellationToken.None);
+        }
         return response!;
     }
 

@@ -19,7 +19,16 @@ public sealed record IssuedSession(string AccessToken, string RefreshToken, int 
 /// </summary>
 public interface ITokenService
 {
-    (string AccessToken, int ExpiresInSeconds) CreateAccessToken(User user, string role);
+    /// <summary>
+    /// One <c>role</c> claim per role, most privileged first — a single collapsed
+    /// claim made <c>IsInRole</c> deny every other role the account holds.
+    /// </summary>
+    (string AccessToken, int ExpiresInSeconds) CreateAccessToken(User user, IReadOnlyList<string> roles);
+
+    /// <summary>Convenience overload for single-role callers.</summary>
+    (string AccessToken, int ExpiresInSeconds) CreateAccessToken(User user, string role) =>
+        CreateAccessToken(user, new[] { role });
+
     string CreateOpaqueRefreshToken();
     string HashRefreshToken(string rawToken);
     int AccessTokenMinutes { get; }
@@ -35,17 +44,27 @@ public sealed class TokenService(RsaKeyProvider keys, IConfiguration configurati
     public TimeSpan RefreshTokenLifetime { get; } =
         TimeSpan.FromDays(int.TryParse(configuration["Jwt:RefreshDays"], out var d) ? d : 30);
 
-    public (string AccessToken, int ExpiresInSeconds) CreateAccessToken(User user, string role)
+    public (string AccessToken, int ExpiresInSeconds) CreateAccessToken(User user, IReadOnlyList<string> roles)
     {
         var now = DateTime.UtcNow;
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new(SysClaimTypes.Role, role),
             new(AppClaimTypes.Tenant, user.TenantId.ToString()),
             new(JwtRegisteredClaimNames.Jti, Guid.CreateVersion7().ToString()),
             new(JwtRegisteredClaimNames.Iat, new DateTimeOffset(now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
         };
+
+        // One claim per role, in the order given (privilege-ordered by the
+        // caller), so `Roles[0]` stays the primary role while the rest remain
+        // reachable through IsInRole.
+        var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var role in roles)
+        {
+            if (string.IsNullOrWhiteSpace(role) || !written.Add(role)) continue;
+            claims.Add(new Claim(SysClaimTypes.Role, role));
+        }
+
         if (user.SellerId is { } sellerId)
             claims.Add(new Claim(AppClaimTypes.SellerId, sellerId.ToString()));
 

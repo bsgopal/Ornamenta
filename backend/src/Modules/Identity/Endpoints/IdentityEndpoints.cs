@@ -1,14 +1,20 @@
+using BuildingBlocks.Errors;
+using BuildingBlocks.Realtime;
+using BuildingBlocks.Security;
 using FluentValidation;
 using Identity.Accounts;
 using Identity.Auth;
+using Identity.Data;
+using Identity.Data.Entities;
 using Identity.Tokens;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Endpoints;
 
-/// <summary>Design §7.1 — auth endpoints (anonymous) + account endpoints (authenticated).</summary>
+/// <summary>Design §7.1 — auth endpoints (anonymous) + account endpoints (authenticated) + admin review.</summary>
 public static class IdentityEndpoints
 {
     public static IEndpointRouteBuilder MapIdentityEndpoints(this IEndpointRouteBuilder endpoints, bool demoEnabled)
@@ -16,6 +22,7 @@ public static class IdentityEndpoints
         MapAuth(endpoints, demoEnabled);
         MapAccount(endpoints);
         MapBuyer(endpoints);
+        MapAdmin(endpoints);
         return endpoints;
     }
 
@@ -42,13 +49,33 @@ public static class IdentityEndpoints
         });
 
         g.MapPost("/otp/request", async (
-            OtpRequest body, IValidator<OtpRequest> validator, IOtpService otp,
+            OtpRequest body, IValidator<OtpRequest> validator, IOtpService otp, AuthService auth,
             HttpContext ctx, CancellationToken ct) =>
         {
             await validator.EnsureValidAsync(body, ct);
-            await otp.IssueAsync(AuthService.NormalizePhone(body.Phone), ctx.Connection.RemoteIpAddress?.ToString(), ct);
-            return Results.Accepted(value: new { status = "sent" });
+            var (user, role) = await auth.ValidatePhoneRegisteredAsync(body.Phone, body.Role, ct);
+            try
+            {
+                await otp.IssueAsync(AuthService.NormalizePhone(body.Phone), ctx.Connection.RemoteIpAddress?.ToString(), ct);
+            }
+            catch (DomainException) when (demoEnabled)
+            {
+                // Allow repeat QA OTP requests in dev once DB user existence is confirmed.
+            }
+            return Results.Accepted(value: new
+            {
+                status = "sent",
+                userId = user.Id,
+                userName = user.Name,
+                email = user.Email,
+                role,
+            });
         });
+
+        var owner = endpoints.MapGroup("/api/v1/owner").RequireAuthorization(AuthPolicies.SellerOwner);
+        owner.MapPost("/team-members", async (
+            OwnerTeamMemberRequest body, AuthService auth, ICurrentUser current, CancellationToken ct) =>
+            Results.Ok(await auth.ProvisionTeamMemberAsync(body, current.SellerId, ct)));
 
         g.MapPost("/otp/verify", async (
             OtpVerifyRequest body, IValidator<OtpVerifyRequest> validator, AuthService auth,
@@ -111,34 +138,87 @@ public static class IdentityEndpoints
 
         me.MapGet("", (AccountService account, CancellationToken ct) => account.GetMeDtoAsync(ct));
 
-        me.MapPatch("", async (UpdateProfileRequest body, AccountService account, CancellationToken ct) =>
+        me.MapPatch("", async (
+            UpdateProfileRequest body,
+            AccountService account,
+            ICurrentUser current,
+            ITenantContext tenant,
+            IRealtimeEventPublisher realtime,
+            CancellationToken ct) =>
         {
-            if (body.Name is null && body.Phone is null)
+            if (body.Name is null && body.Phone is null && body.Email is null)
                 throw BuildingBlocks.Errors.DomainException.Validation("request", "Provide at least one field to update.");
-            return await account.PatchMeAsync(body, ct);
+            var profile = await account.PatchMeAsync(body, ct);
+            await realtime.PublishAsync(
+                tenant.TenantId,
+                RealtimeEventNames.UserProfileUpdated,
+                new { userId = current.UserId, profile },
+                new RealtimeAudience(UserId: current.UserId),
+                CancellationToken.None);
+            return profile;
         });
 
         me.MapGet("/addresses", (AccountService account, CancellationToken ct) => account.ListAddressesAsync(ct));
 
-        me.MapPost("/addresses", async (AddressRequest body, IValidator<AddressRequest> validator, AccountService account, CancellationToken ct) =>
+        me.MapPost("/addresses", async (
+            AddressRequest body,
+            IValidator<AddressRequest> validator,
+            AccountService account,
+            ICurrentUser current,
+            ITenantContext tenant,
+            IRealtimeEventPublisher realtime,
+            CancellationToken ct) =>
         {
             await validator.EnsureValidAsync(body, ct);
             if (body.Id is not null)
                 throw BuildingBlocks.Errors.DomainException.Validation("id", "Remove the id when creating an address.");
-            return Results.Ok(await account.UpsertAddressAsync(body, ct));
+            var address = await account.UpsertAddressAsync(body, ct);
+            await realtime.PublishAsync(
+                tenant.TenantId,
+                RealtimeEventNames.AddressCreated,
+                new { userId = current.UserId, address },
+                new RealtimeAudience(UserId: current.UserId),
+                CancellationToken.None);
+            return Results.Ok(address);
         });
 
-        me.MapPut("/addresses", async (AddressRequest body, IValidator<AddressRequest> validator, AccountService account, CancellationToken ct) =>
+        me.MapPut("/addresses", async (
+            AddressRequest body,
+            IValidator<AddressRequest> validator,
+            AccountService account,
+            ICurrentUser current,
+            ITenantContext tenant,
+            IRealtimeEventPublisher realtime,
+            CancellationToken ct) =>
         {
             await validator.EnsureValidAsync(body, ct);
             if (body.Id is null)
                 throw BuildingBlocks.Errors.DomainException.Validation("id", "id is required to update an address.");
-            return Results.Ok(await account.UpsertAddressAsync(body, ct));
+            var address = await account.UpsertAddressAsync(body, ct);
+            await realtime.PublishAsync(
+                tenant.TenantId,
+                RealtimeEventNames.AddressUpdated,
+                new { userId = current.UserId, address },
+                new RealtimeAudience(UserId: current.UserId),
+                CancellationToken.None);
+            return Results.Ok(address);
         });
 
-        me.MapDelete("/addresses/{id:guid}", async (Guid id, AccountService account, CancellationToken ct) =>
+        me.MapDelete("/addresses/{id:guid}", async (
+            Guid id,
+            AccountService account,
+            ICurrentUser current,
+            ITenantContext tenant,
+            IRealtimeEventPublisher realtime,
+            CancellationToken ct) =>
         {
             await account.DeleteAddressAsync(id, ct);
+            await realtime.PublishAsync(
+                tenant.TenantId,
+                RealtimeEventNames.AddressDeleted,
+                new { userId = current.UserId, addressId = id },
+                new RealtimeAudience(UserId: current.UserId),
+                CancellationToken.None);
             return Results.NoContent();
         });
 
@@ -161,11 +241,77 @@ public static class IdentityEndpoints
 
         buyer.MapGet("/profile", (AccountService account, CancellationToken ct) => account.GetBuyerProfileAsync(ct));
 
-        buyer.MapPut("/profile", async (BuyerProfileUpsertRequest body, AccountService account, CancellationToken ct) =>
+        buyer.MapPut("/profile", async (
+            BuyerProfileUpsertRequest body,
+            AccountService account,
+            ICurrentUser current,
+            ITenantContext tenant,
+            IRealtimeEventPublisher realtime,
+            CancellationToken ct) =>
         {
             if (string.IsNullOrWhiteSpace(body.BusinessName))
                 throw BuildingBlocks.Errors.DomainException.Validation("businessName", "Business name is required.");
-            return await account.UpsertBuyerProfileAsync(body, ct);
+            var profile = await account.UpsertBuyerProfileAsync(body, ct);
+            await realtime.PublishAsync(
+                tenant.TenantId,
+                RealtimeEventNames.BuyerProfileUpdated,
+                new { userId = current.UserId, profile },
+                new RealtimeAudience(UserId: current.UserId),
+                CancellationToken.None);
+            return profile;
+        });
+    }
+
+    private static void MapAdmin(IEndpointRouteBuilder endpoints)
+    {
+        var admin = endpoints.MapGroup("/api/v1/admin").RequireAuthorization(AuthPolicies.Admin);
+
+        admin.MapGet("/buyers", async (IdentityDbContext db, CancellationToken ct) =>
+        {
+            var buyers = await (
+                from profile in db.BuyerProfiles.AsNoTracking()
+                join user in db.Users.AsNoTracking() on profile.UserId equals user.Id
+                orderby user.CreatedAt descending
+                select new AdminBuyerDto(user.Id, user.Name, user.Email, user.Phone,
+                    profile.BusinessName, profile.GstIn, profile.Pan, profile.KycStatus, user.CreatedAt)
+            ).ToListAsync(ct);
+            return Results.Ok(buyers);
+        });
+
+        admin.MapPost("/buyers/{userId:guid}/kyc", async (
+            Guid userId, UpdateKycRequest body, IValidator<UpdateKycRequest> validator,
+            IdentityDbContext db, ICurrentUser current, ITenantContext tenant,
+            IRealtimeEventPublisher realtime, CancellationToken ct) =>
+        {
+            await validator.EnsureValidAsync(body, ct);
+            var status = body.Status!.Trim().ToLowerInvariant();
+
+            var profile = await db.BuyerProfiles.FirstOrDefaultAsync(p => p.UserId == userId, ct);
+            if (profile is null)
+            {
+                var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct)
+                    ?? throw DomainException.NotFound("Buyer", userId);
+                profile = new BuyerProfile { UserId = user.Id, BusinessName = user.Name, KycStatus = status };
+                db.BuyerProfiles.Add(profile);
+            }
+            else
+            {
+                profile.KycStatus = status;
+            }
+            profile.KycReviewedBy = current.UserId;
+            profile.KycReviewedAt = DateTime.UtcNow;
+
+            await db.SaveChangesAsync(ct);
+            var result = new BuyerProfileDto(profile.UserId, profile.BusinessName, profile.GstIn,
+                profile.Pan, profile.KycStatus, profile.KycMediaIds, profile.CreditLimitMinor,
+                profile.PaymentTermsDays);
+            await realtime.PublishAsync(
+                tenant.TenantId,
+                RealtimeEventNames.BuyerProfileUpdated,
+                new { userId = profile.UserId, profile = result },
+                new RealtimeAudience(UserId: profile.UserId),
+                CancellationToken.None);
+            return Results.Ok(result);
         });
     }
 

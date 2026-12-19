@@ -33,12 +33,12 @@ public sealed class AccountService(
     public async Task<MeDto> PatchMeAsync(UpdateProfileRequest request, CancellationToken ct)
     {
         var user = await GetMeAsync(ct);
-        var before = new { user.Name, user.Phone };
+        var before = new { user.Name, user.Phone, user.Email };
 
         if (request.Name is { } name && !string.IsNullOrWhiteSpace(name))
             user.Name = name.Trim();
 
-        if (request.Phone is { } phone)
+        if (request.Phone is { } phone && !string.IsNullOrWhiteSpace(phone))
         {
             var normalized = AuthService.NormalizePhone(phone);
             if (await db.Users.AnyAsync(u => u.Id != user.Id && u.Phone == normalized, ct))
@@ -50,10 +50,28 @@ public sealed class AccountService(
             }
         }
 
+        if (request.Email is { } rawEmail)
+        {
+            var trimmed = rawEmail.Trim();
+            if (trimmed.Length == 0)
+            {
+                user.Email = "";
+            }
+            else
+            {
+                if (!System.Net.Mail.MailAddress.TryCreate(trimmed, out _))
+                    throw DomainException.Validation("email", "Enter a valid email address.");
+                var normalizedEmail = trimmed.ToLowerInvariant();
+                if (await db.Users.AnyAsync(u => u.Id != user.Id && u.Email == normalizedEmail, ct))
+                    throw DomainException.Conflict("An account with this email already exists.", "email_exists");
+                user.Email = normalizedEmail;
+            }
+        }
+
         user.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
         await audit.WriteAsync("account.profile_updated", "user", user.Id,
-            before, new { user.Name, user.Phone }, ct);
+            before, new { user.Name, user.Phone, user.Email }, ct);
         return ToMeDto(user, await GetRoleAsync(user.Id, ct));
     }
 

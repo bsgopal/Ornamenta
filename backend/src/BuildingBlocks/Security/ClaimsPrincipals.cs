@@ -2,6 +2,9 @@ using System.Security.Claims;
 using BuildingBlocks.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+// `Roles` is also the name of the new ICurrentUser.Roles collection; this file
+// still needs the static role-name constants, so alias them to stay readable.
+using RoleNames = BuildingBlocks.Security.Roles;
 
 namespace BuildingBlocks.Security;
 
@@ -23,9 +26,29 @@ public sealed class ClaimsCurrentUser(IHttpContextAccessor http) : ICurrentUser
     }
 
     // "role" when MapInboundClaims = false (Api), ClaimTypes.Role when mapped.
-    public string Role => User?.FindFirst("role")?.Value
-                          ?? User?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
-                          ?? "";
+    // One claim per role is written into the token, in privilege order, so a
+    // super admin who is also a seller owner keeps both. [Role] is the most
+    // privileged one (kept for display/audit); [Roles] is the whole set and is
+    // what [IsInRole] actually tests against.
+    public IReadOnlyList<string> Roles
+    {
+        get
+        {
+            var user = User;
+            if (user is null) return Array.Empty<string>();
+
+            var found = user.FindAll("role")
+                .Concat(user.FindAll(System.Security.Claims.ClaimTypes.Role))
+                .Select(c => c.Value)
+                .Where(v => !string.IsNullOrWhiteSpace(v))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            return found.Count > 0 ? found : Array.Empty<string>();
+        }
+    }
+
+    public string Role => Roles.FirstOrDefault() ?? "";
 
     public Guid TenantId
     {
@@ -45,11 +68,18 @@ public sealed class ClaimsCurrentUser(IHttpContextAccessor http) : ICurrentUser
         }
     }
 
-    public bool IsInRole(params string[] roles) =>
-        IsAuthenticated && roles.Any(r => string.Equals(r, Role, StringComparison.OrdinalIgnoreCase));
+    // Membership, not equality against a single collapsed value: the account
+    // may hold several roles and any one of them can unlock a screen.
+    public bool IsInRole(params string[] roles)
+    {
+        if (!IsAuthenticated) return false;
+        var mine = Roles;
+        return roles.Any(r => mine.Any(m => string.Equals(r, m, StringComparison.OrdinalIgnoreCase)));
+    }
 
-    public bool IsSeller => IsInRole(Roles.SellerOwner, Roles.SellerStaff);
-    public bool IsAdmin => IsInRole(Roles.Admin);
+    // A super admin also acts as the seller for console operations.
+    public bool IsSeller => IsInRole(RoleNames.SellerOwner, RoleNames.SellerStaff, RoleNames.Admin);
+    public bool IsAdmin => IsInRole(RoleNames.Admin);
 }
 
 /// <summary>
@@ -105,6 +135,7 @@ public sealed class SystemCurrentUser : ICurrentUser
     public bool IsAuthenticated => true;
     public Guid UserId => Guid.Empty;
     public string Role => "system";
+    public IReadOnlyList<string> Roles => new[] { "system" };
     public Guid TenantId => Guid.Empty;
     public Guid? SellerId => null;
     public bool IsInRole(params string[] roles) => false;

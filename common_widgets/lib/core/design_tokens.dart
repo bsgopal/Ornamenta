@@ -141,6 +141,63 @@ class AppPalette {
   static const Color metalRose = Color(0xFFE8B4A0);
 }
 
+/// Dark-mode counterparts of [AppPalette].
+///
+/// Warm near-blacks rather than pure `#000` so the ivory/gold brand identity
+/// survives the switch: every value is a few steps darker than the light-mode
+/// surface it replaces, and the text values clear 4.5:1 AA on [background].
+class AppPaletteDark {
+  const AppPaletteDark._();
+
+  /// Page background — warm near-black (light mode's `#FAF8F4` inverted).
+  static const Color background = Color(0xFF141311);
+  /// Cards, sheets and inputs.
+  static const Color surface = Color(0xFF1C1B19);
+  /// Muted fills (chips, inputs, skeleton tracks).
+  static const Color surfaceMuted = Color(0xFF24221F);
+  /// Primary text — warm ivory (light mode's ink inverted).
+  static const Color textPrimary = Color(0xFFF5F2EC);
+  /// Supporting text.
+  static const Color textSecondary = Color(0xFFB8B3AA);
+  /// Hint / caption text.
+  static const Color textHint = Color(0xFF8C877D);
+  /// Hairline dividers.
+  static const Color divider = Color(0xFF33302B);
+  /// Card / input borders.
+  static const Color border = Color(0xFF3B3733);
+  /// Skeleton shimmer base.
+  static const Color skeleton = Color(0xFF26241F);
+
+  /// Accent gold, lifted for contrast on dark surfaces.
+  static const Color gold = Color(0xFFD4AF6A);
+  /// Gold tint for selected chips (dark equivalent of `goldLight`).
+  static const Color goldLight = Color(0xFF3A3123);
+  /// Small gold text on dark — AA on [background].
+  static const Color goldDark = Color(0xFFE4C98F);
+
+  /// Status colours, lifted for dark backgrounds.
+  static const Color success = Color(0xFF5BBF82);
+  static const Color warning = Color(0xFFE0B34A);
+  static const Color error = Color(0xFFE0756A);
+  static const Color info = Color(0xFF6FB6CE);
+}
+
+/// Font families used across the storefront.
+///
+/// [heading] is the premium serif (Playfair Display, OFL) applied to display
+/// and headline styles when premium typography is enabled in Settings; it is
+/// only resolved at runtime when the consuming app bundles the asset, so apps
+/// that do not declare it silently fall back to the platform default.
+class AppFonts {
+  const AppFonts._();
+
+  /// Body / UI sans — declared by every consuming app.
+  static const String body = 'Inter';
+
+  /// Premium serif for display & headline styles.
+  static const String heading = 'PlayfairDisplay';
+}
+
 class AppShadows {
   const AppShadows._();
 

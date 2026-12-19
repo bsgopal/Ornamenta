@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../core/design_tokens.dart';
+import 'product_video_player.dart';
 
 /// A dot indicator that reads well on top of photography.
 class CarouselDots extends StatelessWidget {
@@ -60,6 +65,8 @@ class ProductImageTile extends StatelessWidget {
   final Color placeholderColor;
   final Color placeholderAccent;
   final BoxFit fit;
+  final AlignmentGeometry alignment;
+  final int? decodeWidth;
 
   const ProductImageTile({
     super.key,
@@ -69,7 +76,55 @@ class ProductImageTile extends StatelessWidget {
     this.placeholderAccent = AppPalette.textHint,
     // Layout frames paint edge-to-edge: the box aspect owns the crop.
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
+    this.decodeWidth,
   });
+
+  static const int _maxCacheEntries = 96;
+  static final Map<int, Uint8List> _base64Cache = <int, Uint8List>{};
+  static final RegExp _whitespaceRe = RegExp(r'\s+');
+
+  static int _urlHashKey(String url) => Object.hash(url.length, url.hashCode);
+
+  static Uint8List? _decodeBase64Cached(String url, bool isDataUrl) {
+    final key = _urlHashKey(url);
+    final hit = _base64Cache.remove(key);
+    if (hit != null) {
+      _base64Cache[key] = hit;
+      return hit;
+    }
+    final raw = isDataUrl ? url.split(',').last : url;
+    final clean = raw.contains(' ') || raw.contains('\n') || raw.contains('\r')
+        ? raw.replaceAll(_whitespaceRe, '')
+        : raw;
+    final bytes = base64Decode(clean);
+    if (_base64Cache.length >= _maxCacheEntries) {
+      _base64Cache.remove(_base64Cache.keys.first);
+    }
+    _base64Cache[key] = bytes;
+    return bytes;
+  }
+
+  static bool _isVideoUrl(String value) {
+    final lower = value.trim().toLowerCase();
+    if (lower.startsWith('data:video/')) return true;
+    final clean = lower.split('?').first.split('#').first;
+    return clean.endsWith('.mp4') ||
+        clean.endsWith('.webm') ||
+        clean.endsWith('.mov') ||
+        clean.endsWith('.m4v') ||
+        clean.endsWith('.avi');
+  }
+
+  static bool _prefersBrowserImageElement(String value) {
+    final lower = value.trim().toLowerCase();
+    if (lower.startsWith('data:image/svg') ||
+        lower.startsWith('data:image/avif')) {
+      return true;
+    }
+    final clean = lower.split('?').first.split('#').first;
+    return clean.endsWith('.svg') || clean.endsWith('.avif');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,30 +136,93 @@ class ProductImageTile extends StatelessWidget {
 
     if (url.isEmpty) return placeholder;
 
-    final isRemote = url.startsWith('https://') || url.startsWith('http://');
+    if (_isVideoUrl(url)) {
+      return SizedBox.expand(
+        child: ProductVideoPlayer(url: url, ambientLoop: true),
+      );
+    }
+
+    if (kIsWeb && _prefersBrowserImageElement(url)) {
+      final webImg = buildPlatformWebImage(url: url, fit: fit);
+      if (webImg != null) return SizedBox.expand(child: webImg);
+    }
+
+    // First-class Base64 data URL and raw byte string decoding (cached in memory):
+    final isDataUrl = url.startsWith('data:image');
+    final isRawBase64 =
+        !isDataUrl &&
+        !url.startsWith('http') &&
+        !url.startsWith('assets/') &&
+        url.length > 256;
+    if (isDataUrl || isRawBase64) {
+      try {
+        final bytes = _decodeBase64Cached(url, isDataUrl);
+        if (bytes == null || bytes.isEmpty) return placeholder;
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final effectiveWidth = (width.isFinite && width > 0)
+                ? width
+                : 280.0;
+            final cacheWidth =
+                decodeWidth?.clamp(120, 2048).toInt() ??
+                (effectiveWidth * 1.5).round().clamp(120, 640);
+            return Image.memory(
+              bytes,
+              fit: fit,
+              alignment: alignment,
+              cacheWidth: cacheWidth,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => placeholder,
+            );
+          },
+        );
+      } catch (_) {
+        return placeholder;
+      }
+    }
+
+    final isRemote =
+        url.startsWith('https://') ||
+        url.startsWith('http://') ||
+        url.startsWith('/api/');
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final cacheWidth = width.isFinite && width > 0
-            ? (width * MediaQuery.devicePixelRatioOf(context))
-                  .round()
-                  .clamp(1, 2048)
-                  .toInt()
-            : null;
+        final height = constraints.maxHeight;
+        if (width == 0 || height == 0) {
+          return const SizedBox.shrink();
+        }
+        final finiteW = width.isFinite ? width : null;
+        final finiteH = height.isFinite ? height : null;
+        // Clamp thumbnail decode size cleanly for both sharp hero banners and fast grid tiles.
+        final effectiveWidth = (width.isFinite && width > 0) ? width : 360.0;
+        final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.5;
+        final cacheWidth =
+            decodeWidth?.clamp(120, 2048).toInt() ??
+            (effectiveWidth * dpr).round().clamp(180, 1280);
         if (isRemote) {
           return Image.network(
             url,
+            width: finiteW,
+            height: finiteH,
             fit: fit,
+            alignment: alignment,
             cacheWidth: cacheWidth,
             gaplessPlayback: true,
-            errorBuilder: (_, _, _) => placeholder,
+            errorBuilder: (_, _, _) =>
+                (kIsWeb ? buildPlatformWebImage(url: url, fit: fit) : null) ??
+                placeholder,
             loadingBuilder: (context, child, progress) =>
                 progress == null ? child : placeholder,
           );
         }
         return Image.asset(
           url,
+          width: finiteW,
+          height: finiteH,
           fit: fit,
+          alignment: alignment,
           cacheWidth: cacheWidth,
           gaplessPlayback: true,
           errorBuilder: (_, _, _) => placeholder,
@@ -704,9 +822,10 @@ class _ImageViewerState extends State<_ImageViewer> {
                       minScale: 1,
                       maxScale: 4,
                       onInteractionUpdate: (details) {
-                        final zoomed = _transformationFor(index)
-                                .value
-                                .getMaxScaleOnAxis() >
+                        final zoomed =
+                            _transformationFor(
+                              index,
+                            ).value.getMaxScaleOnAxis() >
                             1.02;
                         if (zoomed != _isZoomed) {
                           setState(() => _isZoomed = zoomed);
@@ -817,6 +936,633 @@ class _ImageViewerState extends State<_ImageViewer> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Amazon-style hover zoom gallery for the Product Detail Page.
+///
+/// Features:
+/// - 2.6x optical zoom when the mouse moves over the lead image, focused on cursor position.
+/// - Floating badge: "🔎 Roll over image to zoom in" (idle) / "🔍 2.6x Ultra-HD Zoom (Move cursor to inspect)" (hovering).
+/// - Instant thumbnail selection rail underneath with 24K Gold active highlight border.
+/// - Full-screen viewer trigger on tap or on explicit zoom button.
+class ProductHoverZoomGallery extends StatefulWidget {
+  final List<String> images;
+  final List<String> videos;
+  final int initialIndex;
+  final IconData placeholderIcon;
+  final Color placeholderColor;
+  final Color placeholderAccent;
+  final double height;
+  final ValueChanged<int>? onImageChanged;
+
+  const ProductHoverZoomGallery({
+    super.key,
+    required this.images,
+    this.videos = const [],
+    this.initialIndex = 0,
+    this.placeholderIcon = Icons.diamond_outlined,
+    this.placeholderColor = AppPalette.surfaceMuted,
+    this.placeholderAccent = AppPalette.textHint,
+    this.height = 460,
+    this.onImageChanged,
+  });
+
+  @override
+  State<ProductHoverZoomGallery> createState() =>
+      ProductHoverZoomGalleryState();
+}
+
+class ProductHoverZoomGalleryState extends State<ProductHoverZoomGallery> {
+  late int _activeIndex = widget.initialIndex;
+  final GlobalKey _viewportKey = GlobalKey();
+  final ValueNotifier<bool> _isHovering = ValueNotifier<bool>(false);
+  final ValueNotifier<Offset> _cursorFraction = ValueNotifier<Offset>(
+    const Offset(0.5, 0.5),
+  );
+  OverlayEntry? _zoomOverlay;
+
+  static const double _zoomFactor = 2.6;
+
+  int get _totalItems => widget.images.length + widget.videos.length;
+  bool get _isVideoActive =>
+      _activeIndex >= widget.images.length &&
+      (_activeIndex - widget.images.length) < widget.videos.length;
+
+  @override
+  void deactivate() {
+    _removeZoomOverlay();
+    super.deactivate();
+  }
+
+  @override
+  void dispose() {
+    _removeZoomOverlay();
+    _isHovering.dispose();
+    _cursorFraction.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(ProductHoverZoomGallery oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialIndex != oldWidget.initialIndex &&
+        widget.initialIndex < _totalItems) {
+      _activeIndex = widget.initialIndex;
+    }
+    if (_activeIndex >= _totalItems && _totalItems > 0) {
+      _activeIndex = 0;
+    }
+    _removeZoomOverlay();
+  }
+
+  void _updateHoverPosition(Offset localPosition) {
+    final renderObject = _viewportKey.currentContext?.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) return;
+    final size = renderObject.size;
+    if (size.width <= 0 || size.height <= 0) return;
+    final u = (localPosition.dx / size.width).clamp(0.0, 1.0);
+    final v = (localPosition.dy / size.height).clamp(0.0, 1.0);
+    _cursorFraction.value = Offset(u, v);
+  }
+
+  void _showZoomOverlay(String activeImageUrl) {
+    if (_zoomOverlay != null || activeImageUrl.isEmpty || _isVideoActive) {
+      return;
+    }
+    final renderObject = _viewportKey.currentContext?.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) return;
+    final overlayState = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlayState == null) return;
+
+    final media = MediaQuery.sizeOf(context);
+    final boxOrigin = renderObject.localToGlobal(Offset.zero);
+    final boxSize = renderObject.size;
+    final availableRight = media.width - (boxOrigin.dx + boxSize.width + 20);
+    if (availableRight < 260) return;
+
+    final popupWidth = math.min(460.0, availableRight - 16);
+    final popupHeight = math.min(
+      math.max(boxSize.height, 360.0),
+      media.height - 32,
+    );
+    final left = boxOrigin.dx + boxSize.width + 18;
+    final top = boxOrigin.dy
+        .clamp(16.0, math.max(16.0, media.height - popupHeight - 16))
+        .toDouble();
+
+    _zoomOverlay = OverlayEntry(
+      builder: (_) => Positioned(
+        left: left,
+        top: top,
+        width: popupWidth,
+        height: popupHeight,
+        child: IgnorePointer(
+          child: Material(
+            color: Colors.transparent,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.94, end: 1.0),
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutBack,
+              builder: (context, scale, child) => Transform.scale(
+                scale: scale,
+                alignment: Alignment.centerLeft,
+                child: child,
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFAF6EE),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: const Color(0xFFD4AF37),
+                    width: 1.4,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x28000000),
+                      blurRadius: 24,
+                      offset: Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ValueListenableBuilder<Offset>(
+                        valueListenable: _cursorFraction,
+                        child: ProductImageTile(
+                          url: activeImageUrl,
+                          fit: BoxFit.contain,
+                          decodeWidth: 1600,
+                          placeholderIcon: widget.placeholderIcon,
+                          placeholderColor: widget.placeholderColor,
+                          placeholderAccent: widget.placeholderAccent,
+                        ),
+                        builder: (context, frac, child) {
+                          return Transform.scale(
+                            scale: _zoomFactor,
+                            alignment: Alignment(
+                              frac.dx * 2 - 1,
+                              frac.dy * 2 - 1,
+                            ),
+                            child: child,
+                          );
+                        },
+                      ),
+                      Positioned(
+                        top: 10,
+                        right: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: const Color(0xFFD5BE98)),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.zoom_in_rounded,
+                                size: 14,
+                                color: Color(0xFF7D5B34),
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                '2.6× High-Detail Focus',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF7D5B34),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    overlayState.insert(_zoomOverlay!);
+  }
+
+  void _removeZoomOverlay() {
+    _zoomOverlay?.remove();
+    _zoomOverlay = null;
+  }
+
+  void goTo(int index) {
+    if (index >= 0 && index < _totalItems) {
+      _removeZoomOverlay();
+      _isHovering.value = false;
+      _cursorFraction.value = const Offset(0.5, 0.5);
+      setState(() {
+        _activeIndex = index;
+      });
+      widget.onImageChanged?.call(index);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final images = widget.images;
+    final videos = widget.videos;
+    final activeImageUrl =
+        (!_isVideoActive && images.isNotEmpty && _activeIndex < images.length)
+        ? images[_activeIndex]
+        : '';
+    final activeVideoUrl = _isVideoActive
+        ? videos[_activeIndex - images.length]
+        : '';
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Lead Viewport with Amazon-style hover zoom
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final leadHeight = widget.height;
+            final leadImageChild = RepaintBoundary(
+              child: ProductImageTile(
+                url: activeImageUrl,
+                fit: BoxFit.contain,
+                decodeWidth: 1600,
+                placeholderIcon: widget.placeholderIcon,
+                placeholderColor: widget.placeholderColor,
+                placeholderAccent: widget.placeholderAccent,
+              ),
+            );
+            return Container(
+              key: _viewportKey,
+              height: leadHeight,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFAF6EE),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2D6C0), width: 1.2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(11),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (_isVideoActive)
+                      ProductVideoPlayer(
+                        url: activeVideoUrl,
+                        height: leadHeight,
+                      )
+                    else
+                      // Interactive Hover Lens + Right-side Popup Magnifier
+                      MouseRegion(
+                        cursor: SystemMouseCursors.zoomIn,
+                        onEnter: (event) {
+                          _updateHoverPosition(event.localPosition);
+                          _isHovering.value = true;
+                          _showZoomOverlay(activeImageUrl);
+                        },
+                        onHover: (event) {
+                          _updateHoverPosition(event.localPosition);
+                          if (_zoomOverlay == null) {
+                            _showZoomOverlay(activeImageUrl);
+                          }
+                        },
+                        onExit: (_) {
+                          _isHovering.value = false;
+                          _cursorFraction.value = const Offset(0.5, 0.5);
+                          _removeZoomOverlay();
+                        },
+                        child: GestureDetector(
+                          onTap: () {
+                            _removeZoomOverlay();
+                            showImageViewer(
+                              context,
+                              url: activeImageUrl,
+                              images: images,
+                              initialIndex: _activeIndex,
+                              placeholderIcon: widget.placeholderIcon,
+                            );
+                          },
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              leadImageChild,
+                              ValueListenableBuilder<bool>(
+                                valueListenable: _isHovering,
+                                builder: (context, hovering, _) {
+                                  if (!hovering) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return LayoutBuilder(
+                                    builder: (context, boxConstraints) {
+                                      final boxW = boxConstraints.maxWidth;
+                                      final boxH = boxConstraints.maxHeight;
+                                      final lensW = boxW / _zoomFactor;
+                                      final lensH = boxH / _zoomFactor;
+                                      return ValueListenableBuilder<Offset>(
+                                        valueListenable: _cursorFraction,
+                                        builder: (context, frac, _) {
+                                          final left = (frac.dx * boxW -
+                                                  lensW / 2)
+                                              .clamp(
+                                                0.0,
+                                                math.max(0.0, boxW - lensW),
+                                              )
+                                              .toDouble();
+                                          final top = (frac.dy * boxH -
+                                                  lensH / 2)
+                                              .clamp(
+                                                0.0,
+                                                math.max(0.0, boxH - lensH),
+                                              )
+                                              .toDouble();
+                                          return Stack(
+                                            children: [
+                                              Positioned(
+                                                left: left,
+                                                top: top,
+                                                width: lensW,
+                                                height: lensH,
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                    color: const Color(
+                                                      0x22FFF8E7,
+                                                    ),
+                                                    border: Border.all(
+                                                      color: const Color(
+                                                        0xFFD4AF37,
+                                                      ),
+                                                      width: 1.5,
+                                                    ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          6,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                    // Left / Right Navigation chevrons (if multiple media items)
+                    if (_totalItems > 1)
+                      ValueListenableBuilder<bool>(
+                        valueListenable: _isHovering,
+                        builder: (context, hovering, _) {
+                          if (hovering) return const SizedBox.shrink();
+                          return Stack(
+                            children: [
+                              if (_activeIndex > 0)
+                                Positioned(
+                                  left: 12,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: Center(
+                                    child: _GalleryArrow(
+                                      icon: Icons.chevron_left,
+                                      tooltip: 'Previous slide',
+                                      onPressed: () => goTo(_activeIndex - 1),
+                                    ),
+                                  ),
+                                ),
+                              if (_activeIndex < _totalItems - 1)
+                                Positioned(
+                                  right: 12,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: Center(
+                                    child: _GalleryArrow(
+                                      icon: Icons.chevron_right,
+                                      tooltip: 'Next slide',
+                                      onPressed: () => goTo(_activeIndex + 1),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+
+                    // Top Right: Fullscreen Expansion Button (for images)
+                    if (!_isVideoActive)
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: Material(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          shape: const CircleBorder(),
+                          elevation: 2,
+                          child: IconButton(
+                            icon: const Icon(
+                              Icons.fullscreen,
+                              size: 22,
+                              color: Color(0xFF380B13),
+                            ),
+                            tooltip: 'View Full Screen',
+                            onPressed: () {
+                              showImageViewer(
+                                context,
+                                url: activeImageUrl,
+                                images: images,
+                                initialIndex: _activeIndex,
+                                placeholderIcon: widget.placeholderIcon,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+
+                    // Bottom Floating Badge for hover zoom
+                    if (!_isVideoActive)
+                      Positioned(
+                        bottom: 12,
+                        left: 14,
+                        right: 14,
+                        child: Center(
+                          child: IgnorePointer(
+                            child: ValueListenableBuilder<bool>(
+                              valueListenable: _isHovering,
+                              builder: (context, hovering, _) {
+                                return AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: hovering
+                                        ? const Color(
+                                            0xFF380B13,
+                                          ).withValues(alpha: 0.9)
+                                        : Colors.black.withValues(alpha: 0.6),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: hovering
+                                          ? const Color(0xFFD4AF37)
+                                          : Colors.white24,
+                                      width: 1,
+                                    ),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Colors.black26,
+                                        blurRadius: 6,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        hovering
+                                            ? Icons.zoom_in
+                                            : Icons.touch_app_outlined,
+                                        size: 14,
+                                        color: hovering
+                                            ? const Color(0xFFF3E5AB)
+                                            : Colors.white,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          hovering
+                                              ? '2.6x Ultra-HD Zoom • Move cursor to inspect'
+                                              : 'Roll over image to zoom in',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: hovering
+                                                ? FontWeight.w600
+                                                : FontWeight.w500,
+                                            color: hovering
+                                                ? const Color(0xFFF3E5AB)
+                                                : Colors.white,
+                                            letterSpacing: 0.2,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+
+        // Thumbnail selector strip (photos + videos)
+        if (_totalItems > 1) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 72,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _totalItems,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final isSelected = index == _activeIndex;
+                final isVideo = index >= images.length;
+                return InkWell(
+                  onTap: () => goTo(index),
+                  borderRadius: BorderRadius.circular(8),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 72,
+                    height: 72,
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: isVideo ? const Color(0xFF0F172A) : Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: isSelected
+                            ? const Color(0xFFD4AF37)
+                            : const Color(0xFFE2E8F0),
+                        width: isSelected ? 2.2 : 1.0,
+                      ),
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: const Color(
+                                  0xFFD4AF37,
+                                ).withValues(alpha: 0.35),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: isVideo
+                          ? Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.play_circle_fill,
+                                  color: Color(0xFFD4AF37),
+                                  size: 26,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'VIDEO ${index - images.length + 1}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : ProductImageTile(
+                              url: images[index],
+                              fit: BoxFit.cover,
+                              placeholderIcon: widget.placeholderIcon,
+                              placeholderColor: widget.placeholderColor,
+                              placeholderAccent: widget.placeholderAccent,
+                            ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

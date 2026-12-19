@@ -4,8 +4,8 @@ namespace BuildingBlocks.Security;
 public static class Roles
 {
     public const string Customer = "customer";
-    public const string SellerOwner = "SellerOwner";
-    public const string SellerStaff = "SellerStaff";
+    public const string SellerOwner = "seller_owner";
+    public const string SellerStaff = "seller_staff";
     public const string Admin = "admin";
     public const string Support = "support";
 
@@ -36,7 +36,17 @@ public interface ICurrentUser
 {
     bool IsAuthenticated { get; }
     Guid UserId { get; }
+
+    /// <summary>The single most privileged role — kept for display and audit.</summary>
     string Role { get; }
+
+    /// <summary>
+    /// Every role the account holds, most privileged first. A super admin is also
+    /// a seller owner and a customer; collapsing that to one value made
+    /// <see cref="IsInRole"/> deny every other role the account legitimately has.
+    /// </summary>
+    IReadOnlyList<string> Roles { get; }
+
     Guid TenantId { get; }
     Guid? SellerId { get; }
 

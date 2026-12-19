@@ -185,14 +185,14 @@ namespace Catalog.Data.Migrations
 
                     b.Property<string>("Karat")
                         .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
                         .HasColumnName("karat");
 
                     b.Property<string>("Metal")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
                         .HasColumnName("metal");
 
                     b.Property<long>("RatePerGramMinor")
@@ -205,8 +205,8 @@ namespace Catalog.Data.Migrations
 
                     b.Property<string>("Source")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
                         .HasColumnName("source");
 
                     b.Property<Guid>("TenantId")
@@ -305,8 +305,8 @@ namespace Catalog.Data.Migrations
 
                     b.Property<string>("Metal")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
                         .HasColumnName("metal");
 
                     b.Property<int>("MinimumOrderQuantity")
@@ -348,8 +348,8 @@ namespace Catalog.Data.Migrations
 
                     b.Property<string>("Purity")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
                         .HasColumnName("purity");
 
                     b.Property<int>("RatingSum")

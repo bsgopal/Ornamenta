@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ornamenta-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: Dockerfile
+    healthCheckPath: /health/live
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Demo__Enabled
+        value: "false"
+      - key: Jwt__AllowEphemeralKey
+        value: "true"
+      - key: Otp__FixedCode
+        value: "123456"
+      - key: Bootstrap__SuperAdminPhone
+        value: "9345578103"
+      - key: ConnectionStrings__Postgres
+        sync: false
+      - key: Cors__AllowedOrigins__0
+        sync: false

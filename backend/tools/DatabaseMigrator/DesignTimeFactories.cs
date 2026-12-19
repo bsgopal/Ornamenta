@@ -1,6 +1,5 @@
 using BuildingBlocks.Data;
 using BuildingBlocks.Data.Platform;
-using BuildingBlocks.Security;
 using Catalog.Data;
 using Content.Data;
 using Engagement.Data;
@@ -13,76 +12,62 @@ using Promotions.Data;
 
 namespace DatabaseMigrator;
 
-/// <summary>
-/// Design-time factories for `dotnet ef migrations add -s tools/DatabaseMigrator`
-/// (no database access needed — a dummy connection string is used). Keep the
-/// options identical to runtime: Npgsql + snake_case.
-/// </summary>
-internal static class DesignTime
+internal static class DesignTimeHelper
 {
-    public static string ConnectionString { get; } =
-        Environment.GetEnvironmentVariable("ConnectionStrings__Postgres")
-        ?? "Host=localhost;Database=jewelryb2b;Username=design;Password=design";
+    public const string DummyConnection =
+        "Host=127.0.0.1;Port=5432;Database=jewelryb2b;Username=jewelry;Password=jewelry";
 
     public static DbContextOptions<T> Options<T>() where T : DbContext =>
         new DbContextOptionsBuilder<T>()
-            .UseNpgsql(ConnectionString)
+            .UseNpgsql(DummyConnection)
             .UseSnakeCaseNamingConvention()
             .Options;
-
-    internal sealed class Tenant : ITenantContext
-    {
-        public Guid TenantId => Guid.Parse("11111111-1111-4111-8111-111111111111");
-        public bool HasTenant => true;
-    }
-
-    public static readonly Tenant DesignTenant = new();
 }
 
 internal sealed class PlatformDbContextFactory : IDesignTimeDbContextFactory<PlatformDbContext>
 {
     public PlatformDbContext CreateDbContext(string[] args) =>
-        new(DesignTime.Options<PlatformDbContext>());
+        new(DesignTimeHelper.Options<PlatformDbContext>());
 }
 
 internal sealed class IdentityDbContextFactory : IDesignTimeDbContextFactory<IdentityDbContext>
 {
     public IdentityDbContext CreateDbContext(string[] args) =>
-        new(DesignTime.Options<IdentityDbContext>(), DesignTime.DesignTenant);
+        new(DesignTimeHelper.Options<IdentityDbContext>(), new FixedTenant(Guid.Empty));
 }
 
 internal sealed class CatalogDbContextFactory : IDesignTimeDbContextFactory<CatalogDbContext>
 {
     public CatalogDbContext CreateDbContext(string[] args) =>
-        new(DesignTime.Options<CatalogDbContext>(), DesignTime.DesignTenant);
+        new(DesignTimeHelper.Options<CatalogDbContext>(), new FixedTenant(Guid.Empty));
 }
 
 internal sealed class OrderingDbContextFactory : IDesignTimeDbContextFactory<OrderingDbContext>
 {
     public OrderingDbContext CreateDbContext(string[] args) =>
-        new(DesignTime.Options<OrderingDbContext>(), DesignTime.DesignTenant);
+        new(DesignTimeHelper.Options<OrderingDbContext>(), new FixedTenant(Guid.Empty));
 }
 
 internal sealed class PaymentsDbContextFactory : IDesignTimeDbContextFactory<PaymentsDbContext>
 {
     public PaymentsDbContext CreateDbContext(string[] args) =>
-        new(DesignTime.Options<PaymentsDbContext>(), DesignTime.DesignTenant);
+        new(DesignTimeHelper.Options<PaymentsDbContext>(), new FixedTenant(Guid.Empty));
 }
 
 internal sealed class PromotionsDbContextFactory : IDesignTimeDbContextFactory<PromotionsDbContext>
 {
     public PromotionsDbContext CreateDbContext(string[] args) =>
-        new(DesignTime.Options<PromotionsDbContext>(), DesignTime.DesignTenant);
+        new(DesignTimeHelper.Options<PromotionsDbContext>(), new FixedTenant(Guid.Empty));
 }
 
 internal sealed class EngagementDbContextFactory : IDesignTimeDbContextFactory<EngagementDbContext>
 {
     public EngagementDbContext CreateDbContext(string[] args) =>
-        new(DesignTime.Options<EngagementDbContext>());
+        new(DesignTimeHelper.Options<EngagementDbContext>());
 }
 
 internal sealed class ContentDbContextFactory : IDesignTimeDbContextFactory<ContentDbContext>
 {
     public ContentDbContext CreateDbContext(string[] args) =>
-        new(DesignTime.Options<ContentDbContext>(), DesignTime.DesignTenant);
+        new(DesignTimeHelper.Options<ContentDbContext>(), new FixedTenant(Guid.Empty));
 }

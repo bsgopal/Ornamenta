@@ -4,6 +4,7 @@ using BuildingBlocks.Data;
 using BuildingBlocks.Idempotency;
 using BuildingBlocks.Media;
 using BuildingBlocks.Outbox;
+using BuildingBlocks.Realtime;
 using BuildingBlocks.Security;
 using BuildingBlocks.Storage;
 using Microsoft.AspNetCore.Builder;
@@ -53,6 +54,7 @@ public static class BuildingBlocksServiceCollectionExtensions
         services.AddScoped<ITenantContext, ClaimsTenantContext>();
         services.AddScoped<IAuditLog, AuditLogService>();
         services.AddScoped<IOutbox, Outbox.Outbox>();
+        services.AddSingleton<IRealtimeEventPublisher, RealtimeSocketRegistry>();
         services.AddScoped<IInbox, Inbox>();
         services.AddScoped<IIdempotencyService, IdempotencyService>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();

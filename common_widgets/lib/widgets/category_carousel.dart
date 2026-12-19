@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../core/design_tokens.dart';
+import 'product_image_carousel.dart';
 
 const double _labelFontSize = 11;
 const double _labelLineHeight = 1.25;
@@ -136,23 +137,24 @@ class _CategoryCarouselState extends State<CategoryCarousel> {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final usable = width - widget.padding.horizontal;
+        final desktop = width >= 960;
+        final targetExtent = desktop && widget.itemExtent < 185
+            ? 200.0
+            : widget.itemExtent;
+        final spacing = desktop ? 14.0 : widget.itemSpacing;
+        final maxPerPage = desktop ? 6 : 5;
         final resolved =
             widget.perPage ??
-            ((usable + widget.itemSpacing) /
-                    (widget.itemExtent + widget.itemSpacing))
+            ((usable + spacing) / (targetExtent + spacing))
                 .floor()
-                .clamp(3, 5);
-        // Never show a tile twice on one page (would duplicate a label)
-        // and never leave empty slots (would show white space): the row
-        // shows at most one full set of items, all pages wrap around.
+                .clamp(3, maxPerPage);
         final perPage = resolved < 1
             ? 1
             : (resolved > widget.items.length ? widget.items.length : resolved);
-        // Keep the photo frame square at every breakpoint. Previously the
-        // fixed image height was much taller than a five-column tile was wide.
-        final tileWidth =
-            (usable - (perPage - 1) * widget.itemSpacing) / perPage;
-        final imageExtent = tileWidth.clamp(0.0, widget.itemExtent);
+        final tileWidth = (usable - (perPage - 1) * spacing) / perPage;
+        final imageExtent = desktop
+            ? tileWidth.clamp(120.0, 220.0)
+            : tileWidth.clamp(0.0, targetExtent);
         _pageCount = (widget.items.length / perPage).ceil();
         _total = _pageCount * _cycles;
         _controller ??= PageController(
@@ -191,25 +193,42 @@ class _CategoryCarouselState extends State<CategoryCarousel> {
                     ];
                     return Padding(
                       padding: widget.padding,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 0; i < perPage; i++)
-                            Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                  right: i == perPage - 1
-                                      ? 0
-                                      : widget.itemSpacing,
-                                ),
-                                child: _CategoryTile(
-                                  item: slice[i],
-                                  height: imageExtent,
-                                ),
+                      child: desktop
+                          ? Center(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (var i = 0; i < perPage; i++) ...[
+                                    if (i > 0) SizedBox(width: spacing),
+                                    SizedBox(
+                                      width: imageExtent,
+                                      child: _CategoryTile(
+                                        item: slice[i],
+                                        height: imageExtent,
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
+                            )
+                          : Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (var i = 0; i < perPage; i++)
+                                  Expanded(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(
+                                        right: i == perPage - 1 ? 0 : spacing,
+                                      ),
+                                      child: _CategoryTile(
+                                        item: slice[i],
+                                        height: imageExtent,
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                        ],
-                      ),
                     );
                   },
                 ),
@@ -230,120 +249,103 @@ class _CategoryCarouselState extends State<CategoryCarousel> {
   }
 }
 
-class _CategoryTile extends StatelessWidget {
+class _CategoryTile extends StatefulWidget {
   final CategoryCarouselItem item;
   final double height;
 
   const _CategoryTile({required this.item, required this.height});
 
   @override
+  State<_CategoryTile> createState() => _CategoryTileState();
+}
+
+class _CategoryTileState extends State<_CategoryTile> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    const tileSurface = AppPalette.surface;
-    final cacheWidth = (height * MediaQuery.devicePixelRatioOf(context))
-        .round()
-        .clamp(1, 2048)
-        .toInt();
-    return Semantics(
-      button: true,
-      label: 'Shop ${item.label}',
-      child: InkWell(
-        onTap: item.onTap,
-        borderRadius: AppRadius.allMd,
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: Alignment.topCenter,
-            child: Container(
-            width: height,
-            height: height,
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.allMd,
-              color: tileSurface,
-              border: Border.all(color: AppPalette.border),
-            ),
-            clipBehavior: Clip.antiAlias,
-            alignment: Alignment.center,
-            child: item.imageUrl != null
-                ? (item.imageUrl!.startsWith('assets/')
-                      ? Image.asset(
-                          item.imageUrl!,
-                          width: double.infinity,
-                          height: height,
-                          cacheWidth: cacheWidth,
-                          // cover so every tile is filled edge-to-edge at the
-                          // same size — contain letterboxed each photo to a
-                          // different visual scale on a white pad.
-                          fit: BoxFit.cover,
-                          frameBuilder: (context, child, frame, syncLoaded) =>
-                              frame != null || syncLoaded
-                                  ? child
-                                  : _imageFallback(),
-                          errorBuilder: (_, _, _) => _imageFallback(),
-                        )
-                      : Image.network(
-                          item.imageUrl!,
-                          width: double.infinity,
-                          height: height,
-                          cacheWidth: cacheWidth,
-                          fit: BoxFit.cover,
-                          frameBuilder: (context, child, frame, syncLoaded) =>
-                              frame != null || syncLoaded
-                                  ? child
-                                  : _imageFallback(),
-                          errorBuilder: (_, _, _) => _imageFallback(),
-                        ))
-                : item.icon != null
-                ? Icon(
-                    item.icon,
-                    size: height * 0.42,
-                    color: AppPalette.textSecondary,
-                  )
-                : Text(
-                    item.emoji ?? '',
-                    style: TextStyle(fontSize: height * 0.40),
-                    textAlign: TextAlign.center,
-                  ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          // §11.5: keep the label inside the fixed cell even when
-          // Dynamic Type doubles the font — it shrinks and ellipsizes.
-          Flexible(
-            child: Text(
-              item.label,
-              textAlign: TextAlign.center,
-              maxLines: _labelMaxLines,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(
-                fontSize: _labelFontSize,
-                fontWeight: FontWeight.w500,
-                color: AppPalette.textPrimary,
-                height: _labelLineHeight,
+    final item = widget.item;
+    final height = widget.height;
+    return RepaintBoundary(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: AnimatedScale(
+          scale: _hovered ? 1.04 : 1.0,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          child: Semantics(
+            button: true,
+            label: 'Shop ${item.label}',
+            child: GestureDetector(
+              onTap: item.onTap,
+              behavior: HitTestBehavior.opaque,
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        width: height,
+                        height: height,
+                        decoration: const BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: AppRadius.allMd,
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        alignment: Alignment.center,
+                        child: item.imageUrl != null
+                            ? ProductImageTile(
+                                url: item.imageUrl!,
+                                fit: BoxFit.cover,
+                                placeholderIcon:
+                                    item.icon ?? Icons.diamond_outlined,
+                                placeholderColor: Colors.transparent,
+                                placeholderAccent: const Color(0xFF7D5B34),
+                              )
+                            : item.icon != null
+                            ? Icon(
+                                item.icon,
+                                size: height * 0.42,
+                                color: AppPalette.textSecondary,
+                              )
+                            : Text(
+                                item.emoji ?? '',
+                                style: TextStyle(fontSize: height * 0.40),
+                                textAlign: TextAlign.center,
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Flexible(
+                      child: Text(
+                        item.label,
+                        textAlign: TextAlign.center,
+                        maxLines: _labelMaxLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption.copyWith(
+                          fontSize: _labelFontSize + 1,
+                          fontWeight: FontWeight.w600,
+                          color: _hovered
+                              ? const Color(0xFF7D5B34)
+                              : AppPalette.textPrimary,
+                          height: _labelLineHeight,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
           ),
         ),
       ),
     );
   }
-
-  Widget _imageFallback() => Container(
-    color: AppPalette.surfaceMuted,
-    alignment: Alignment.center,
-    child: item.icon != null
-        ? Icon(item.icon, size: height * 0.42, color: AppPalette.textSecondary)
-        : Text(
-            item.emoji ?? '',
-            style: TextStyle(fontSize: height * 0.40),
-            textAlign: TextAlign.center,
-          ),
-  );
 }
 
 class _Indicator extends StatelessWidget {

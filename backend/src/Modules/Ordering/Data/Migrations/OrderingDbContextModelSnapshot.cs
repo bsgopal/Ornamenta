@@ -210,6 +210,197 @@ namespace Ordering.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Ordering.Data.Entities.CustomOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AssignedShopOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assigned_shop_order_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("CustomOrderNumber")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("custom_order_number");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("customer_name");
+
+                    b.Property<string>("CustomerPhone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("customer_phone");
+
+                    b.Property<long?>("EstimatedTotalMinor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("estimated_total_minor");
+
+                    b.Property<DateTime?>("ExpectedDeliveryDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expected_delivery_date");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("review_notes");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("draft")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_custom_orders");
+
+                    b.HasIndex("CustomOrderNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_custom_orders_custom_order_number");
+
+                    b.HasIndex("TenantId", "Status")
+                        .HasDatabaseName("ix_custom_orders_tenant_id_status");
+
+                    b.HasIndex("CustomerId", "CreatedAt", "Id")
+                        .IsDescending(false, true, true)
+                        .HasDatabaseName("ix_custom_orders_customer");
+
+                    b.ToTable("custom_orders", "ordering", t =>
+                        {
+                            t.HasCheckConstraint("ck_custom_orders_status", "status in ('draft','submitted','under_review','approved','rejected','converted_to_shop_order')");
+                        });
+                });
+
+            modelBuilder.Entity("Ordering.Data.Entities.CustomOrderItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("category");
+
+                    b.Property<Guid>("CustomOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("custom_order_id");
+
+                    b.Property<string>("DesignImagesJson")
+                        .HasColumnType("text")
+                        .HasColumnName("design_images_json");
+
+                    b.Property<string>("DesignReference")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("design_reference");
+
+                    b.Property<string>("DesignVideosJson")
+                        .HasColumnType("text")
+                        .HasColumnName("design_videos_json");
+
+                    b.Property<double?>("EstimatedRatePerGram")
+                        .HasColumnType("double precision")
+                        .HasColumnName("estimated_rate_per_gram");
+
+                    b.Property<double?>("EstimatedTotal")
+                        .HasColumnType("double precision")
+                        .HasColumnName("estimated_total");
+
+                    b.Property<double?>("GrossWeightGrams")
+                        .HasColumnType("double precision")
+                        .HasColumnName("gross_weight_grams");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("item_name");
+
+                    b.Property<double?>("MakingCharges")
+                        .HasColumnType("double precision")
+                        .HasColumnName("making_charges");
+
+                    b.Property<string>("Metal")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("metal");
+
+                    b.Property<double?>("NetWeightGrams")
+                        .HasColumnType("double precision")
+                        .HasColumnName("net_weight_grams");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("Purity")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("purity");
+
+                    b.Property<double?>("StoneCharges")
+                        .HasColumnType("double precision")
+                        .HasColumnName("stone_charges");
+
+                    b.Property<int?>("StoneCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("stone_count");
+
+                    b.Property<string>("StoneDetails")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("stone_details");
+
+                    b.Property<double?>("StoneWeightGrams")
+                        .HasColumnType("double precision")
+                        .HasColumnName("stone_weight_grams");
+
+                    b.HasKey("Id")
+                        .HasName("pk_custom_order_items");
+
+                    b.HasIndex("CustomOrderId")
+                        .HasDatabaseName("ix_custom_order_items_custom_order_id");
+
+                    b.ToTable("custom_order_items", "ordering");
+                });
+
             modelBuilder.Entity("Ordering.Data.Entities.Invoice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -312,6 +503,10 @@ namespace Ordering.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AwaitingStock")
+                        .HasColumnType("boolean")
+                        .HasColumnName("awaiting_stock");
+
                     b.Property<string>("CancelledReason")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
@@ -355,8 +550,8 @@ namespace Ordering.Data.Migrations
 
                     b.Property<string>("OrderNumber")
                         .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
                         .HasColumnName("order_number");
 
                     b.Property<string>("PaymentMethod")
@@ -476,6 +671,10 @@ namespace Ordering.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("brand");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cancelled");
 
                     b.Property<long>("DiscountMinor")
                         .HasColumnType("bigint")
@@ -779,6 +978,18 @@ namespace Ordering.Data.Migrations
                     b.Navigation("Cart");
                 });
 
+            modelBuilder.Entity("Ordering.Data.Entities.CustomOrderItem", b =>
+                {
+                    b.HasOne("Ordering.Data.Entities.CustomOrder", "CustomOrder")
+                        .WithMany("Items")
+                        .HasForeignKey("CustomOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_custom_order_items_custom_orders_custom_order_id");
+
+                    b.Navigation("CustomOrder");
+                });
+
             modelBuilder.Entity("Ordering.Data.Entities.Invoice", b =>
                 {
                     b.HasOne("Ordering.Data.Entities.Order", "Order")
@@ -868,6 +1079,11 @@ namespace Ordering.Data.Migrations
             modelBuilder.Entity("Ordering.Data.Entities.Checkout", b =>
                 {
                     b.Navigation("Orders");
+                });
+
+            modelBuilder.Entity("Ordering.Data.Entities.CustomOrder", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Ordering.Data.Entities.Order", b =>

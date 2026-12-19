@@ -1,3 +1,4 @@
+using BuildingBlocks.Errors;
 using BuildingBlocks.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -27,6 +28,17 @@ public static class MediaEndpoints
             IMediaService media,
             CancellationToken ct) =>
         {
+            var errors = new Dictionary<string, string[]>();
+            if (string.IsNullOrWhiteSpace(request.Purpose))
+                errors["purpose"] = ["Purpose is required."];
+            if (string.IsNullOrWhiteSpace(request.FileName))
+                errors["fileName"] = ["FileName is required."];
+            if (string.IsNullOrWhiteSpace(request.ContentType))
+                errors["contentType"] = ["ContentType is required."];
+            if (request.Bytes <= 0)
+                errors["bytes"] = ["Bytes must be greater than 0."];
+            if (errors.Count > 0) throw DomainException.Validation(errors);
+
             var purpose = request.Purpose.Trim().ToLowerInvariant();
             if (purpose is "product" or "category" or "collection" or "hero")
             {
@@ -61,8 +73,14 @@ public static class MediaEndpoints
             IMediaService media,
             CancellationToken ct) =>
         {
-            var asset = await media.GetAsync(request.Id, ct)
-                ?? throw new KeyNotFoundException("Media asset not found");
+            var asset = await media.GetAsync(request.Id, ct);
+            if (asset is null)
+                return Problem(
+                    title: "Not Found",
+                    statusCode: 404,
+                    detail: "Media asset was not found.",
+                    type: "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+                    extensions: new Dictionary<string, object?> { ["code"] = "not_found" });
             if (!current.IsAdmin && asset.UploadedBy != current.UserId &&
                 (asset.SellerId is null || asset.SellerId != current.SellerId))
                 return Forbid();

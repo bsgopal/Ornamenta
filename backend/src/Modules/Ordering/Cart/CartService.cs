@@ -34,7 +34,7 @@ public sealed class CartService(
         if (request.Quantity < 1 || request.Quantity > 100_000)
             throw DomainException.Validation("quantity", "Quantity must be between 1 and 100,000.");
         var quote = await GetAvailableQuoteAsync(request.ProductId, ct);
-        EnsureFixedPrice(quote);
+        EnsurePriced(quote);
         var size = NormalizeVariant(request.Size);
         var shade = NormalizeVariant(request.Shade);
         EnsureVariants(quote, size, shade);
@@ -53,7 +53,6 @@ public sealed class CartService(
                     Quantity = quantity, SelectedSize = size, SelectedShade = shade,
                     AddedUnitPriceMinor = UnitPrice(quote, quantity), CreatedAt = clock.GetUtcNow().UtcDateTime
                 };
-                EnsureStock(quote, line.Quantity);
                 ordering.CartItems.Add(line);
             }
             else
@@ -61,7 +60,6 @@ public sealed class CartService(
                 var combined = (long)line.Quantity + quantity;
                 if (combined > 100_000) throw DomainException.Validation("quantity", "A cart line cannot exceed 100,000 units.");
                 line.Quantity = (int)Math.Max(combined, quote.MinimumOrderQuantity);
-                EnsureStock(quote, line.Quantity);
             }
             cart.UpdatedAt = clock.GetUtcNow().UtcDateTime;
             await ordering.SaveChangesAsync(token);
@@ -79,12 +77,11 @@ public sealed class CartService(
             .Select(x => new { x.ProductId, x.SelectedSize, x.SelectedShade }).FirstOrDefaultAsync(ct)
             ?? throw DomainException.NotFound("Cart item", lineId);
         var quote = await GetAvailableQuoteAsync(productId.ProductId, ct);
-        EnsureFixedPrice(quote);
+        EnsurePriced(quote);
         var size = request.Size is null ? productId.SelectedSize : NormalizeVariant(request.Size);
         var shade = request.Shade is null ? productId.SelectedShade : NormalizeVariant(request.Shade);
         EnsureVariants(quote, size, shade);
         var quantity = Math.Max(request.Quantity, quote.MinimumOrderQuantity);
-        EnsureStock(quote, quantity);
 
         await unitOfWork.ExecuteAsync(async token =>
         {
@@ -198,38 +195,45 @@ public sealed class CartService(
             throw DomainException.Forbidden("Sign in with a buyer account to use the cart.");
     }
 
-    private static void EnsureFixedPrice(ProductQuote quote)
+    /// <summary>
+    /// A weight-based line is only orderable once the shop has published a
+    /// rate it can be valued from. The rate itself is resolved per request by
+    /// <c>CatalogPricingService</c>, so "today's rate" here means the newest
+    /// row — not a price frozen at publish time.
+    /// </summary>
+    private static void EnsurePriced(ProductQuote quote)
     {
-        if (quote.PricingMode == "weight_based")
-            throw DomainException.RuleViolation("live_rate_required", "Weight-based products require a current gold-rate quote before they can be added.");
+        if (quote.PricingMode == "weight_based" && quote.LiveRatePerGramMinor is null)
+            throw DomainException.RuleViolation(
+                "live_rate_required",
+                "Weight-based products require a current gold-rate quote before they can be added. The shop hasn't published today's rate yet.");
     }
 
     private static void EnsureVariants(ProductQuote quote, string? size, string? shade)
     {
-        if (quote.Sizes.Count > 0 && (size is null || !quote.Sizes.Contains(size, StringComparer.OrdinalIgnoreCase)))
-            throw DomainException.Validation("size", "Select a valid size for this product.");
         if (quote.Sizes.Count == 0 && size is not null)
             throw DomainException.Validation("size", "This product does not have size variants.");
-        if (quote.Shades.Count > 0 && (shade is null || !quote.Shades.Contains(shade, StringComparer.OrdinalIgnoreCase)))
-            throw DomainException.Validation("shade", "Select a valid shade for this product.");
+        if (size is not null && !quote.Sizes.Contains(size, StringComparer.OrdinalIgnoreCase))
+            throw DomainException.Validation("size", "Select a valid size for this product.");
         if (quote.Shades.Count == 0 && shade is not null)
             throw DomainException.Validation("shade", "This product does not have shade variants.");
-    }
-
-    private static void EnsureStock(ProductQuote quote, int quantity)
-    {
-        if (quote.TrackInventory && quote.AvailableStock < quantity)
-            throw DomainException.StockConflict([quote.Id]);
+        if (shade is not null && !quote.Shades.Contains(shade, StringComparer.OrdinalIgnoreCase))
+            throw DomainException.Validation("shade", "Select a valid shade for this product.");
     }
 
     private static string? NormalizeVariant(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    private static long UnitPrice(ProductQuote product, int quantity) => product.Tiers
-        .Where(t => t.MinimumQuantity <= quantity)
-        .OrderByDescending(t => t.MinimumQuantity)
-        .Select(t => t.UnitPriceMinor)
-        .FirstOrDefault(product.PriceMinor);
+    /// <summary>Wholesale tiers are a fixed-price device; a weight-based line
+    /// is valued from the live rate instead, so a stale tier can never win.</summary>
+    private static long UnitPrice(ProductQuote product, int quantity) =>
+        product.PricingMode == "weight_based"
+            ? product.PriceMinor
+            : product.Tiers
+                .Where(t => t.MinimumQuantity <= quantity)
+                .OrderByDescending(t => t.MinimumQuantity)
+                .Select(t => t.UnitPriceMinor)
+                .FirstOrDefault(product.PriceMinor);
 
     private static long WholeRupees(long minor) => checked((long)Math.Round(minor / 100m, MidpointRounding.AwayFromZero));
 }

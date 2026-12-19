@@ -47,3 +47,10 @@ build/
 # Platform-specific
 *.lock
 pubspec.lock
+dist/
+_backup_archive/
+*.msi
+*.pem
+*.key
+erp_end.txt
+erp_temp.txt

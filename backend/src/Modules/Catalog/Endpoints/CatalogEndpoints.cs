@@ -1,6 +1,7 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
+using BuildingBlocks.Caching;
 using BuildingBlocks.Data;
-using BuildingBlocks.Security;
 using BuildingBlocks.Data.Platform;
 using BuildingBlocks.Errors;
 using BuildingBlocks.Security;
@@ -8,6 +9,7 @@ using BuildingBlocks.Storage;
 using Catalog.Contracts;
 using Catalog.Data;
 using Catalog.Data.Entities;
+using Catalog.Pricing;
 using Identity.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -15,6 +17,37 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 
 namespace Catalog.Endpoints;
+
+internal static class HiddenProductStatusCache
+{
+    public static readonly IReadOnlySet<Guid> EmptySet = new HashSet<Guid>();
+    private static readonly long TtlTicks = TimeSpan.FromSeconds(15).Ticks;
+    private static readonly ConcurrentDictionary<Guid, (IReadOnlySet<Guid> Ids, long ExpiresTicks)> Entries = new();
+
+    public static bool TryGet(Guid tenantId, out IReadOnlySet<Guid> ids)
+    {
+        if (Entries.TryGetValue(tenantId, out var entry) &&
+            DateTime.UtcNow.Ticks <= entry.ExpiresTicks)
+        {
+            ids = entry.Ids;
+            return true;
+        }
+        ids = EmptySet;
+        return false;
+    }
+
+    public static void Set(Guid tenantId, IReadOnlySet<Guid> ids) =>
+        Entries[tenantId] = (ids, DateTime.UtcNow.Ticks + TtlTicks);
+
+    public static void Invalidate(Guid tenantId) => Entries.TryRemove(tenantId, out _);
+}
+
+internal static class CatalogCacheTags
+{
+    public static string ForTenant(Guid tenantId) => $"catalog:{tenantId}";
+    public static string MastersForTenant(Guid tenantId) => $"masters:{tenantId}";
+    public static string CompanyForTenant(Guid tenantId) => $"company:{tenantId}";
+}
 
 public sealed class ProductListRequest
 {
@@ -32,9 +65,9 @@ public sealed class ProductListRequest
     public long? MaxPrice { get; init; }
     public string? Badges { get; init; }
     public string? Q { get; init; }
-    public string Sort { get; init; } = "featured";
+    public string? Sort { get; init; } = "featured";
     public string? Cursor { get; init; }
-    public int Limit { get; init; } = 24;
+    public int? Limit { get; init; } = 20;
 }
 
 /// <summary>Public catalogue read API: tenant-scoped filtering, stable keyset pages and batched media/seller lookups.</summary>
@@ -44,17 +77,58 @@ public sealed class CatalogReadService(
     ITenantContext tenant,
     ISellerDirectory sellers,
     IObjectStorage storage,
+    ITaggedCache cache,
     TimeProvider clock)
 {
+    private static readonly TimeSpan ReadCacheTtl = TimeSpan.FromSeconds(30);
     private sealed record CursorData(string Sort, long Primary, int Secondary, DateTime? CreatedAt, Guid Id);
 
     public async Task<ProductPageDto> ListAsync(ProductListRequest request, CancellationToken ct)
     {
-        var sort = NormalizeSort(request.Sort);
-        var limit = Math.Clamp(request.Limit, 1, 60);
+        if (request.Limit is { } requested && requested is < 1 or > 100)
+            throw DomainException.Validation("limit", "Limit must be between 1 and 100.");
+        var sort = NormalizeSort(request.Sort ?? "featured");
+        var limit = Math.Clamp(request.Limit ?? 20, 1, 100);
         var cursor = DecodeCursor(request.Cursor, sort);
+        if (request.MinPrice is < 0 || request.MaxPrice is < 0)
+            throw DomainException.Validation("price", "Price filters cannot be negative.");
+        if (request.MinPrice is { } minPriceCheck && minPriceCheck > long.MaxValue / 100)
+            throw DomainException.Validation("minPrice", "Minimum price is too large.");
+        if (request.MaxPrice is { } maxPriceCheck && maxPriceCheck > long.MaxValue / 100)
+            throw DomainException.Validation("maxPrice", "Maximum price is too large.");
+        if (request.MinPrice is { } lowerCheck && request.MaxPrice is { } upperCheck && lowerCheck > upperCheck)
+            throw DomainException.Validation("price", "minPrice must not exceed maxPrice.");
+        var requestedBadges = (request.Badges ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => x.ToLowerInvariant()).Distinct().ToArray();
+        var validBadges = new HashSet<string>(["new", "deal", "verified"], StringComparer.Ordinal);
+        var invalidBadge = requestedBadges.FirstOrDefault(x => !validBadges.Contains(x));
+        if (invalidBadge is not null) throw DomainException.Validation("badges", $"Unsupported badge '{invalidBadge}'.");
+        if (!string.IsNullOrWhiteSpace(request.Q) && request.Q.Trim().Length > 120)
+            throw DomainException.Validation("q", "Search text must be at most 120 characters.");
+
+        if (!catalog.Database.IsRelational())
+            return await ListUncachedAsync(request, sort, limit, cursor, requestedBadges, ct);
+
+        var key = $"catalog:list:{tenant.TenantId}:{request.Category}:{request.Metal}:{request.Occasion}:{request.Family}:{request.Style}:{request.Audience}:{request.Purity}:{request.Collection}:{request.Verified}:{request.InStock}:{request.MinPrice}:{request.MaxPrice}:{string.Join(',', requestedBadges)}:{request.Q}:{sort}:{request.Cursor}:{limit}";
+        return (await cache.GetOrCreateAsync<ProductPageDto>(
+            key,
+            ReadCacheTtl,
+            [CatalogCacheTags.ForTenant(tenant.TenantId)],
+            async innerCt => await ListUncachedAsync(request, sort, limit, cursor, requestedBadges, innerCt),
+            ct))!;
+    }
+
+    private async Task<ProductPageDto> ListUncachedAsync(
+        ProductListRequest request,
+        string sort,
+        int limit,
+        CursorData? cursor,
+        string[] requestedBadges,
+        CancellationToken ct)
+    {
+        var hiddenIds = await HiddenReservedOrSoldIdsAsync(ct);
         var query = catalog.Products.AsNoTracking()
-            .Where(p => p.Status == "active" && p.DeletedAt == null)
+            .Where(p => p.Status == "active" && p.DeletedAt == null && !hiddenIds.Contains(p.Id))
             .Include(p => p.Brand)
             .Include(p => p.Category)
             .Include(p => p.Stock)
@@ -84,20 +158,14 @@ public sealed class CatalogReadService(
             query = query.Where(p => catalog.CollectionProducts.Any(cp =>
                 cp.ProductId == p.Id && cp.Collection != null && cp.Collection.Visible && cp.Collection.Slug == slug));
         }
-        if (request.MinPrice is < 0 || request.MaxPrice is < 0)
-            throw DomainException.Validation("price", "Price filters cannot be negative.");
         if (request.MinPrice is { } minPrice)
         {
-            if (minPrice > long.MaxValue / 100) throw DomainException.Validation("minPrice", "Minimum price is too large.");
             query = query.Where(p => p.PriceMinor >= minPrice * 100);
         }
         if (request.MaxPrice is { } maxPrice)
         {
-            if (maxPrice > long.MaxValue / 100) throw DomainException.Validation("maxPrice", "Maximum price is too large.");
             query = query.Where(p => p.PriceMinor <= maxPrice * 100);
         }
-        if (request.MinPrice is { } lower && request.MaxPrice is { } upper && lower > upper)
-            throw DomainException.Validation("price", "minPrice must not exceed maxPrice.");
         if (request.InStock == true)
             query = query.Where(p => p.Stock != null && (!p.Stock.TrackInventory || p.Stock.OnHand - p.Stock.Reserved >= p.MinimumOrderQuantity));
         else if (request.InStock == false)
@@ -105,7 +173,6 @@ public sealed class CatalogReadService(
         if (!string.IsNullOrWhiteSpace(request.Q))
         {
             var term = request.Q.Trim();
-            if (term.Length > 120) throw DomainException.Validation("q", "Search text must be at most 120 characters.");
             var pattern = $"%{term}%";
             query = query.Where(p => EF.Functions.ILike(p.Name, pattern) ||
                                      EF.Functions.ILike(p.Sku, pattern) ||
@@ -113,11 +180,6 @@ public sealed class CatalogReadService(
                                      EF.Functions.ILike(p.Brand!.Name, pattern));
         }
 
-        var requestedBadges = (request.Badges ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(x => x.ToLowerInvariant()).Distinct().ToArray();
-        var validBadges = new HashSet<string>(["new", "deal", "verified"], StringComparer.Ordinal);
-        var invalidBadge = requestedBadges.FirstOrDefault(x => !validBadges.Contains(x));
-        if (invalidBadge is not null) throw DomainException.Validation("badges", $"Unsupported badge '{invalidBadge}'.");
         if (requestedBadges.Contains("new")) query = query.Where(p => p.CreatedAt >= clock.GetUtcNow().UtcDateTime.AddDays(-14));
         if (requestedBadges.Contains("deal")) query = query.Where(p => p.MrpMinor > p.PriceMinor);
         if (request.Verified == true || requestedBadges.Contains("verified"))
@@ -131,27 +193,28 @@ public sealed class CatalogReadService(
         if (sort is "featured" or "bestsellers")
         {
             var cutoff = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddDays(-30);
-            var sales = catalog.ProductDailyStats.AsNoTracking()
+            var topSales = await catalog.ProductDailyStats.AsNoTracking()
                 .Where(s => s.Day >= cutoff)
                 .GroupBy(s => s.ProductId)
-                .Select(g => new { ProductId = g.Key, Units = g.Sum(s => s.UnitsSold) });
-            var ranked = from product in query
-                         join stat in sales on product.Id equals stat.ProductId into statGroup
-                         from stat in statGroup.DefaultIfEmpty()
-                         select new { Product = product, Units = stat == null ? 0 : stat.Units };
-            if (cursor is not null)
-            {
-                var time = cursor.CreatedAt!.Value;
-                ranked = ranked.Where(x => x.Units < cursor.Primary ||
-                    (x.Units == cursor.Primary && x.Product.CreatedAt < time) ||
-                    (x.Units == cursor.Primary && x.Product.CreatedAt == time && x.Product.Id.CompareTo(cursor.Id) < 0));
-            }
-            var rows = await ranked.OrderByDescending(x => x.Units)
-                .ThenByDescending(x => x.Product.CreatedAt).ThenByDescending(x => x.Product.Id)
-                .Take(limit + 1).ToListAsync(ct);
-            products = rows.Take(limit).Select(x => x.Product).ToList();
-            next = rows.Count > limit
-                ? new CursorData(sort, rows[limit - 1].Units, 0, rows[limit - 1].Product.CreatedAt, rows[limit - 1].Product.Id)
+                .Select(g => new { ProductId = g.Key, Units = g.Sum(s => s.UnitsSold) })
+                .ToDictionaryAsync(x => x.ProductId, x => x.Units, ct);
+
+            var candidateRows = await query
+                .OrderByDescending(p => p.CreatedAt)
+                .ThenByDescending(p => p.Id)
+                .Take(limit * 3)
+                .ToListAsync(ct);
+
+            var ranked = candidateRows
+                .Select(p => new { Product = p, Units = topSales.GetValueOrDefault(p.Id, 0) })
+                .OrderByDescending(x => x.Units)
+                .ThenByDescending(x => x.Product.CreatedAt)
+                .ThenByDescending(x => x.Product.Id)
+                .ToList();
+
+            products = ranked.Take(limit).Select(x => x.Product).ToList();
+            next = ranked.Count > limit
+                ? new CursorData(sort, ranked[limit - 1].Units, 0, ranked[limit - 1].Product.CreatedAt, ranked[limit - 1].Product.Id)
                 : null;
         }
         else
@@ -178,19 +241,89 @@ public sealed class CatalogReadService(
 
     public async Task<ProductDto> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        var product = await ProductDetailsQuery().FirstOrDefaultAsync(p => p.Id == id, ct)
-            ?? throw DomainException.NotFound("Product", id);
-        return (await MapProductsAsync([product], ct))[0];
+        if (!catalog.Database.IsRelational())
+        {
+            var product = await ProductDetailsQuery().FirstOrDefaultAsync(p => p.Id == id, ct)
+                ?? throw DomainException.NotFound("Product", id);
+            return (await MapProductsAsync([product], ct))[0];
+        }
+        return (await cache.GetOrCreateAsync(
+            $"catalog:id:{tenant.TenantId}:{id}",
+            ReadCacheTtl,
+            [CatalogCacheTags.ForTenant(tenant.TenantId)],
+            async innerCt =>
+            {
+                var hiddenIds = await HiddenReservedOrSoldIdsAsync(innerCt);
+                if (hiddenIds.Contains(id)) throw DomainException.NotFound("Product", id);
+                var product = await ProductDetailsQuery().FirstOrDefaultAsync(p => p.Id == id, innerCt)
+                    ?? throw DomainException.NotFound("Product", id);
+                return (await MapProductsAsync([product], innerCt))[0];
+            },
+            ct))!;
     }
 
     public async Task<ProductDto> GetBySlugAsync(string slug, CancellationToken ct)
     {
-        var product = await ProductDetailsQuery().FirstOrDefaultAsync(p => p.Slug == slug, ct)
-            ?? throw DomainException.NotFound("Product", slug);
-        return (await MapProductsAsync([product], ct))[0];
+        if (!catalog.Database.IsRelational())
+        {
+            var product = await ProductDetailsQuery().FirstOrDefaultAsync(p => p.Slug == slug, ct)
+                ?? throw DomainException.NotFound("Product", slug);
+            return (await MapProductsAsync([product], ct))[0];
+        }
+        return (await cache.GetOrCreateAsync(
+            $"catalog:slug:{tenant.TenantId}:{slug}",
+            ReadCacheTtl,
+            [CatalogCacheTags.ForTenant(tenant.TenantId)],
+            async innerCt =>
+            {
+                var hiddenIds = await HiddenReservedOrSoldIdsAsync(innerCt);
+                var product = await ProductDetailsQuery().FirstOrDefaultAsync(p => p.Slug == slug && !hiddenIds.Contains(p.Id), innerCt)
+                    ?? throw DomainException.NotFound("Product", slug);
+                return (await MapProductsAsync([product], innerCt))[0];
+            },
+            ct))!;
+    }
+
+    private async Task<IReadOnlySet<Guid>> HiddenReservedOrSoldIdsAsync(CancellationToken ct)
+    {
+        if (!catalog.Database.IsRelational()) return HiddenProductStatusCache.EmptySet;
+        if (HiddenProductStatusCache.TryGet(tenant.TenantId, out var cached))
+            return cached;
+        await ErpSchemaBootstrap.EnsureAsync(catalog, ct);
+        var set = new HashSet<Guid>();
+        var conn = catalog.Database.GetDbConnection();
+        var close = conn.State != System.Data.ConnectionState.Open;
+        if (close) await conn.OpenAsync(ct);
+        try
+        {
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT id FROM catalog.products WHERE tenant_id = @t AND COALESCE(stock_status, 'available') <> 'available'";
+            ErpSql.AddParam(cmd, "t", tenant.TenantId);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) set.Add(r.GetGuid(0));
+        }
+        finally
+        {
+            if (close) await conn.CloseAsync();
+        }
+        HiddenProductStatusCache.Set(tenant.TenantId, set);
+        return set;
     }
 
     public async Task<IReadOnlyList<CategoryDto>> CategoriesAsync(CancellationToken ct)
+    {
+        if (!catalog.Database.IsRelational())
+            return await ReadCategoriesUncachedAsync(ct);
+
+        return (await cache.GetOrCreateAsync<IReadOnlyList<CategoryDto>>(
+            $"catalog:categories:{tenant.TenantId}",
+            ReadCacheTtl,
+            [CatalogCacheTags.ForTenant(tenant.TenantId)],
+            async innerCt => await ReadCategoriesUncachedAsync(innerCt),
+            ct))!;
+    }
+
+    private async Task<IReadOnlyList<CategoryDto>> ReadCategoriesUncachedAsync(CancellationToken ct)
     {
         var categories = await catalog.Categories.AsNoTracking().Where(c => c.IsVisible)
             .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name)
@@ -212,6 +345,19 @@ public sealed class CatalogReadService(
     }
 
     public async Task<IReadOnlyList<CollectionDto>> CollectionsAsync(CancellationToken ct)
+    {
+        if (!catalog.Database.IsRelational())
+            return await ReadCollectionsUncachedAsync(ct);
+
+        return (await cache.GetOrCreateAsync<IReadOnlyList<CollectionDto>>(
+            $"catalog:collections:{tenant.TenantId}",
+            ReadCacheTtl,
+            [CatalogCacheTags.ForTenant(tenant.TenantId)],
+            async innerCt => await ReadCollectionsUncachedAsync(innerCt),
+            ct))!;
+    }
+
+    private async Task<IReadOnlyList<CollectionDto>> ReadCollectionsUncachedAsync(CancellationToken ct)
     {
         var collections = await catalog.Collections.AsNoTracking().Where(c => c.Visible)
             .OrderBy(c => c.Position).ThenBy(c => c.Name)
@@ -238,12 +384,26 @@ public sealed class CatalogReadService(
 
     public async Task<IReadOnlyList<object>> GoldRatesAsync(CancellationToken ct)
     {
-        var rates = await catalog.GoldRates.AsNoTracking()
+        if (!catalog.Database.IsRelational())
+            return await ReadGoldRatesUncachedAsync(ct);
+
+        return (await cache.GetOrCreateAsync<IReadOnlyList<object>>(
+            $"catalog:goldrates:{tenant.TenantId}",
+            ReadCacheTtl,
+            [CatalogCacheTags.ForTenant(tenant.TenantId), CatalogCacheTags.MastersForTenant(tenant.TenantId)],
+            async innerCt => await ReadGoldRatesUncachedAsync(innerCt),
+            ct))!;
+    }
+
+    private async Task<IReadOnlyList<object>> ReadGoldRatesUncachedAsync(CancellationToken ct)
+    {
+        var allRates = await catalog.GoldRates.AsNoTracking().ToListAsync(ct);
+        var rates = allRates
             .GroupBy(r => new { r.Metal, r.Karat })
             .Select(g => g.OrderByDescending(r => r.EffectiveAt).First())
             .OrderBy(r => r.Metal).ThenBy(r => r.Karat)
             .Select(r => new { r.Metal, r.Karat, RatePerGram = WholeRupees(r.RatePerGramMinor), r.EffectiveAt })
-            .ToListAsync(ct);
+            .ToList();
         return rates.Cast<object>().ToArray();
     }
 
@@ -268,18 +428,158 @@ public sealed class CatalogReadService(
         var collectionsByProduct = collectionLinks.GroupBy(x => x.ProductId)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(x => x.CollectionId.ToString()).ToArray());
         var now = clock.GetUtcNow().UtcDateTime;
+
+        // Read ERP jewellery details (weights, stones, live pricing flag) + latest bullion rates
+        // so storefront cards automatically show stones/weights/design & live today-rate pricing.
+        var erpExtras = new Dictionary<Guid, (int? grossMg, int? netMg, int stoneCount, int? stoneWtMg, long stoneValMinor, string stoneLines, double waPct, string mcKind, long mcVal, string designName, string itemName, string huid, bool dynamicPricing)>();
+        // Newest-first snapshot of every published rate: the book keeps the
+        // first row per key and falls back metal-wide (and to the gold a
+        // diamond piece is set in) exactly the way checkout resolves it, so the
+        // card and the cart can never disagree about a price.
+        var liveRates = LiveRateBook.From(
+            await catalog.GoldRates.AsNoTracking()
+                .OrderByDescending(r => r.EffectiveAt)
+                .ToListAsync(ct));
+
+        if (catalog.Database.IsRelational())
+        {
+            var conn = catalog.Database.GetDbConnection();
+            var shouldClose = conn.State != System.Data.ConnectionState.Open;
+            if (shouldClose) await conn.OpenAsync(ct);
+            try
+            {
+                await using var cmd = conn.CreateCommand();
+                cmd.CommandText = """
+                    SELECT id, gross_weight_mg, net_weight_mg, COALESCE(stone_count,0), stone_weight_mg,
+                           COALESCE(stone_value_minor,0), COALESCE(stone_lines::text,'[]'),
+                           COALESCE(wastage_percent,0), COALESCE(making_charge_kind,'per_gram'),
+                           COALESCE(making_charge_value,0), COALESCE(design_name,''),
+                           COALESCE(item_name,''), COALESCE(huid,''), COALESCE(dynamic_live_pricing,true)
+                    FROM catalog.products
+                    WHERE id = ANY(@ids)
+                    """;
+                var pParam = cmd.CreateParameter();
+                pParam.ParameterName = "ids";
+                pParam.Value = productIds;
+                cmd.Parameters.Add(pParam);
+                await using var r = await cmd.ExecuteReaderAsync(ct);
+                while (await r.ReadAsync(ct))
+                {
+                    erpExtras[r.GetGuid(0)] = (
+                        r.IsDBNull(1) ? null : r.GetInt32(1),
+                        r.IsDBNull(2) ? null : r.GetInt32(2),
+                        r.IsDBNull(3) ? 0 : r.GetInt32(3),
+                        r.IsDBNull(4) ? null : r.GetInt32(4),
+                        r.IsDBNull(5) ? 0 : r.GetInt64(5),
+                        r.IsDBNull(6) ? "[]" : r.GetString(6),
+                        r.IsDBNull(7) ? 0 : r.GetDouble(7),
+                        r.IsDBNull(8) ? "per_gram" : r.GetString(8),
+                        r.IsDBNull(9) ? 0 : r.GetInt64(9),
+                        r.IsDBNull(10) ? "" : r.GetString(10),
+                        r.IsDBNull(11) ? "" : r.GetString(11),
+                        r.IsDBNull(12) ? "" : r.GetString(12),
+                        !r.IsDBNull(13) && r.GetBoolean(13)
+                    );
+                }
+            }
+            finally
+            {
+                if (shouldClose) await conn.CloseAsync();
+            }
+        }
+
         return products.Select(p =>
         {
             var stock = p.Stock;
-            var available = stock is { TrackInventory: true } ? stock.Available : 0;
-            var inStock = stock is null || !stock.TrackInventory || available >= p.MinimumOrderQuantity;
+            var inStock = stock is not null && (!stock.TrackInventory || stock.Available >= p.MinimumOrderQuantity);
+            var available = stock is null
+                ? 0
+                : (stock.TrackInventory ? stock.Available : Math.Max(p.MinimumOrderQuantity, 999));
             var badges = new List<string>();
             if (p.CreatedAt >= now.AddDays(-14)) badges.Add("new");
             if (p.MrpMinor > p.PriceMinor) badges.Add("deal");
             if (verified.Contains(p.SellerId)) badges.Add("verified");
+
+            var specsDict = p.Specs.OrderBy(s => s.Position).ToDictionary(s => s.FieldKey, s => s.FieldValue, StringComparer.OrdinalIgnoreCase);
+            var priceMinor = p.PriceMinor;
+            var mrpMinor = p.MrpMinor;
+
+            if (erpExtras.TryGetValue(p.Id, out var ext))
+            {
+                var grossG = (ext.grossMg ?? p.GrossWeightMg ?? 0) / 1000.0;
+                var netG = (ext.netMg ?? p.NetWeightMg ?? 0) / 1000.0;
+                var stoneWtG = (ext.stoneWtMg ?? 0) / 1000.0;
+
+                if (netG > 0 && !specsDict.ContainsKey("Net Weight"))
+                    specsDict["Net Weight"] = $"{netG:F3} g";
+                if (grossG > 0 && !specsDict.ContainsKey("Gross Weight"))
+                    specsDict["Gross Weight"] = $"{grossG:F3} g";
+                if (!string.IsNullOrWhiteSpace(ext.designName) && !specsDict.ContainsKey("Design"))
+                    specsDict["Design"] = ext.designName;
+                if (!string.IsNullOrWhiteSpace(ext.huid) && !specsDict.ContainsKey("HUID"))
+                    specsDict["HUID"] = ext.huid;
+                if (ext.waPct > 0 && !specsDict.ContainsKey("Wastage %"))
+                    specsDict["Wastage %"] = $"{ext.waPct:F1}%";
+                if (ext.mcVal > 0 && !specsDict.ContainsKey("Making Charge"))
+                {
+                    specsDict["Making Charge"] = ext.mcKind == "percent"
+                        ? $"{ext.mcVal / 100.0:F1}%"
+                        : (ext.mcKind == "flat" ? $"₹{ext.mcVal / 100.0:F0}" : $"₹{ext.mcVal / 100.0:F0}/g");
+                }
+
+                // Summarize stones cleanly from stone_lines or aggregate stone count/weight
+                if (!specsDict.ContainsKey("Stone Details"))
+                {
+                    var stoneParts = new List<string>();
+                    try
+                    {
+                        using var sdoc = JsonDocument.Parse(string.IsNullOrWhiteSpace(ext.stoneLines) ? "[]" : ext.stoneLines);
+                        if (sdoc.RootElement.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var sl in sdoc.RootElement.EnumerateArray())
+                            {
+                                var sName = sl.TryGetProperty("name", out var np) ? np.GetString() ?? "" : "";
+                                var sCnt = sl.TryGetProperty("count", out var cp) && cp.TryGetInt32(out var ci) ? ci : 0;
+                                var sWt = sl.TryGetProperty("weightGrams", out var wp) && wp.TryGetDouble(out var wd) ? wd : 0;
+                                if (!string.IsNullOrWhiteSpace(sName) || sCnt > 0 || sWt > 0)
+                                {
+                                    var label = string.IsNullOrWhiteSpace(sName) ? "Stone" : sName.Trim();
+                                    if (sCnt > 0 && sWt > 0) label += $" ({sCnt} pcs · {sWt:F2}g)";
+                                    else if (sCnt > 0) label += $" ({sCnt} pcs)";
+                                    else if (sWt > 0) label += $" ({sWt:F2}g)";
+                                    stoneParts.Add(label);
+                                }
+                            }
+                        }
+                    }
+                    catch { /* ignore malformed stone JSON */ }
+
+                    if (stoneParts.Count > 0)
+                        specsDict["Stone Details"] = string.Join(", ", stoneParts);
+                    else if (ext.stoneCount > 0 || stoneWtG > 0)
+                        specsDict["Stone Details"] = ext.stoneCount > 0 && stoneWtG > 0
+                            ? $"{ext.stoneCount} stones · {stoneWtG:F2} g"
+                            : (ext.stoneCount > 0 ? $"{ext.stoneCount} stones" : $"Stone {stoneWtG:F2} g");
+                }
+
+                if (ext.dynamicPricing && netG > 0)
+                {
+                    var rate = WeightBasedPricing.RatePerGramMinor(
+                        liveRates, p.Metal, p.Purity) ?? 0;
+                    var computed = WeightBasedPricing.PriceMinor(
+                        netG, ext.waPct, rate, ext.mcKind, ext.mcVal, ext.stoneValMinor);
+                    if (computed is long computedMinor && computedMinor > 0)
+                    {
+                        mrpMinor = computedMinor;
+                        priceMinor = WeightBasedPricing.RoundToRupees(
+                            WeightBasedPricing.ApplyDiscount(computedMinor, p.DiscountBps));
+                    }
+                }
+            }
+
             return new ProductDto(
                 p.Id, p.Name, p.Brand?.Name ?? "", p.Category?.Name ?? "", p.Sku,
-                WholeRupees(p.PriceMinor), WholeRupees(p.MrpMinor),
+                WholeRupees(priceMinor), WholeRupees(mrpMinor),
                 p.ReviewCount == 0 ? 0 : (double)p.RatingSum / p.ReviewCount,
                 p.ReviewCount,
                 p.Images.OrderBy(i => i.Position)
@@ -291,15 +591,15 @@ public sealed class CatalogReadService(
                     .Select(v => new ProductVariantDto(v.Kind, v.Name, v.SwatchHex)).ToArray(),
                 p.WholesalePriceTiers.OrderBy(t => t.MinimumQuantity)
                     .Select(t => new WholesaleTierDto(t.MinimumQuantity, WholeRupees(t.UnitPriceMinor))).ToArray(),
-                p.Specs.OrderBy(s => s.Position).ToDictionary(s => s.FieldKey, s => s.FieldValue),
+                specsDict,
                 p.Description, p.MinimumOrderQuantity, p.DeliveryDays,
                 p.SellerId.ToString(), available, inStock, (int)WholeRupees(p.PriceUsdMinor),
                 p.Family, p.Style, p.Metal, p.Purity, p.Audience,
                 p.Occasions, p.Highlights, badges,
-                p.MrpMinor <= p.PriceMinor || p.MrpMinor == 0 ? 0 : (int)Math.Round((double)p.DiscountBps / 100, MidpointRounding.AwayFromZero),
+                mrpMinor <= priceMinor || mrpMinor == 0 ? 0 : (int)Math.Round((double)(mrpMinor - priceMinor) * 100 / mrpMinor, MidpointRounding.AwayFromZero),
                 p.Slug, p.SeoTitle,
                 collectionsByProduct.TryGetValue(p.Id, out var productCollections) ? productCollections : [],
-                verified.Contains(p.SellerId), p.Xmin, p.CreatedAt);
+                verified.Contains(p.SellerId), p.Status == "active", p.Xmin, p.CreatedAt);
         }).ToArray();
     }
 
@@ -324,6 +624,32 @@ public sealed class CatalogReadService(
             catch (JsonException)
             {
                 result[row.Id] = storage.GetPublicUrl(row.StorageKey);
+            }
+        }
+        var missingIds = ids.Where(id => !result.ContainsKey(id)).ToArray();
+        if (missingIds.Length > 0 && catalog.Database.IsRelational())
+        {
+            var conn = catalog.Database.GetDbConnection();
+            var shouldClose = conn.State != System.Data.ConnectionState.Open;
+            if (shouldClose) await conn.OpenAsync(ct);
+            try
+            {
+                await using var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT id FROM catalog.binary_media WHERE id = ANY(@ids)";
+                var p = cmd.CreateParameter();
+                p.ParameterName = "ids";
+                p.Value = missingIds;
+                cmd.Parameters.Add(p);
+                await using var r = await cmd.ExecuteReaderAsync(ct);
+                while (await r.ReadAsync(ct))
+                {
+                    var bid = r.GetGuid(0);
+                    result[bid] = $"/api/images/{bid}";
+                }
+            }
+            finally
+            {
+                if (shouldClose) await conn.CloseAsync();
             }
         }
         return result;
@@ -416,15 +742,22 @@ public static class CatalogEndpoints
         var owner = endpoints.MapGroup("/api/v1/owner").RequireAuthorization();
         owner.MapGet("/products", (int? limit, string? cursor, CatalogOwnerService service, CancellationToken ct) =>
             service.ListAsync(limit ?? 50, cursor, ct));
+        owner.MapGet("/products/{id:guid}", (Guid id, CatalogOwnerService service, CancellationToken ct) =>
+            service.GetByIdForOwnerAsync(id, ct));
         owner.MapPost("/products", (OwnerProductUpsertRequest request, CatalogOwnerService service, CancellationToken ct) =>
             service.CreateAsync(request, ct));
+        owner.MapPost("/products/bulk-publish", (BulkProductPublicationRequest request, CatalogOwnerService service, CancellationToken ct) =>
+            service.BulkSetPublicationAsync(request, ct));
         owner.MapPut("/products/{id:guid}", (Guid id, OwnerProductUpsertRequest request, CatalogOwnerService service, CancellationToken ct) =>
             service.UpdateAsync(id, request, ct));
+        owner.MapPatch("/products/{id:guid}/publication", (
+            Guid id, OwnerProductPublicationRequest request, CatalogOwnerService service, CancellationToken ct) =>
+            service.SetPublicationAsync(id, request, ct));
         owner.MapDelete("/products/{id:guid}", async (Guid id, CatalogOwnerService service, CancellationToken ct) =>
         {
             await service.ArchiveAsync(id, ct);
             return Results.NoContent();
-        });
+        }).RequireAuthorization(AuthPolicies.Admin);
         owner.MapPatch("/products/{id:guid}/stock", async (Guid id, StockDeltaRequest request, CatalogOwnerService service, CancellationToken ct) =>
         {
             await service.AdjustStockAsync(new StockAdjustmentRequest(id, request.Delta, request.Reason), ct);

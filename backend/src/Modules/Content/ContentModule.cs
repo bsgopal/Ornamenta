@@ -1,6 +1,7 @@
 using BuildingBlocks;
 using BuildingBlocks.Modules;
 using Content.Data;
+using Content.Endpoints;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,6 @@ public sealed class ContentModule : IModule
 
     public void MapModule(IEndpointRouteBuilder endpoints)
     {
-        // Store-config/hero/nav endpoints are added in Step 9 (design §7.6).
+        endpoints.MapContentEndpoints();
     }
 }

@@ -20,7 +20,12 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
-    var builder = Host.CreateApplicationBuilder(args);
+    var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+    {
+        Args = args,
+        ContentRootPath = AppContext.BaseDirectory
+    });
+    builder.Services.AddWindowsService(options => options.ServiceName = "OrnamentaWorker");
     builder.Services.AddSerilog(Log.Logger, dispose: true);
 
     builder.Services.AddBuildingBlocks(builder.Configuration);

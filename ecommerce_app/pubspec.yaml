@@ -1,22 +1,67 @@
 name: ecommerce_app
-description: Jewelry B2B ECommerce Flutter App
-publish_to: "none"
+description: "Chirag Associates - Dynamic B2B E-Commerce Platform"
+publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
+  sdk: ^3.10.0
 
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.1.0
-  shared_preferences: ^2.2.0
-  jwt_decode: ^0.3.1
-  cached_network_image: ^3.3.0
-  flutter_svg: ^2.0.7
-  url_launcher: ^6.2.0
+  common_widgets:
+    path: ../common_widgets
+  go_router: ^14.8.1
+  http: ^1.6.0
+  provider: ^6.1.2
+  shared_preferences: ^2.3.4
+  no_screenshot: ^1.0.0
+  image_picker: ^1.2.3
+  speech_to_text: ^7.4.0
+  excel: ^4.0.6
+  pdf: ^3.12.0
+  printing: ^5.14.3
+  file_picker: ^13.4.1
+  web_socket_channel: ^3.0.3
+  intl: ^0.20.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/demo_jewellery/bracelet_unsplash.jpg
+    - assets/demo_jewellery/earrings_unsplash.jpg
+    - assets/demo_jewellery/necklace_unsplash.jpg
+    - assets/demo_jewellery/pendant_unsplash.jpg
+    - assets/demo_jewellery/ring_unsplash.jpg
+    - assets/demo_jewellery/bridal_necklace.jpg
+    - assets/demo_jewellery/bridal_necklace_detail_motif.jpg
+    - assets/demo_jewellery/bridal_necklace_detail_pendant.jpg
+    - assets/demo_jewellery/bridal_set.jpg
+    - assets/demo_jewellery/bridal_set_detail_earrings.jpg
+    - assets/demo_jewellery/bridal_set_detail_necklace.jpg
+    - assets/demo_jewellery/gold_bangles.jpg
+    - assets/demo_jewellery/gold_bangles_detail_left.jpg
+    - assets/demo_jewellery/gold_bangles_detail_right.jpg
+    - assets/demo_jewellery/gold_earrings.jpg
+    - assets/demo_jewellery/gold_earrings_detail_left.jpg
+    - assets/demo_jewellery/gold_earrings_detail_right.jpg
+    - assets/demo_jewellery/gold_pendant.jpg
+    - assets/demo_jewellery/gold_pendant_chain_detail.jpg
+    - assets/demo_jewellery/gold_pendant_detail.jpg
+    - assets/demo_jewellery/gold_ring.jpg
+    - assets/demo_jewellery/gold_ring_detail_band.jpg
+    - assets/demo_jewellery/gold_ring_detail_stone.jpg
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
+    # Premium serif for display/headline typography (Settings → Appearance).
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-Variable.ttf

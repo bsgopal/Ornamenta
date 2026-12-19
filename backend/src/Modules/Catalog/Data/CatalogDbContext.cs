@@ -83,8 +83,8 @@ public class CatalogDbContext : DbContext, IEnlistedDbContext
             e.Property(x => x.MakingChargeKind).HasMaxLength(20);
             e.Property(x => x.Family).HasMaxLength(100);
             e.Property(x => x.Style).HasMaxLength(100);
-            e.Property(x => x.Metal).HasMaxLength(50);
-            e.Property(x => x.Purity).HasMaxLength(50);
+            e.Property(x => x.Metal).HasMaxLength(80);
+            e.Property(x => x.Purity).HasMaxLength(120);
             e.Property(x => x.Audience).HasMaxLength(50);
 
             // Generated stored column (design §5.2) — powers `discount` sort + % OFF badge.
@@ -249,9 +249,9 @@ public class CatalogDbContext : DbContext, IEnlistedDbContext
             e.ToTable("gold_rates");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).ValueGeneratedNever();
-            e.Property(x => x.Metal).HasMaxLength(20);
-            e.Property(x => x.Karat).HasMaxLength(10);
-            e.Property(x => x.Source).HasMaxLength(20);
+            e.Property(x => x.Metal).HasMaxLength(80);
+            e.Property(x => x.Karat).HasMaxLength(120);
+            e.Property(x => x.Source).HasMaxLength(40);
             e.HasCheckConstraint("ck_gold_rates_metal", "metal in ('gold','silver','platinum')");
             e.HasCheckConstraint("ck_gold_rates_source", "source in ('feed','manual')");
             e.HasCheckConstraint("ck_gold_rates_rate", "rate_per_gram_minor > 0");

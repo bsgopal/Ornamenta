@@ -1,6 +1,7 @@
 using BuildingBlocks;
 using BuildingBlocks.Modules;
 using Engagement.Data;
+using Engagement.Endpoints;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,6 @@ public sealed class EngagementModule : IModule
 
     public void MapModule(IEndpointRouteBuilder endpoints)
     {
-        // Wishlist/review/notification endpoints are added in Step 8 (design §7.5).
+        EngagementEndpoints.Map(endpoints);
     }
 }
