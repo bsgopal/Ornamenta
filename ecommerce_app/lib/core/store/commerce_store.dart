@@ -877,6 +877,12 @@ class CommerceStore extends ChangeNotifier {
           (payload['id'] ?? '').toString(),
         );
         break;
+      case 'master.gold_rate.created':
+      case 'master.gold_rate.deleted':
+        // Recompute live INR prices on customer/storefront screens immediately
+        // whenever a gold/silver/platinum rate changes — no refresh needed.
+        unawaited(fetchLiveCatalog(force: true));
+        break;
       case 'order.created':
         _applyRealtimeOrder(
           payload,
