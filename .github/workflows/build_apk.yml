@@ -32,6 +32,32 @@ jobs:
         working-directory: ecommerce_app
         run: flutter pub get
 
+      - name: Configure Maven Central mirror (avoid HTTP 429 on shared CI IPs)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          allprojects {
+            repositories {
+              all { ArtifactRepository repo ->
+                if (repo instanceof MavenArtifactRepository &&
+                    repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+                  repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                }
+              }
+            }
+          }
+          settingsEvaluated { settings ->
+            settings.pluginManagement.repositories {
+              all { ArtifactRepository repo ->
+                if (repo instanceof MavenArtifactRepository &&
+                    repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+                  repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                }
+              }
+            }
+          }
+          EOF
+
       - name: Build release APK
         working-directory: ecommerce_app
         run: |
