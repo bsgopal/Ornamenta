@@ -638,7 +638,14 @@ public static class ErpSchemaBootstrap
                         CONSTRAINT pk_user_prefs PRIMARY KEY (tenant_id, user_id)
                     );
 
-                    ALTER TABLE IF EXISTS catalog.binary_media
+                    CREATE TABLE IF NOT EXISTS catalog.binary_media (
+                        id uuid PRIMARY KEY,
+                        data bytea NOT NULL,
+                        content_type text NOT NULL DEFAULT 'image/jpeg',
+                        filename text NOT NULL DEFAULT 'media.bin'
+                    );
+
+                    ALTER TABLE catalog.binary_media
                         ADD COLUMN IF NOT EXISTS tenant_id uuid NULL,
                         ADD COLUMN IF NOT EXISTS alt text NOT NULL DEFAULT '',
                         ADD COLUMN IF NOT EXISTS width integer NULL,
