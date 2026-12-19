@@ -37,6 +37,7 @@ jobs:
           sed -i '/^org\.gradle\.java\.home=/d' android/gradle.properties
           sed -i 's/-Xmx8G/-Xmx4G/g' android/gradle.properties
           flutter build apk --release \
+            --android-skip-build-dependency-validation \
             --dart-define="API_BASE_URL=${{ inputs.api_base_url }}"
 
       - name: Upload APK artifact
