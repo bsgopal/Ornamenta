@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../constants/api_constants.dart';
 import '../services/backend_session_service.dart';
+import '../utils/token_manager.dart';
 import 'catalog_repository.dart';
 import 'net/authed_client.dart';
 
@@ -27,10 +28,19 @@ class BackendCatalogRepository implements CatalogRepository {
 
   Uri get _uri => Uri.parse('${ApiConstants.baseUrl}/api/v1/owner/cms');
 
+  static bool get _canAccessOwnerCms {
+    final role = (TokenManager.getRole() ?? '').trim().toLowerCase();
+    return role == 'owner' ||
+        role == 'seller_owner' ||
+        role == 'admin' ||
+        role == 'seller_staff';
+  }
+
   @override
   Future<Map<String, Object?>?> read() async {
-    // No session yet (cold start, signed out) → nothing to load. Auto-login
-    // re-runs this once the session is restored.
+    // No session yet (cold start, signed out) or non-owner role → skip the
+    // owner-only CMS endpoint so Customer/Kaarigar sessions never spam 403s.
+    if (!_canAccessOwnerCms) return null;
     final token = await BackendSessionService.ensureFreshToken();
     if (token == null || token.isEmpty) return null;
 
@@ -55,6 +65,7 @@ class BackendCatalogRepository implements CatalogRepository {
 
   @override
   Future<void> write(Map<String, Object?> payload) async {
+    if (!_canAccessOwnerCms) return;
     final token = await BackendSessionService.ensureFreshToken();
     if (token == null || token.isEmpty) {
       throw StateError('No backend session — CMS state was not saved.');
