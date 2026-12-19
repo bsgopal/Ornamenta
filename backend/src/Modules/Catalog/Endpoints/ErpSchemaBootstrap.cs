@@ -792,6 +792,13 @@ public static class ErpSchemaBootstrap
                         ON ordering.transport_stocks (tenant_id, customer_order_id)
                         WHERE customer_order_id IS NOT NULL;
 
+                    -- Ensure imported/weight-based zero-price products compute live INR rates automatically.
+                    UPDATE catalog.products
+                    SET dynamic_live_pricing = true
+                    WHERE pricing_mode = 'weight_based'
+                      AND price_minor = 0
+                      AND dynamic_live_pricing = false;
+
                     -- Ensure dedicated 'kaarigar' role exists.
                     INSERT INTO identity.roles (id, name)
                     VALUES ('01a20224-fabe-7a01-9f00-112233445566', 'kaarigar')

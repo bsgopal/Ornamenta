@@ -3001,7 +3001,7 @@ public static class ErpBillingAndOrdersEndpoints
                                 making_charge_kind, making_charge_value, stone_value_minor,
                                 item_name, design_name, floor_name, tare_weight1_mg, tare_weight2_mg,
                                 stone_weight_mg, wastage_percent, stock_status,
-                                batch_id, batch_number, created_by_user_id, created_by_name, huid, created_at, updated_at
+                                batch_id, batch_number, created_by_user_id, created_by_name, huid, dynamic_live_pricing, created_at, updated_at
                             ) VALUES (
                                 @id, @t, @sel, @bid, @cid, @sku, @slug, @name, @name, @desc,
                                 @pmode, @up, @up, 0, @hsn, 'draft',
@@ -3011,7 +3011,7 @@ public static class ErpBillingAndOrdersEndpoints
                                 'per_gram', @mc, @sc,
                                 @item, @des, @fl, @t1, @t2,
                                 @sw, @wa, 'available',
-                                @bid2, @bn, @uid, @un, @huid, @now, @now
+                                @bid2, @bn, @uid, @un, @huid, @dlp, @now, @now
                             );
                             """;
                         ErpSql.AddParam(pCmd, "id", pid);
@@ -3047,6 +3047,7 @@ public static class ErpBillingAndOrdersEndpoints
                         ErpSql.AddParam(pCmd, "uid", current.UserId);
                         ErpSql.AddParam(pCmd, "un", await ErpSql.ResolveUserNameAsync(db, current.UserId, ct));
                         ErpSql.AddParam(pCmd, "huid", Str(row, "huid", "HUID"));
+                        ErpSql.AddParam(pCmd, "dlp", pricingMode == "weight_based");
                         ErpSql.AddParam(pCmd, "now", now);
                         await pCmd.ExecuteNonQueryAsync(ct);
 
