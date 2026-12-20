@@ -610,10 +610,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                         const SizedBox(height: 3),
                                         Text(
                                           [
-                                            if (line.selectedShade.isNotEmpty)
-                                              line.selectedShade,
-                                            if (line.selectedSize.isNotEmpty)
-                                              'Size ${line.selectedSize}',
+                                            if (line.selectedShade != null &&
+                                                line.selectedShade!.isNotEmpty)
+                                              line.selectedShade!,
+                                            if (line.selectedSize != null &&
+                                                line.selectedSize!.isNotEmpty)
+                                              'Size ${line.selectedSize!}',
                                           ].join(' · '),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
