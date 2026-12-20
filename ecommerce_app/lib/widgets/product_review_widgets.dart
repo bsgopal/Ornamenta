@@ -413,8 +413,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
         : reviews.where((r) => r.rating == _starFilter).toList();
     final isVerifiedBuyer = store.hasOrderedProduct(widget.product.id);
     final canReview =
-        user == null ||
-        (user.role != UserRole.owner && user.role != UserRole.kaarigar);
+        user == null || user.role != UserRole.kaarigar;
     final totalBars = math.max(
       histogram.total,
       math.max(reviews.length, 0),
@@ -621,7 +620,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: const Color(0xFFE6DCCB)),
               ),
-              child: user?.role != UserRole.customer
+              child: user == null || user.role == UserRole.kaarigar
                   ? Row(
                       children: [
                         const Icon(

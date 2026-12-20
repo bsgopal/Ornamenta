@@ -8,6 +8,7 @@ import '../../../core/models/erp_models.dart';
 import '../../../core/product.dart';
 import '../../../core/store/commerce_store.dart';
 import '../../../core/store/erp_store.dart';
+import '../../../widgets/product_review_widgets.dart';
 import '../widgets/erp_data_table.dart';
 import '../widgets/excel_import_export_toolbar.dart';
 import '../widgets/publish_card_options_dialog.dart';
@@ -422,6 +423,13 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
                   }
                 }),
                 onEdit: (id) => context.go('/owner/products/$id/edit'),
+                onReview: (row, img) => showProductReviewDialog(
+                  context,
+                  productId: row.id,
+                  productName: row.name,
+                  imageUrl: img,
+                  verifiedPurchase: false,
+                ),
               )
             else
             ErpDataTable(
@@ -607,6 +615,24 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
                                   ),
                           ),
                           IconButton(
+                            tooltip: 'Add / Update Product Review',
+                            icon: const Icon(
+                              Icons.rate_review_outlined,
+                              size: 18,
+                              color: Color(0xFF0D5C58),
+                            ),
+                            onPressed: () => showProductReviewDialog(
+                              context,
+                              productId: r.id,
+                              productName: r.name,
+                              imageUrl: _resolveImageUrl(
+                                r,
+                                commerce?.productById(r.id),
+                              ),
+                              verifiedPurchase: false,
+                            ),
+                          ),
+                          IconButton(
                             tooltip: 'Edit Piece',
                             icon: const Icon(Icons.edit_outlined, size: 18),
                             onPressed: () =>
@@ -653,6 +679,7 @@ class _StockCardsGrid extends StatelessWidget {
     required this.resolveImageUrl,
     required this.onToggleSelect,
     required this.onEdit,
+    required this.onReview,
   });
 
   final List<ErpStockRowModel> rows;
@@ -662,6 +689,7 @@ class _StockCardsGrid extends StatelessWidget {
   final String? Function(ErpStockRowModel, Product?) resolveImageUrl;
   final ValueChanged<String> onToggleSelect;
   final ValueChanged<String> onEdit;
+  final void Function(ErpStockRowModel row, String? imageUrl) onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -699,16 +727,22 @@ class _StockCardsGrid extends StatelessWidget {
           runSpacing: gap,
           children: [
             for (final r in rows)
-              SizedBox(
-                width: itemW,
-                child: _DribbbleStockCard(
-                  row: r,
-                  selected: selectedIds.contains(r.id),
-                  imageUrl: resolveImageUrl(r, commerce?.productById(r.id)),
-                  displayValue: erp.currentStockValuation(r) ?? r.price,
-                  onTap: () => onToggleSelect(r.id),
-                  onEdit: () => onEdit(r.id),
-                ),
+              Builder(
+                builder: (_) {
+                  final img = resolveImageUrl(r, commerce?.productById(r.id));
+                  return SizedBox(
+                    width: itemW,
+                    child: _DribbbleStockCard(
+                      row: r,
+                      selected: selectedIds.contains(r.id),
+                      imageUrl: img,
+                      displayValue: erp.currentStockValuation(r) ?? r.price,
+                      onTap: () => onToggleSelect(r.id),
+                      onEdit: () => onEdit(r.id),
+                      onReview: () => onReview(r, img),
+                    ),
+                  );
+                },
               ),
           ],
         );
@@ -725,6 +759,7 @@ class _DribbbleStockCard extends StatelessWidget {
     required this.displayValue,
     required this.onTap,
     required this.onEdit,
+    required this.onReview,
   });
 
   final ErpStockRowModel row;
@@ -733,6 +768,7 @@ class _DribbbleStockCard extends StatelessWidget {
   final double displayValue;
   final VoidCallback onTap;
   final VoidCallback onEdit;
+  final VoidCallback onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -924,17 +960,41 @@ class _DribbbleStockCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 2),
-                  InkWell(
-                    onTap: onEdit,
-                    borderRadius: BorderRadius.circular(6),
-                    child: const Padding(
-                      padding: EdgeInsets.all(2),
-                      child: Icon(
-                        Icons.edit_outlined,
-                        size: 15,
-                        color: AppPalette.textHint,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Tooltip(
+                        message: 'Add / Update Product Review',
+                        child: InkWell(
+                          onTap: onReview,
+                          borderRadius: BorderRadius.circular(6),
+                          child: const Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Icon(
+                              Icons.rate_review_outlined,
+                              size: 15,
+                              color: Color(0xFF0D5C58),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 6),
+                      Tooltip(
+                        message: 'Edit Piece',
+                        child: InkWell(
+                          onTap: onEdit,
+                          borderRadius: BorderRadius.circular(6),
+                          child: const Padding(
+                            padding: EdgeInsets.all(2),
+                            child: Icon(
+                              Icons.edit_outlined,
+                              size: 15,
+                              color: AppPalette.textHint,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

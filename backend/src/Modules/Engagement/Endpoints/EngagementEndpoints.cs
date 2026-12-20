@@ -73,7 +73,7 @@ public static class EngagementEndpoints
 
         engagement.MapPost(
             "/products/{productId:guid}/rating",
-            SubmitRatingAsync).RequireAuthorization(AuthPolicies.Customer);
+            SubmitRatingAsync);
 
         engagement.MapPost("/problem-reports", CreateProblemReportAsync);
 
