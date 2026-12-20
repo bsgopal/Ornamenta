@@ -2074,6 +2074,7 @@ class _LineSummary extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(width: 10),
           Text(
             showPrice
                 ? Pricing.money(amount, currencySymbol: currency)
