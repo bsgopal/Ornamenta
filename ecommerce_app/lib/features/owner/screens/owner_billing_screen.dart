@@ -539,7 +539,7 @@ class _OwnerBillingScreenState extends State<OwnerBillingScreen> {
                         const SizedBox(height: 6),
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                           const Expanded(child: Text('Grand Total', overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
-                          Text('INR ${grandTotal.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF380B13))),
+                          Text('INR ${grandTotal.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF140F0B))),
                         ]),
                         if (advancePaid > 0) ...[
                           const SizedBox(height: 6),

@@ -334,7 +334,7 @@ class _OwnerCategoriesScreenState extends State<OwnerCategoriesScreen> {
           ),
           FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF4A0E17),
+              backgroundColor: const Color(0xFF140F0B),
               foregroundColor: const Color(0xFFF3DFA2),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               shape: RoundedRectangleBorder(
@@ -587,7 +587,7 @@ class _OwnerCategoriesScreenState extends State<OwnerCategoriesScreen> {
                                 Switch(
                                   value: item.patch.visible,
                                   activeThumbColor: Colors.white,
-                                  activeTrackColor: const Color(0xFF4A0E17),
+                                  activeTrackColor: const Color(0xFF140F0B),
                                   inactiveThumbColor: Colors.white,
                                   inactiveTrackColor: AppPalette.border,
                                   onChanged: (visible) =>
@@ -813,7 +813,7 @@ class _OwnerCategoriesScreenState extends State<OwnerCategoriesScreen> {
                 FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AppPalette.textPrimary,
-                    foregroundColor: const Color(0xFFD8C39A),
+                    foregroundColor: const Color(0xFFB08D57),
                   ),
                   onPressed: () {
                     final trimmed = labelController.text.trim();
@@ -906,7 +906,7 @@ class _OwnerCategoriesScreenState extends State<OwnerCategoriesScreen> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppPalette.textPrimary,
-              foregroundColor: const Color(0xFFD8C39A),
+              foregroundColor: const Color(0xFFB08D57),
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(isDemo ? 'Reset to Defaults' : 'Clear Menus'),
@@ -1145,7 +1145,7 @@ class _CreateOrAddMenuDialogState extends State<_CreateOrAddMenuDialog> {
                       ),
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF4A0E17),
+                          backgroundColor: const Color(0xFF140F0B),
                           foregroundColor: const Color(0xFFF3DFA2),
                         ),
                         onPressed: _labelCtrl.text.trim().isEmpty

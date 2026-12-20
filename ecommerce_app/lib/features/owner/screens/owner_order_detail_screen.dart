@@ -84,7 +84,7 @@ class OwnerOrderDetailScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF230B10), Color(0xFF380B13)],
+                        colors: [Color(0xFF230B10), Color(0xFF140F0B)],
                       ),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
@@ -244,7 +244,7 @@ class OwnerOrderDetailScreen extends StatelessWidget {
                                   const Icon(
                                     Icons.person_pin_outlined,
                                     size: 18,
-                                    color: Color(0xFF380B13),
+                                    color: Color(0xFF140F0B),
                                   ),
                                   const SizedBox(width: 6),
                                   Expanded(
@@ -253,7 +253,7 @@ class OwnerOrderDetailScreen extends StatelessWidget {
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
-                                        color: Color(0xFF380B13),
+                                        color: Color(0xFF140F0B),
                                       ),
                                     ),
                                   ),
@@ -266,7 +266,7 @@ class OwnerOrderDetailScreen extends StatelessWidget {
                                       ),
                                       decoration: BoxDecoration(
                                         color: const Color(
-                                          0xFF380B13,
+                                          0xFF140F0B,
                                         ).withValues(alpha: 0.08),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
@@ -275,7 +275,7 @@ class OwnerOrderDetailScreen extends StatelessWidget {
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 11,
-                                          color: Color(0xFF380B13),
+                                          color: Color(0xFF140F0B),
                                         ),
                                       ),
                                     ),

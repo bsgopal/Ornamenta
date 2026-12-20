@@ -381,7 +381,7 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(previewIcon, size: 20, color: const Color(0xFF380B13)),
+                  Icon(previewIcon, size: 20, color: const Color(0xFF140F0B)),
                   const SizedBox(width: 10),
                   Text('$previewLabel: ', style: const TextStyle(fontWeight: FontWeight.w600)),
                   Flexible(
@@ -391,7 +391,7 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
                         letterSpacing: 1.1,
-                        color: Color(0xFF380B13),
+                        color: Color(0xFF140F0B),
                       ),
                     ),
                   ),
@@ -566,7 +566,7 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.qr_code_2, size: 20, color: Color(0xFF380B13)),
+                              const Icon(Icons.qr_code_2, size: 20, color: Color(0xFF140F0B)),
                               const SizedBox(width: 10),
                               const Text('Live Sample SKU: ', style: TextStyle(fontWeight: FontWeight.w600)),
                               SelectableText(
@@ -575,7 +575,7 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                                   fontWeight: FontWeight.w800,
                                   fontSize: 15,
                                   letterSpacing: 1.1,
-                                  color: Color(0xFF380B13),
+                                  color: Color(0xFF140F0B),
                                 ),
                               ),
                             ],
@@ -722,7 +722,7 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.layers_outlined, size: 20, color: Color(0xFF380B13)),
+                              const Icon(Icons.layers_outlined, size: 20, color: Color(0xFF140F0B)),
                               const SizedBox(width: 10),
                               const Text('Live Sample Batch ID: ', style: TextStyle(fontWeight: FontWeight.w600)),
                               SelectableText(
@@ -731,7 +731,7 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                                   fontWeight: FontWeight.w800,
                                   fontSize: 15,
                                   letterSpacing: 1.1,
-                                  color: Color(0xFF380B13),
+                                  color: Color(0xFF140F0B),
                                 ),
                               ),
                             ],

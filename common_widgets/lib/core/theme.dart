@@ -435,10 +435,11 @@ class AppTheme {
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        // Tighter than the Material default (40): dialogs sit close to the
-        // screen edges instead of floating in a wide white moat.
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.allLg),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.allMd,
+          side: BorderSide(color: borderC, width: 1),
+        ),
         titleTextStyle: (headingFont != null
                 ? AppTypography.title.copyWith(fontFamily: headingFont)
                 : AppTypography.title)
@@ -507,11 +508,22 @@ class AppTheme {
         ),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: primary,
+        labelColor: textPrimary,
         unselectedLabelColor: textSecondary,
-        indicatorColor: primary,
+        indicatorColor: textPrimary,
         dividerColor: dividerC,
-        overlayColor: WidgetStatePropertyAll(primary.withValues(alpha: 0.08)),
+        indicatorSize: TabBarIndicatorSize.label,
+        labelStyle: AppTypography.label.copyWith(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.3,
+        ),
+        unselectedLabelStyle: AppTypography.label.copyWith(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0.2,
+        ),
+        overlayColor: WidgetStatePropertyAll(textPrimary.withValues(alpha: 0.05)),
       ),
       menuButtonTheme: MenuButtonThemeData(
         style: ButtonStyle(

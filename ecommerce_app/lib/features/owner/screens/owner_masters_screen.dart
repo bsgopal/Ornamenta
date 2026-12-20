@@ -2074,17 +2074,22 @@ class _OwnerMastersScreenState extends State<OwnerMastersScreen>
             bottom: TabBar(
               controller: _tabs,
               isScrollable: true,
-              tabs: const [
-                Tab(text: '1. Purity'),
-                Tab(text: '2. Floor'),
-                Tab(text: '3. HSN & GST Tax'),
-                Tab(text: '4. Metal'),
-                Tab(text: '5. Item'),
-                Tab(text: '6. Design'),
-                Tab(text: '7. Brands'),
-                Tab(text: '8. Stones'),
-                Tab(text: '9. Shades'),
-                Tab(text: '10. Sizes'),
+              tabAlignment: TabAlignment.start,
+              indicatorColor: AppPalette.textPrimary,
+              indicatorWeight: 2.2,
+              labelColor: AppPalette.textPrimary,
+              unselectedLabelColor: AppPalette.textSecondary,
+              tabs: [
+                _masterCountTab('Purity', store.purities.length),
+                _masterCountTab('Floor', store.locations.length),
+                _masterCountTab('HSN & GST', store.hsnCodes.length),
+                _masterCountTab('Metal', store.metals.length),
+                _masterCountTab('Item', store.itemsMaster.length),
+                _masterCountTab('Design', store.categoriesMaster.length),
+                _masterCountTab('Brands', store.brands.length),
+                _masterCountTab('Stones', store.stones.length),
+                _masterCountTab('Shades', store.shades.length),
+                _masterCountTab('Sizes', store.sizes.length),
               ],
             ),
           ),
@@ -2197,6 +2202,38 @@ class _OwnerMastersScreenState extends State<OwnerMastersScreen>
           ),
         );
       },
+    );
+  }
+
+  Widget _masterCountTab(String label, int count) {
+    return Tab(
+      height: 44,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+            decoration: BoxDecoration(
+              color: AppPalette.surfaceMuted,
+              borderRadius: BorderRadius.circular(3),
+              border: Border.all(color: AppPalette.divider),
+            ),
+            child: Text(
+              '$count',
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: AppPalette.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

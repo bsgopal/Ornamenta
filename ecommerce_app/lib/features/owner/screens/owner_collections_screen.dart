@@ -63,7 +63,7 @@ class _OwnerCollectionsScreenState extends State<OwnerCollectionsScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppPalette.textPrimary,
-        foregroundColor: const Color(0xFFD8C39A),
+        foregroundColor: const Color(0xFFB08D57),
         onPressed: _createCollection,
         icon: const Icon(Icons.add, size: 20),
         label: const Text(
@@ -301,7 +301,7 @@ class _OwnerCollectionsScreenState extends State<OwnerCollectionsScreen> {
             FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: AppPalette.textPrimary,
-                foregroundColor: const Color(0xFFD8C39A),
+                foregroundColor: const Color(0xFFB08D57),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 10,
@@ -404,7 +404,7 @@ class _OwnerCollectionsScreenState extends State<OwnerCollectionsScreen> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppPalette.textPrimary,
-              foregroundColor: const Color(0xFFD8C39A),
+              foregroundColor: const Color(0xFFB08D57),
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Create Collection'),
@@ -575,7 +575,7 @@ class _OwnerCollectionsScreenState extends State<OwnerCollectionsScreen> {
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: AppPalette.textPrimary,
-                  foregroundColor: const Color(0xFFD8C39A),
+                  foregroundColor: const Color(0xFFB08D57),
                 ),
                 onPressed: () {
                   final name = nameController.text.trim();
@@ -665,7 +665,7 @@ class _OwnerCollectionsScreenState extends State<OwnerCollectionsScreen> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppPalette.textPrimary,
-              foregroundColor: const Color(0xFFD8C39A),
+              foregroundColor: const Color(0xFFB08D57),
             ),
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text('Done (${next.length} Selected)'),

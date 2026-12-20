@@ -300,3 +300,80 @@ class EditorialLayout {
     return 1;
   }
 }
+
+/// Shows a damped right-side slide-over editorial drawer on desktop/tablet
+/// and a smooth rounded bottom sheet on mobile (`< 600px`).
+Future<T?> showEditorialDrawer<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  double width = 460,
+}) {
+  final isMobile = EditorialLayout.isMobile(context);
+  if (isMobile) {
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+        child: builder(ctx),
+      ),
+    );
+  }
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Close drawer',
+    barrierColor: AppPalette.textPrimary.withValues(alpha: 0.32),
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (ctx, _, _) => Align(
+      alignment: Alignment.centerRight,
+      child: Material(
+        color: Colors.white,
+        child: Container(
+          width: width,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            border: Border(left: BorderSide(color: AppPalette.border)),
+          ),
+          child: SafeArea(child: builder(ctx)),
+        ),
+      ),
+    ),
+    transitionBuilder: (_, anim, _, child) {
+      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.18, 0),
+          end: Offset.zero,
+        ).animate(curved),
+        child: FadeTransition(opacity: curved, child: child),
+      );
+    },
+  );
+}
+
+/// Shows a damped editorial dialog (subtle `0.96 -> 1.0` scale + fade).
+Future<T?> showEditorialDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+}) {
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Close dialog',
+    barrierColor: AppPalette.textPrimary.withValues(alpha: 0.34),
+    transitionDuration: const Duration(milliseconds: 240),
+    pageBuilder: (ctx, _, _) => Center(child: builder(ctx)),
+    transitionBuilder: (_, anim, _, child) {
+      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}

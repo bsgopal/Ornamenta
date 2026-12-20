@@ -671,7 +671,7 @@ class _ShopOverview extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFD8C39A).withValues(alpha: 0.35),
+          color: const Color(0xFFB08D57).withValues(alpha: 0.35),
         ),
         boxShadow: [
           BoxShadow(
@@ -690,15 +690,15 @@ class _ShopOverview extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD8C39A).withValues(alpha: 0.16),
+                  color: const Color(0xFFB08D57).withValues(alpha: 0.16),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFFD8C39A).withValues(alpha: 0.35),
+                    color: const Color(0xFFB08D57).withValues(alpha: 0.35),
                   ),
                 ),
                 child: const Icon(
                   Icons.diamond_outlined,
-                  color: Color(0xFFD8C39A),
+                  color: Color(0xFFB08D57),
                   size: 19,
                 ),
               ),
@@ -723,7 +723,7 @@ class _ShopOverview extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFFD8C39A),
+                        color: Color(0xFFB08D57),
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         letterSpacing: .4,
@@ -742,7 +742,7 @@ class _ShopOverview extends StatelessWidget {
                     color: Colors.black.withValues(alpha: 0.28),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFFD8C39A).withValues(alpha: 0.35),
+                      color: const Color(0xFFB08D57).withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
@@ -808,10 +808,10 @@ class _ShopOverview extends StatelessWidget {
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFD8C39A).withValues(alpha: 0.16),
+                        color: const Color(0xFFB08D57).withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: const Color(0xFFD8C39A).withValues(alpha: 0.4),
+                          color: const Color(0xFFB08D57).withValues(alpha: 0.4),
                         ),
                       ),
                       child: Text(
@@ -963,8 +963,8 @@ class _QuickActions extends StatelessWidget {
                 icon: const Icon(Icons.analytics_outlined, size: 18),
                 label: const Text('Reports & Vault Analytics'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF380B13),
-                  side: const BorderSide(color: Color(0xFF380B13)),
+                  foregroundColor: const Color(0xFF140F0B),
+                  side: const BorderSide(color: Color(0xFF140F0B)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 onPressed: () => context.go('/owner/reports'),
@@ -976,8 +976,8 @@ class _QuickActions extends StatelessWidget {
                 icon: const Icon(Icons.badge_outlined, size: 18),
                 label: const Text('Staff & Team (RBAC)'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF380B13),
-                  side: const BorderSide(color: Color(0xFF380B13)),
+                  foregroundColor: const Color(0xFF140F0B),
+                  side: const BorderSide(color: Color(0xFF140F0B)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 onPressed: () => context.go('/owner/staff'),
@@ -993,8 +993,8 @@ class _QuickActions extends StatelessWidget {
                 icon: const Icon(Icons.photo_library_outlined, size: 18),
                 label: const Text('Edit Banners & Theme'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF380B13),
-                  side: const BorderSide(color: Color(0xFF380B13)),
+                  foregroundColor: const Color(0xFF140F0B),
+                  side: const BorderSide(color: Color(0xFF140F0B)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 onPressed: () => context.go('/owner/home-builder'),

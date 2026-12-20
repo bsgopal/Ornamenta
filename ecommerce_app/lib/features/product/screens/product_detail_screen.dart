@@ -1741,7 +1741,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF380B13),
+                    color: Color(0xFF140F0B),
                   ),
                 ),
               ),

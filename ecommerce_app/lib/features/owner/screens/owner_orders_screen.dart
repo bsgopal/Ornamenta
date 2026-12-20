@@ -2048,7 +2048,7 @@ class _OwnerOrdersScreenState extends State<OwnerOrdersScreen> {
                                   icon: const Icon(
                                     Icons.point_of_sale_outlined,
                                     size: 18,
-                                    color: Color(0xFF380B13),
+                                    color: Color(0xFF140F0B),
                                   ),
                                   onPressed: () => context.go('/owner/billing'),
                                 ),

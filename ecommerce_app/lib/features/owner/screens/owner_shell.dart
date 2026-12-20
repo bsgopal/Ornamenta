@@ -1297,7 +1297,7 @@ class _OwnerTopHeader extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: const Color(0xFFFAF6EE),
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFD8C39A)),
+                      border: Border.all(color: const Color(0xFFB08D57)),
                     ),
                     child: Text(
                       companyName,
@@ -1306,7 +1306,7 @@ class _OwnerTopHeader extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF380B13),
+                        color: Color(0xFF140F0B),
                       ),
                     ),
                   ),
@@ -1417,13 +1417,13 @@ class _OwnerTopHeader extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 13,
-                        backgroundColor: const Color(0xFF380B13),
+                        backgroundColor: const Color(0xFF140F0B),
                         child: Text(
                           user?.initials ?? 'U',
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFD8C39A),
+                            color: Color(0xFFB08D57),
                           ),
                         ),
                       ),
@@ -1681,14 +1681,14 @@ class _OwnerRealtimeAlertBannerState extends State<_OwnerRealtimeAlertBanner> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xFFD8C39A))),
+          border: Border(bottom: BorderSide(color: Color(0xFFB08D57))),
         ),
         child: Row(
           children: [
             const Icon(
               Icons.notifications_active_outlined,
               size: 18,
-              color: Color(0xFF380B13),
+              color: Color(0xFF140F0B),
             ),
             const SizedBox(width: 10),
             Expanded(

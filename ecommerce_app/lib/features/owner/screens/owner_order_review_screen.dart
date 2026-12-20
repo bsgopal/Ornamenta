@@ -489,7 +489,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                       horizontal: 20,
                       vertical: 14,
                     ),
-                    color: const Color(0xFF380B13),
+                    color: const Color(0xFF140F0B),
                     child: Row(
                       children: [
                         Container(
@@ -664,7 +664,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
-                                          color: const Color(0xFFD8C39A),
+                                          color: const Color(0xFFB08D57),
                                         ),
                                       ),
                                       child: Stack(
@@ -1569,7 +1569,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                         order.customOrderNumber,
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF380B13),
+                          color: Color(0xFF140F0B),
                         ),
                       ),
                       if (order.erpOrderNumber.isNotEmpty ||
@@ -1652,7 +1652,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                           _MiniCountBadge(
                             icon: Icons.videocam_outlined,
                             label: '$vidCount',
-                            color: const Color(0xFF380B13),
+                            color: const Color(0xFF140F0B),
                           ),
                         if (imgCount == 0 && vidCount == 0)
                           Text(
@@ -1839,7 +1839,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                         order.orderNumber,
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF380B13),
+                          color: Color(0xFF140F0B),
                         ),
                       ),
                       if (order.erpOrderNumber.isNotEmpty ||
@@ -2137,7 +2137,7 @@ class _CustomOrderItemDetailCard extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF380B13),
+                    color: const Color(0xFF140F0B),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -2168,7 +2168,7 @@ class _CustomOrderItemDetailCard extends StatelessWidget {
                     '· Est. ₹${item.estimatedPrice!.toStringAsFixed(0)}',
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF380B13),
+                      color: Color(0xFF140F0B),
                     ),
                   ),
               ],

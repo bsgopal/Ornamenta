@@ -80,11 +80,11 @@ class _OwnerSettingsScreenState extends State<OwnerSettingsScreen> {
                               children: [
                                 CircleAvatar(
                                   radius: 24,
-                                  backgroundColor: const Color(0xFF380B13),
+                                  backgroundColor: const Color(0xFF140F0B),
                                   child: Text(
                                     user?.initials ?? 'U',
                                     style: const TextStyle(
-                                      color: Color(0xFFD8C39A),
+                                      color: Color(0xFFB08D57),
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),

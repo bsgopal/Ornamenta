@@ -434,14 +434,14 @@ class _OwnerStaffScreenState extends State<OwnerStaffScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.admin_panel_settings_outlined, size: 18, color: Color(0xFF4A0E17)),
+                  const Icon(Icons.admin_panel_settings_outlined, size: 18, color: Color(0xFF140F0B)),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       erp.isSuperAdmin
                           ? 'Super Admin Access Active — you hold unrestricted access across all ERP, Orders, Workshop, Billing & Master modules and control staff CRUD grants below.'
                           : 'Role-Based Access Control — Super Admin grants explicit View / Create / Edit / Delete permissions per screen.',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF380B13)),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF140F0B)),
                     ),
                   ),
                 ],

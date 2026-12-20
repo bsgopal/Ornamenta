@@ -1121,7 +1121,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                       children: [
                         const Icon(
                           Icons.layers_outlined,
-                          color: Color(0xFF380B13),
+                          color: Color(0xFF140F0B),
                         ),
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 420),
@@ -2191,7 +2191,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                           'SKU: ${_skuCtrl.text.isEmpty ? "Pending Metal+Item" : _skuCtrl.text}',
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF380B13),
+                            color: Color(0xFF140F0B),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -2219,7 +2219,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF380B13),
+                            color: Color(0xFF140F0B),
                           ),
                         ),
                       ],
@@ -2289,7 +2289,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                             const Icon(
                               Icons.inventory_2_outlined,
                               size: 19,
-                              color: Color(0xFF380B13),
+                              color: Color(0xFF140F0B),
                             ),
                             const SizedBox(width: 8),
                             Expanded(

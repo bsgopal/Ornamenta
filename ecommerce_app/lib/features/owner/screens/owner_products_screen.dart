@@ -366,7 +366,7 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
                   children: [
                     Text(
                       '${_selectedProductIds.length} stock piece(s) selected',
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF380B13)),
+                      style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF140F0B)),
                     ),
                     OutlinedButton.icon(
                       onPressed: _updatingPublication
