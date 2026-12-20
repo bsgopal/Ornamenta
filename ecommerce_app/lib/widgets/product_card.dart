@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'editorial_motion.dart';
+
 import '../core/models/erp_models.dart';
 import '../core/product.dart';
 import '../core/pricing.dart';
@@ -294,7 +296,20 @@ class _ProductCardState extends State<ProductCard> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          imageContent,
+          AnimatedScale(
+            scale: _hovered ? 1.04 : 1.0,
+            duration: const Duration(milliseconds: 360),
+            curve: Curves.easeOutCubic,
+            child: imageContent,
+          ),
+          // Login-page-style low-opacity bottom fade blending image into card caption.
+          const Positioned.fill(
+            child: EditorialFadeOverlay(
+              fadeColor: Colors.white,
+              startStop: 0.56,
+              midStop: 0.86,
+            ),
+          ),
           if (widget.badgeOverride != null ||
               p.badges.isNotEmpty ||
               (p.hasDiscount && widget.showPrice))

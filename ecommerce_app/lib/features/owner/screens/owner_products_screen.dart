@@ -221,7 +221,7 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add Stock',
-        backgroundColor: const Color(0xFF4A0E17),
+        backgroundColor: const Color(0xFF140F0B),
         foregroundColor: Colors.white,
         onPressed: () => context.go('/owner/products/new'),
         child: const Icon(Icons.add),
@@ -782,7 +782,7 @@ class _DribbbleStockCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? const Color(0xFF4A0E17) : AppPalette.divider,
+              color: selected ? const Color(0xFF140F0B) : AppPalette.divider,
               width: selected ? 1.6 : 1,
             ),
             boxShadow: [
@@ -919,7 +919,7 @@ class _DribbbleStockCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF380B13),
+                        color: Color(0xFF140F0B),
                       ),
                     ),
                   ],

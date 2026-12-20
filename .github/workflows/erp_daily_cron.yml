@@ -1,0 +1,27 @@
+name: Daily ERP Delivery Alerts Cron
+
+on:
+  schedule:
+    # 03:30 UTC = 09:00 AM IST daily
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  check-delivery-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger delivery due alert check
+        env:
+          ERP_CRON_TOKEN: ${{ secrets.ERP_CRON_TOKEN }}
+        run: |
+          if [ -z "$ERP_CRON_TOKEN" ]; then
+            echo "ERP_CRON_TOKEN secret not set yet — skipping authenticated delivery alert broadcast."
+            echo "Add ERP_CRON_TOKEN in GitHub -> Settings -> Secrets and variables -> Actions to enable."
+            exit 0
+          fi
+          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 \
+            -X POST \
+            -H "Authorization: Bearer $ERP_CRON_TOKEN" \
+            "https://ornamenta-api.onrender.com/api/v1/owner/erp/delivery-alerts/check?lookaheadDays=2&broadcast=true")
+          echo "HTTP status: $status"
+          test "$status" -ge 200 -a "$status" -lt 300

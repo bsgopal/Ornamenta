@@ -354,7 +354,7 @@ class _DashboardViewTab extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? const Color(0xFF4A0E17) : Colors.transparent,
+              color: selected ? const Color(0xFF140F0B) : Colors.transparent,
               width: 2.2,
             ),
           ),
@@ -366,7 +366,7 @@ class _DashboardViewTab extends StatelessWidget {
               icon,
               size: 16,
               color: selected
-                  ? const Color(0xFF4A0E17)
+                  ? const Color(0xFF140F0B)
                   : AppPalette.textSecondary,
             ),
             const SizedBox(width: 6),

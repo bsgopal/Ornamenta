@@ -49,12 +49,12 @@ class AppSpacing {
 class AppRadius {
   const AppRadius._();
 
-  static const double xs = 4;
-  static const double sm = 8;
-  static const double md = 12;
-  static const double lg = 16;
-  static const double xl = 20;
-  static const double xxl = 28;
+  static const double xs = 2;
+  static const double sm = 4;
+  static const double md = 6;
+  static const double lg = 8;
+  static const double xl = 10;
+  static const double xxl = 14;
   static const double pill = 999;
 
   static const BorderRadius allXs = BorderRadius.all(Radius.circular(xs));
@@ -71,38 +71,38 @@ class AppRadius {
 class AppPalette {
   const AppPalette._();
 
-  /// Warm ivory page background (UI spec §9: `#FAF8F4`).
-  static const Color background = Color(0xFFFAF8F4);
-  /// Cards and inputs stay pure white so product photography reads cleanly.
+  /// Warm bone editorial page background (`#F4F2EE`).
+  static const Color background = Color(0xFFF4F2EE);
+  /// Clean white for drawers, modals, and elevated inputs.
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFF4EFE7);
-  /// Primary text — near-black ink (UI spec §9: `#1C1B19`).
-  static const Color textPrimary = Color(0xFF1C1B19);
-  static const Color textSecondary = Color(0xFF666666);
-  /// Hint text darkened from #888888 so small captions clear 4.5:1 AA on
-  /// both white and the warm ivory background (UI spec §10.73).
-  static const Color textHint = Color(0xFF707070);
-  static const Color divider = Color(0xFFE8E2D8);
-  static const Color border = Color(0xFFE5DFD5);
-  static const Color skeleton = Color(0xFFF0EBE3);
-  static const Color skeletonHighlight = Color(0xFFFAF8F4);
+  /// Warm ivory well for product & stock photography (`#EFECE5`).
+  static const Color surfaceMuted = Color(0xFFEFECE5);
+  /// Primary text — rich obsidian espresso (`#140F0B`).
+  static const Color textPrimary = Color(0xFF140F0B);
+  static const Color textSecondary = Color(0xFF5C564E);
+  /// Hint text cleared for AA contrast on bone & white surfaces.
+  static const Color textHint = Color(0xFF6E6860);
+  static const Color divider = Color(0xFFE0DCD2);
+  static const Color border = Color(0xFFE0DCD2);
+  static const Color skeleton = Color(0xFFEAE5DC);
+  static const Color skeletonHighlight = Color(0xFFF4F2EE);
   static const Color success = Color(0xFF2D7D46);
-  static const Color warning = Color(0xFFB8860B);
-  static const Color error = Color(0xFFC0392B);
-  static const Color info = Color(0xFF1E5F74);
-  static const Color overlay = Color(0xCC171717);
+  static const Color warning = Color(0xFFA57752);
+  static const Color error = Color(0xFF4A0E17);
+  static const Color info = Color(0xFF6E93A9);
+  static const Color overlay = Color(0xCC140F0B);
 
-  /// Accent gold (UI spec §9: `#B18A45`) — highlights, badges, active states.
-  static const Color gold = Color(0xFFB18A45);
+  /// Accent antique champagne gold (`#B08D57`) — highlights, purity badges, luxury cues.
+  static const Color gold = Color(0xFFB08D57);
 
-  /// Pale gold tint for selected chips and soft highlight surfaces.
-  static const Color goldLight = Color(0xFFF2E8D5);
+  /// Pale champagne tint for selected chips and subtle highlights.
+  static const Color goldLight = Color(0xFFF1E9DC);
 
-  /// Darkened gold that stays AA for small text on light backgrounds.
-  static const Color goldDark = Color(0xFF8A6A33);
+  /// Darkened antique gold (AA contrast for small text on light backgrounds).
+  static const Color goldDark = Color(0xFF7C5E32);
 
-  /// Ink used on gold fills (5.3:1 against [gold]).
-  static const Color onGold = Color(0xFF1C1B19);
+  /// Ink used on gold fills.
+  static const Color onGold = Color(0xFF140F0B);
 
   // --- Jewellery storefront brand (architecture §2.1) --------------------
   /// Monochrome primary retained under its legacy semantic name.

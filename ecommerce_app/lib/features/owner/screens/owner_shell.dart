@@ -788,19 +788,19 @@ class _OwnerMenuState extends State<_OwnerMenu> {
                         width: 44,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF1A1614), Color(0xFF380B13)],
+                            colors: [Color(0xFF140F0B), Color(0xFF2B221B)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           borderRadius: AppRadius.allMd,
                           border: Border.all(
-                            color: const Color(0xFFD8C39A)
-                                .withValues(alpha: 0.35),
+                            color: const Color(0xFFB08D57)
+                                .withValues(alpha: 0.45),
                           ),
                         ),
                         child: const Icon(
                           Icons.diamond_outlined,
-                          color: Color(0xFFD8C39A),
+                          color: Color(0xFFB08D57),
                           size: 20,
                         ),
                       ),
@@ -811,13 +811,13 @@ class _OwnerMenuState extends State<_OwnerMenu> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF1A1614), Color(0xFF380B13)],
+                        colors: [Color(0xFF140F0B), Color(0xFF2B221B)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: AppRadius.allLg,
                       border: Border.all(
-                        color: const Color(0xFFD8C39A).withValues(alpha: 0.35),
+                        color: const Color(0xFFB08D57).withValues(alpha: 0.45),
                       ),
                     ),
                     child: Row(
@@ -826,13 +826,13 @@ class _OwnerMenuState extends State<_OwnerMenu> {
                           height: 40,
                           width: 40,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD8C39A)
+                            color: const Color(0xFFB08D57)
                                 .withValues(alpha: .16),
                             borderRadius: AppRadius.allMd,
                           ),
                           child: const Icon(
                             Icons.diamond_outlined,
-                            color: Color(0xFFD8C39A),
+                            color: Color(0xFFB08D57),
                             size: 20,
                           ),
                         ),
@@ -861,7 +861,7 @@ class _OwnerMenuState extends State<_OwnerMenu> {
                               const Text(
                                 'ERP WORKSPACE',
                                 style: TextStyle(
-                                  color: Color(0xFFD8C39A),
+                                  color: Color(0xFFB08D57),
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 1.2,
