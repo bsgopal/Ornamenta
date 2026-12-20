@@ -441,22 +441,60 @@ class _AirborneDropCardState extends State<_AirborneDropCard> {
                           size: 28,
                         ),
                       ),
-                    const Positioned.fill(
-                      child: EditorialFadeOverlay(
-                        fadeColor: Color(0xFFF4F2EE),
-                        startStop: 0.56,
-                        midStop: 0.88,
+                    // Top subtle vignette fade for clean badge legibility
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 64,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                const Color(0xFF140F0B).withValues(alpha: 0.16),
+                                Colors.transparent,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Silky multi-stop feathered bottom fade into the bone canvas
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              stops: const [0.36, 0.58, 0.76, 0.90, 1.0],
+                              colors: [
+                                Colors.transparent,
+                                const Color(0xFFF4F2EE).withValues(alpha: 0.18),
+                                const Color(0xFFF4F2EE).withValues(alpha: 0.60),
+                                const Color(0xFFF4F2EE).withValues(alpha: 0.90),
+                                const Color(0xFFF4F2EE),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     Positioned(
-                      left: 8,
-                      top: 8,
+                      left: 10,
+                      top: 10,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
+                          horizontal: 7,
                           vertical: 3,
                         ),
-                        color: const Color(0xFFFFFFFF),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                         child: Text(
                           badgeText,
                           style: const TextStyle(
@@ -470,14 +508,17 @@ class _AirborneDropCardState extends State<_AirborneDropCard> {
                     ),
                     if (p.purity.isNotEmpty)
                       Positioned(
-                        right: 8,
-                        top: 8,
+                        right: 10,
+                        top: 10,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
+                            horizontal: 7,
                             vertical: 3,
                           ),
-                          color: const Color(0xFF140F0B),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF140F0B).withValues(alpha: 0.86),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                           child: Text(
                             p.purity.toUpperCase(),
                             style: const TextStyle(
@@ -490,19 +531,24 @@ class _AirborneDropCardState extends State<_AirborneDropCard> {
                         ),
                       ),
                     Positioned(
-                      left: 8,
-                      right: 8,
-                      bottom: 8,
-                      child: Container(
+                      left: 10,
+                      right: 10,
+                      bottom: 10,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 6,
+                          horizontal: 10,
+                          vertical: 7,
                         ),
                         decoration: BoxDecoration(
                           color: _hovered
                               ? const Color(0xFF140F0B)
-                              : Colors.white.withValues(alpha: 0.90),
-                          border: Border.all(color: const Color(0xFF140F0B)),
+                              : const Color(0xFFF4F2EE).withValues(alpha: 0.58),
+                          border: Border.all(
+                            color: _hovered
+                                ? const Color(0xFF140F0B)
+                                : const Color(0xFF140F0B).withValues(alpha: 0.28),
+                          ),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -512,7 +558,7 @@ class _AirborneDropCardState extends State<_AirborneDropCard> {
                               style: TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w700,
-                                letterSpacing: 0.8,
+                                letterSpacing: 0.9,
                                 color: _hovered
                                     ? Colors.white
                                     : const Color(0xFF140F0B),
