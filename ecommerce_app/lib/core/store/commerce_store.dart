@@ -2281,7 +2281,7 @@ class CommerceStore extends ChangeNotifier {
             );
         final resp = await http
             .get(uri, headers: const {'Cache-Control': 'no-cache'})
-            .timeout(const Duration(seconds: 5));
+            .timeout(ApiConstants.timeout);
         if (resp.statusCode == 200) {
           final list = jsonDecode(resp.body) as List?;
           if (list != null) {
@@ -2314,7 +2314,7 @@ class CommerceStore extends ChangeNotifier {
     () async {
       try {
         final uri = Uri.parse('${ApiConstants.baseUrl}/api/v1/collections');
-        final resp = await http.get(uri).timeout(const Duration(seconds: 5));
+        final resp = await http.get(uri).timeout(ApiConstants.timeout);
         if (resp.statusCode == 200) {
           final list = jsonDecode(resp.body) as List?;
           if (list != null) {
@@ -2416,7 +2416,7 @@ class CommerceStore extends ChangeNotifier {
       final uri = Uri.parse(
         '${ApiConstants.baseUrl}/api/v1/products?limit=100',
       );
-      final resp = await http.get(uri).timeout(const Duration(seconds: 5));
+      final resp = await http.get(uri).timeout(ApiConstants.timeout);
       if (resp.statusCode == 200) {
         if (requestId != _liveCatalogRequestId) return false;
         final data = jsonDecode(resp.body) as Map<String, dynamic>;
@@ -2679,7 +2679,7 @@ class CommerceStore extends ChangeNotifier {
       final uri = Uri.parse(
         '${ApiConstants.baseUrl}/api/v1/content/hero-slides',
       );
-      final resp = await http.get(uri).timeout(const Duration(seconds: 5));
+      final resp = await http.get(uri).timeout(ApiConstants.timeout);
       if (resp.statusCode == 200) {
         _hasFetchedLiveHeroSlides = true;
         final list = jsonDecode(resp.body) as List?;

@@ -12,6 +12,7 @@ import '../../widgets/jewellery_collage_hero.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/storefront_image_clip.dart';
 import '../shell/site_footer.dart';
+import 'airborne_storefront_showcase.dart';
 import 'home_sections.dart';
 import 'home_tokens.dart';
 import 'templates/home_template_registry.dart';
@@ -40,6 +41,7 @@ class HomeLayout {
   /// Act 4 Story (`bridal` -> `completeLook` -> `details` -> `services` -> `about` -> `express`),
   /// Act 5 Retain (`recentlyViewed` -> `social` -> `footer`).
   factory HomeLayout.standard() => HomeLayout([
+    const HomeSection('airborneShowcase', _airborneShowcase),
     const HomeSection('hero', _hero),
     const HomeSection('categories', _categories),
     const HomeSection('collections', _collections),
@@ -78,6 +80,8 @@ class HomeLayout {
   }
 }
 
+Widget _airborneShowcase(BuildContext context) =>
+    const AirborneStorefrontShowcase();
 Widget _hero(BuildContext context) => const HeroBanner();
 Widget _express(BuildContext context) => const ExpressStrip();
 Widget _categories(BuildContext context) => const ShopByCategory();
