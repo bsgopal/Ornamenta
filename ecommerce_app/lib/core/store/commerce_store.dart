@@ -1603,19 +1603,45 @@ class CommerceStore extends ChangeNotifier {
   }
 
   void _upsertSingleProductReview(ProductReviewEntry incoming) {
-    final existingIdx = _productReviews.indexWhere(
-      (r) =>
-          r.productId == incoming.productId &&
-          ((incoming.id.isNotEmpty && r.id == incoming.id) ||
-              (incoming.userId.isNotEmpty &&
-                  r.userId == incoming.userId) ||
-              (incoming.userId.isNotEmpty &&
-                  r.userId.isEmpty &&
-                  r.authorName.trim().toLowerCase() ==
-                      incoming.authorName.trim().toLowerCase())),
-    );
-    if (existingIdx != -1) {
-      _productReviews[existingIdx] = incoming;
+    final incomingId = incoming.id.trim();
+    final incomingUserId = incoming.userId.trim().toLowerCase();
+    final incomingAuthor = incoming.authorName.trim().toLowerCase();
+    final isIncomingOptimistic = incomingId.startsWith('REV-');
+
+    bool matches(ProductReviewEntry r) {
+      if (r.productId != incoming.productId) return false;
+      final existingId = r.id.trim();
+      final existingUserId = r.userId.trim().toLowerCase();
+      final existingAuthor = r.authorName.trim().toLowerCase();
+      final isExistingOptimistic = existingId.startsWith('REV-');
+
+      if (incomingId.isNotEmpty && existingId == incomingId) return true;
+      if (incomingUserId.isNotEmpty && existingUserId == incomingUserId) {
+        return true;
+      }
+      if (!isIncomingOptimistic &&
+          isExistingOptimistic &&
+          incomingAuthor.isNotEmpty &&
+          existingAuthor == incomingAuthor) {
+        return true;
+      }
+      if (incomingAuthor.isNotEmpty &&
+          existingAuthor == incomingAuthor &&
+          (existingUserId.isEmpty || incomingUserId.isEmpty)) {
+        return true;
+      }
+      return false;
+    }
+
+    final firstIdx = _productReviews.indexWhere(matches);
+    if (firstIdx != -1) {
+      _productReviews[firstIdx] = incoming;
+      // Remove any remaining duplicate optimistic/stale entries for the same reviewer.
+      for (var i = _productReviews.length - 1; i > firstIdx; i--) {
+        if (matches(_productReviews[i])) {
+          _productReviews.removeAt(i);
+        }
+      }
     } else {
       _productReviews.insert(0, incoming);
     }
