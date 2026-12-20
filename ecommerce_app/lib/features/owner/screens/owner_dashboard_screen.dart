@@ -14,11 +14,19 @@ import '../../../core/store/erp_store.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../config/providers/business_config_provider.dart';
 import '../../orders/widgets/order_status_chip.dart';
+import '../widgets/dashboard_kanban_board.dart';
 import '../widgets/stat_card.dart';
 
-/// Seller home: the numbers that matter, then the work that is waiting.
-class OwnerDashboardScreen extends StatelessWidget {
+/// Seller home: live Kanban Board (matching workspace layout) + classic KPI Overview.
+class OwnerDashboardScreen extends StatefulWidget {
   const OwnerDashboardScreen({super.key});
+
+  @override
+  State<OwnerDashboardScreen> createState() => _OwnerDashboardScreenState();
+}
+
+class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
+  int _viewIndex = 0; // 0 = Board, 1 = Overview
 
   @override
   Widget build(BuildContext context) {
@@ -120,34 +128,102 @@ class OwnerDashboardScreen extends StatelessWidget {
         .take(4)
         .toList();
 
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            title: const Text('Dashboard Overview'),
-            actions: [
+    final todayLabel = () {
+      const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      return '${days[now.weekday - 1]}, ${months[now.month - 1]} ${now.day}';
+    }();
+
+    final viewHeader = Container(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: const Border(bottom: BorderSide(color: AppPalette.divider)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.calendar_today_outlined, size: 14, color: AppPalette.textHint),
+              const SizedBox(width: 6),
+              Text(
+                todayLabel,
+                style: const TextStyle(fontSize: 12, color: AppPalette.textSecondary, fontWeight: FontWeight.w500),
+              ),
+              const Spacer(),
               IconButton(
                 tooltip: 'Shop settings',
-                icon: const Icon(Icons.manage_accounts_outlined),
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.manage_accounts_outlined, size: 20),
                 onPressed: () => context.go('/owner/settings'),
               ),
               IconButton(
                 tooltip: 'Notifications',
+                visualDensity: VisualDensity.compact,
                 icon: Badge(
                   isLabelVisible: store.unreadCount(user.id, isOwner: true) > 0,
                   label: Text('${store.unreadCount(user.id, isOwner: true)}'),
-                  child: const Icon(Icons.notifications_outlined),
+                  child: const Icon(Icons.notifications_outlined, size: 20),
                 ),
                 onPressed: () => context.go('/owner/notifications'),
               ),
             ],
           ),
-          SliverPadding(
-            padding: Responsive.padding(context),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                _ShopOverview(
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              _DashboardViewTab(
+                label: 'Board',
+                icon: Icons.view_kanban_outlined,
+                selected: _viewIndex == 0,
+                onTap: () => setState(() => _viewIndex = 0),
+              ),
+              const SizedBox(width: 20),
+              _DashboardViewTab(
+                label: 'Overview',
+                icon: Icons.analytics_outlined,
+                selected: _viewIndex == 1,
+                onTap: () => setState(() => _viewIndex = 1),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    if (_viewIndex == 0) {
+      return Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            viewHeader,
+            Expanded(
+              child: DashboardKanbanBoard(
+                store: store,
+                erp: erp,
+                ownerId: user.id,
+                currencySymbol: config.currencySymbol,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          viewHeader,
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: Responsive.padding(context),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      _ShopOverview(
                   user: user,
                   shopName: config.name,
                   revenue: revenue,
@@ -247,6 +323,65 @@ class OwnerDashboardScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashboardViewTab extends StatelessWidget {
+  const _DashboardViewTab({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 10, top: 2),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: selected ? const Color(0xFF4A0E17) : Colors.transparent,
+              width: 2.2,
+            ),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: selected
+                  ? const Color(0xFF4A0E17)
+                  : AppPalette.textSecondary,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected
+                    ? AppPalette.textPrimary
+                    : AppPalette.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

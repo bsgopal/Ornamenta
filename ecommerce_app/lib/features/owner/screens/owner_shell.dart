@@ -403,6 +403,7 @@ class OwnerShell extends StatefulWidget {
 
 class _OwnerShellState extends State<OwnerShell> {
   final GlobalKey _contentKey = GlobalKey();
+  bool _sidebarCollapsed = false;
 
   Widget get child => KeyedSubtree(key: _contentKey, child: widget.child);
   String get currentLocation => widget.currentLocation;
@@ -531,20 +532,28 @@ class _OwnerShellState extends State<OwnerShell> {
         .where((destination) => destination.path != '/app' || canViewStorefront)
         .toList();
 
+    final showSideNav = Responsive.shouldShowSideNav(context);
     final topBar = _OwnerTopHeader(
       pageTitle: _currentTitle,
       currentLocation: currentLocation,
+      showSidebarToggle: showSideNav,
+      sidebarCollapsed: _sidebarCollapsed,
+      onToggleSidebar: () =>
+          setState(() => _sidebarCollapsed = !_sidebarCollapsed),
       onNavigate: (path) => context.go(path),
       onSignOut: () => confirmSignOut(context),
     );
 
-    if (Responsive.shouldShowSideNav(context)) {
+    if (showSideNav) {
       return Scaffold(
         body: Row(
           children: [
             _OwnerMenu(
               currentLocation: currentLocation,
               canViewStorefront: canViewStorefront,
+              collapsed: _sidebarCollapsed,
+              onToggleCollapsed: () =>
+                  setState(() => _sidebarCollapsed = !_sidebarCollapsed),
               onNavigate: (path) => context.go(path),
               onSettings: () => context.go('/owner/settings'),
               onSignOut: () => confirmSignOut(context),
@@ -615,13 +624,15 @@ class _OwnerShellState extends State<OwnerShell> {
   }
 }
 
-class _OwnerMenu extends StatelessWidget {
+class _OwnerMenu extends StatefulWidget {
   const _OwnerMenu({
     required this.currentLocation,
     required this.canViewStorefront,
     required this.onNavigate,
     required this.onSettings,
     required this.onSignOut,
+    this.collapsed = false,
+    this.onToggleCollapsed,
   });
 
   final String currentLocation;
@@ -629,214 +640,379 @@ class _OwnerMenu extends StatelessWidget {
   final ValueChanged<String> onNavigate;
   final VoidCallback onSettings;
   final VoidCallback onSignOut;
+  final bool collapsed;
+  final VoidCallback? onToggleCollapsed;
+
+  @override
+  State<_OwnerMenu> createState() => _OwnerMenuState();
+}
+
+class _OwnerMenuState extends State<_OwnerMenu> {
+  final Set<String> _collapsedGroups = {};
+
+  void _toggleGroup(String group) {
+    setState(() {
+      if (_collapsedGroups.contains(group)) {
+        _collapsedGroups.remove(group);
+      } else {
+        _collapsedGroups.add(group);
+      }
+    });
+  }
+
+  void _openQuickCreateMenu(BuildContext context) {
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+    final box = context.findRenderObject() as RenderBox?;
+    final offset = (box != null && overlay != null)
+        ? box.localToGlobal(Offset(widget.collapsed ? 64 : 18, 96), ancestor: overlay)
+        : const Offset(40, 120);
+    showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(offset.dx, offset.dy, offset.dx + 220, offset.dy + 200),
+      items: const [
+        PopupMenuItem(
+          value: '/owner/products',
+          child: Row(children: [
+            Icon(Icons.inventory_2_outlined, size: 18),
+            SizedBox(width: 10),
+            Text('Add Stock / Product'),
+          ]),
+        ),
+        PopupMenuItem(
+          value: '/owner/workshop',
+          child: Row(children: [
+            Icon(Icons.construction_outlined, size: 18),
+            SizedBox(width: 10),
+            Text('New Workshop Order'),
+          ]),
+        ),
+        PopupMenuItem(
+          value: '/owner/orders',
+          child: Row(children: [
+            Icon(Icons.receipt_long_outlined, size: 18),
+            SizedBox(width: 10),
+            Text('Manage Orders'),
+          ]),
+        ),
+        PopupMenuItem(
+          value: '/owner/customers',
+          child: Row(children: [
+            Icon(Icons.person_add_outlined, size: 18),
+            SizedBox(width: 10),
+            Text('Add Customer'),
+          ]),
+        ),
+        PopupMenuItem(
+          value: '/owner/billing',
+          child: Row(children: [
+            Icon(Icons.point_of_sale_outlined, size: 18),
+            SizedBox(width: 10),
+            Text('New Bill / Invoice'),
+          ]),
+        ),
+      ],
+    ).then((path) {
+      if (path != null) widget.onNavigate(path);
+    });
+  }
+
+  Widget _groupHeader(String title) {
+    final isGroupCollapsed = _collapsedGroups.contains(title);
+    return InkWell(
+      onTap: () => _toggleGroup(title),
+      borderRadius: AppRadius.allSm,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.overline.copyWith(
+                  color: AppPalette.textHint,
+                  letterSpacing: 1.4,
+                ),
+              ),
+            ),
+            Icon(
+              isGroupCollapsed
+                  ? Icons.keyboard_arrow_right_rounded
+                  : Icons.keyboard_arrow_down_rounded,
+              size: 16,
+              color: AppPalette.textHint,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final width = Responsive.sideNavWidth(context);
+    final collapsed = widget.collapsed;
+    final width = collapsed ? 76.0 : Responsive.sideNavWidth(context);
+    final currentLocation = widget.currentLocation;
+    final canViewStorefront = widget.canViewStorefront;
+    final onNavigate = widget.onNavigate;
 
-    return SizedBox(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
       width: width,
       child: ColoredBox(
         color: scheme.surface,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
+            padding: EdgeInsets.fromLTRB(
+              collapsed ? 10 : 16,
+              14,
+              collapsed ? 10 : 12,
+              14,
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: collapsed
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF1A1614), Color(0xFF380B13)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: AppRadius.allLg,
-                    border: Border.all(
-                      color: const Color(0xFFD8C39A).withValues(alpha: 0.35),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        height: 42,
-                        width: 42,
+                if (collapsed)
+                  Tooltip(
+                    message: 'Expand sidebar',
+                    child: InkWell(
+                      onTap: widget.onToggleCollapsed,
+                      borderRadius: AppRadius.allMd,
+                      child: Container(
+                        height: 44,
+                        width: 44,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD8C39A).withValues(alpha: .16),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF1A1614), Color(0xFF380B13)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
                           borderRadius: AppRadius.allMd,
+                          border: Border.all(
+                            color: const Color(0xFFD8C39A)
+                                .withValues(alpha: 0.35),
+                          ),
                         ),
                         child: const Icon(
                           Icons.diamond_outlined,
                           color: Color(0xFFD8C39A),
+                          size: 20,
                         ),
                       ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              (context
-                                          .watch<BusinessConfigProvider?>()
-                                          ?.config
-                                          .name ??
-                                      'Aurelle')
-                                  .toUpperCase(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.4,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            const Text(
-                              'ENTERPRISE DASHBOARD',
-                              style: TextStyle(
-                                color: Color(0xFFD8C39A),
-                                fontSize: 9,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ],
+                    ),
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF1A1614), Color(0xFF380B13)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: AppRadius.allLg,
+                      border: Border.all(
+                        color: const Color(0xFFD8C39A).withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD8C39A)
+                                .withValues(alpha: .16),
+                            borderRadius: AppRadius.allMd,
+                          ),
+                          child: const Icon(
+                            Icons.diamond_outlined,
+                            color: Color(0xFFD8C39A),
+                            size: 20,
+                          ),
                         ),
-                      ),
-                      Consumer<CommerceStore>(
-                        builder: (context, store, _) {
-                          final unread = store.unreadCount(
-                            'owner',
-                            isOwner: true,
-                          );
-                          return IconButton(
-                            tooltip: 'Super Admin Alerts ($unread unread)',
-                            icon: Badge(
-                              isLabelVisible: unread > 0,
-                              label: Text('$unread'),
-                              backgroundColor: Colors.redAccent,
-                              child: const Icon(
-                                Icons.notifications_outlined,
-                                color: Color(0xFFD8C39A),
-                                size: 22,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                (context
+                                            .watch<BusinessConfigProvider?>()
+                                            ?.config
+                                            .name ??
+                                        'Ornamenta')
+                                    .toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.3,
+                                ),
                               ),
-                            ),
-                            onPressed: () => context.go('/owner/notifications'),
-                          );
-                        },
-                      ),
-                    ],
+                              const SizedBox(height: 2),
+                              const Text(
+                                'ERP WORKSPACE',
+                                style: TextStyle(
+                                  color: Color(0xFFD8C39A),
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 28),
-                // The two groups scroll together so eleven destinations fit
-                // any window height; settings and sign-out stay pinned.
+                const SizedBox(height: 12),
+                // Quick "+ Create" button matching the reference workspace layout
+                if (collapsed)
+                  Tooltip(
+                    message: 'Quick Create',
+                    child: SizedBox(
+                      height: 40,
+                      width: 44,
+                      child: OutlinedButton(
+                        onPressed: () => _openQuickCreateMenu(context),
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          side: const BorderSide(color: AppPalette.divider),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: AppRadius.allMd,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.add_circle_outline_rounded,
+                          size: 20,
+                          color: AppPalette.textPrimary,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    width: double.infinity,
+                    height: 40,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _openQuickCreateMenu(context),
+                      icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                      label: const Text(
+                        'Create',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        alignment: Alignment.centerLeft,
+                        foregroundColor: AppPalette.textPrimary,
+                        backgroundColor: AppPalette.surfaceMuted,
+                        side: const BorderSide(color: AppPalette.divider),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: AppRadius.allMd,
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 16),
                 Expanded(
                   child: ListView(
                     padding: EdgeInsets.zero,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 12, bottom: 10),
-                        child: Text(
-                          'WORKSPACE',
-                          style: AppTypography.overline.copyWith(
-                            color: AppPalette.textHint,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                      ),
-                      _OwnerMenuItem(
-                        icon: Icons.dashboard_outlined,
-                        selectedIcon: Icons.dashboard,
-                        label: 'Dashboard Overview',
-                        description: 'Storefront & ERP KPIs',
-                        selected: currentLocation == '/owner',
-                        onTap: () => onNavigate('/owner'),
-                      ),
-                      if (canViewStorefront)
+                      if (!collapsed) _groupHeader('WORKSPACE'),
+                      if (collapsed || !_collapsedGroups.contains('WORKSPACE')) ...[
                         _OwnerMenuItem(
-                          icon: Icons.storefront_outlined,
-                          selectedIcon: Icons.storefront,
-                          label: 'Storefront',
-                          description: 'Browse and shop as a customer',
-                          selected: currentLocation == '/app',
-                          onTap: () => onNavigate('/app'),
+                          icon: Icons.dashboard_outlined,
+                          selectedIcon: Icons.dashboard,
+                          label: 'Dashboard Overview',
+                          description: 'Storefront & ERP KPIs',
+                          collapsed: collapsed,
+                          selected: currentLocation == '/owner',
+                          onTap: () => onNavigate('/owner'),
                         ),
-                      for (final mod in OwnerShell.modules) ...[
-                        const SizedBox(height: 16),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 12, bottom: 8),
-                          child: Text(
-                            mod.group,
-                            style: AppTypography.overline.copyWith(
-                              color: AppPalette.textHint,
-                              letterSpacing: 1.4,
-                            ),
+                        if (canViewStorefront)
+                          _OwnerMenuItem(
+                            icon: Icons.storefront_outlined,
+                            selectedIcon: Icons.storefront,
+                            label: 'Storefront',
+                            description: 'Browse and shop as a customer',
+                            collapsed: collapsed,
+                            selected: currentLocation == '/app',
+                            onTap: () => onNavigate('/app'),
                           ),
-                        ),
-                        for (final item in mod.items)
+                      ],
+                      for (final mod in OwnerShell.modules) ...[
+                        if (!collapsed) ...[
+                          const SizedBox(height: 12),
+                          _groupHeader(mod.group),
+                        ] else
+                          const SizedBox(height: 6),
+                        if (collapsed || !_collapsedGroups.contains(mod.group))
+                          for (final item in mod.items)
+                            _OwnerMenuItem(
+                              icon: item.icon,
+                              selectedIcon: item.selectedIcon,
+                              label: item.label,
+                              description: item.description,
+                              collapsed: collapsed,
+                              selected: item.path == '/owner/products'
+                                  ? currentLocation == '/owner/products'
+                                  : (item.path == '/owner/billing'
+                                        ? currentLocation == '/owner/billing'
+                                        : (item.path == '/owner/workshop'
+                                              ? currentLocation ==
+                                                    '/owner/workshop'
+                                              : (item.path == '/owner/company'
+                                                    ? currentLocation ==
+                                                          '/owner/company'
+                                                    : currentLocation.startsWith(
+                                                        item.path,
+                                                      )))),
+                              onTap: () => onNavigate(item.path),
+                            ),
+                      ],
+                      if (!collapsed) ...[
+                        const SizedBox(height: 12),
+                        _groupHeader('STOREFRONT CMS'),
+                      ] else
+                        const SizedBox(height: 6),
+                      if (collapsed || !_collapsedGroups.contains('STOREFRONT CMS'))
+                        for (final item in OwnerShell.storefront.take(5))
                           _OwnerMenuItem(
                             icon: item.icon,
                             selectedIcon: item.selectedIcon,
                             label: item.label,
                             description: item.description,
-                            selected: item.path == '/owner/products'
-                                ? currentLocation == '/owner/products'
-                                : (item.path == '/owner/billing'
-                                      ? currentLocation == '/owner/billing'
-                                      : (item.path == '/owner/workshop'
-                                            ? currentLocation ==
-                                                  '/owner/workshop'
-                                            : (item.path == '/owner/company'
-                                                  ? currentLocation ==
-                                                        '/owner/company'
-                                                  : currentLocation.startsWith(
-                                                      item.path,
-                                                    )))),
+                            collapsed: collapsed,
+                            selected: currentLocation.startsWith(item.path),
                             onTap: () => onNavigate(item.path),
                           ),
-                      ],
-                      const SizedBox(height: 16),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 12, bottom: 8),
-                        child: Text(
-                          'STOREFRONT CMS',
-                          style: AppTypography.overline.copyWith(
-                            color: AppPalette.textHint,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                      ),
-                      for (final item in OwnerShell.storefront.take(5))
-                        _OwnerMenuItem(
-                          icon: item.icon,
-                          selectedIcon: item.selectedIcon,
-                          label: item.label,
-                          description: item.description,
-                          selected: currentLocation.startsWith(item.path),
-                          onTap: () => onNavigate(item.path),
-                        ),
                     ],
                   ),
                 ),
-                const Divider(height: 24),
+                const Divider(height: 20),
                 _OwnerMenuItem(
                   icon: Icons.settings_outlined,
                   selectedIcon: Icons.settings,
                   label: 'Shop settings',
                   description: 'Account and notifications',
+                  collapsed: collapsed,
                   selected: currentLocation.startsWith('/owner/settings'),
-                  onTap: onSettings,
+                  onTap: widget.onSettings,
                 ),
                 _OwnerMenuItem(
                   icon: Icons.logout_outlined,
                   selectedIcon: Icons.logout_rounded,
                   label: 'Sign out',
                   description: 'Leave dashboard',
-                  onTap: onSignOut,
+                  collapsed: collapsed,
+                  onTap: widget.onSignOut,
                   destructive: true,
                 ),
               ],
@@ -857,6 +1033,7 @@ class _OwnerMenuItem extends StatelessWidget {
     required this.onTap,
     this.selected = false,
     this.destructive = false,
+    this.collapsed = false,
   });
 
   final IconData icon;
@@ -866,6 +1043,7 @@ class _OwnerMenuItem extends StatelessWidget {
   final VoidCallback onTap;
   final bool selected;
   final bool destructive;
+  final bool collapsed;
 
   @override
   Widget build(BuildContext context) {
@@ -874,8 +1052,8 @@ class _OwnerMenuItem extends StatelessWidget {
         : selected
         ? AppPalette.textPrimary
         : AppPalette.textSecondary;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+    final tile = Padding(
+      padding: const EdgeInsets.only(bottom: 5),
       child: Material(
         color: selected ? const Color(0xFFF3EFE7) : Colors.transparent,
         borderRadius: AppRadius.allMd,
@@ -883,57 +1061,84 @@ class _OwnerMenuItem extends StatelessWidget {
           onTap: onTap,
           borderRadius: AppRadius.allMd,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  height: 38,
-                  width: 38,
-                  decoration: BoxDecoration(
-                    color: selected ? Colors.white : AppPalette.surfaceMuted,
-                    borderRadius: AppRadius.allSm,
-                  ),
-                  child: Icon(
-                    selected ? selectedIcon : icon,
-                    size: 19,
-                    color: foreground,
-                  ),
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            padding: EdgeInsets.symmetric(
+              horizontal: collapsed ? 0 : 10,
+              vertical: 8,
+            ),
+            child: collapsed
+                ? Center(
+                    child: Container(
+                      height: 38,
+                      width: 38,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? Colors.white
+                            : AppPalette.surfaceMuted,
+                        borderRadius: AppRadius.allSm,
+                      ),
+                      child: Icon(
+                        selected ? selectedIcon : icon,
+                        size: 19,
+                        color: foreground,
+                      ),
+                    ),
+                  )
+                : Row(
                     children: [
-                      Text(
-                        label,
-                        style: AppTypography.label.copyWith(
+                      Container(
+                        height: 36,
+                        width: 36,
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? Colors.white
+                              : AppPalette.surfaceMuted,
+                          borderRadius: AppRadius.allSm,
+                        ),
+                        child: Icon(
+                          selected ? selectedIcon : icon,
+                          size: 18,
                           color: foreground,
-                          letterSpacing: 0,
-                          fontSize: 12.5,
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.caption.copyWith(fontSize: 10.5),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.label.copyWith(
+                                color: foreground,
+                                letterSpacing: 0,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              description,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.caption
+                                  .copyWith(fontSize: 10.5),
+                            ),
+                          ],
+                        ),
                       ),
+                      if (selected)
+                        const Icon(
+                          Icons.chevron_right,
+                          size: 16,
+                          color: AppPalette.goldDark,
+                        ),
                     ],
                   ),
-                ),
-                if (selected)
-                  const Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: AppPalette.goldDark,
-                  ),
-              ],
-            ),
           ),
         ),
       ),
     );
+    return collapsed ? Tooltip(message: label, child: tile) : tile;
   }
 }
 
@@ -1016,12 +1221,18 @@ class _OwnerTopHeader extends StatelessWidget {
     required this.currentLocation,
     required this.onNavigate,
     required this.onSignOut,
+    this.showSidebarToggle = false,
+    this.sidebarCollapsed = false,
+    this.onToggleSidebar,
   });
 
   final String pageTitle;
   final String currentLocation;
   final ValueChanged<String> onNavigate;
   final VoidCallback onSignOut;
+  final bool showSidebarToggle;
+  final bool sidebarCollapsed;
+  final VoidCallback? onToggleSidebar;
 
   @override
   Widget build(BuildContext context) {
@@ -1059,6 +1270,22 @@ class _OwnerTopHeader extends StatelessWidget {
               ),
               child: Row(
             children: [
+              if (showSidebarToggle && onToggleSidebar != null) ...[
+                IconButton(
+                  tooltip:
+                      sidebarCollapsed ? 'Expand menu' : 'Collapse menu',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onToggleSidebar,
+                  icon: Icon(
+                    sidebarCollapsed
+                        ? Icons.keyboard_double_arrow_right_rounded
+                        : Icons.keyboard_double_arrow_left_rounded,
+                    size: 20,
+                    color: AppPalette.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
               if (!compactHeader && companyName.isNotEmpty) ...[
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 200),
