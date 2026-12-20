@@ -84,6 +84,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   int _deliveryOption = 0;
   String _paymentMethod = 'UPI';
   bool _addingAddress = false;
+  bool _editingDelivery = false;
   bool _loadingAddresses = false;
   bool _hasRequestedAddresses = false;
   bool _savingAddress = false;
@@ -93,6 +94,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Map<String, String> _errors = const {};
   String? _addressLoadError;
   String? _orderErrorMessage;
+  String? _promoError;
   String? _pendingIdempotencyKey;
   final List<SavedAddress> _addresses = [];
 
@@ -124,6 +126,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _state = TextEditingController();
   final _stateCode = TextEditingController();
   final _gst = TextEditingController();
+  final _promoController = TextEditingController();
 
   @override
   void initState() {
@@ -159,6 +162,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _state.dispose();
     _stateCode.dispose();
     _gst.dispose();
+    _promoController.dispose();
     super.dispose();
   }
 
@@ -340,6 +344,65 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     CommerceStore store,
     AppUser? user,
   ) {
+    final totals = store.cartTotals;
+    final showPrice = config.rules.showPrices;
+    final selectedAddr =
+        _selectedAddress >= 0 && _selectedAddress < _addresses.length
+        ? _addresses[_selectedAddress]
+        : null;
+    final canPlaceOrder = !_placingOrder && !store.cartHasUnavailableItems;
+
+    BoxDecoration cardBox() => BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFDDE7E6)),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x0A0D5C58),
+          blurRadius: 16,
+          offset: Offset(0, 6),
+        ),
+      ],
+    );
+
+    Widget totalRow(String label, String value, {Color? valueColor}) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13.5,
+              color: Color(0xFF5A6B6A),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13.5,
+              color: valueColor ?? const Color(0xFF141A1A),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    void handleApplyPromo() {
+      final code = _promoController.text.trim();
+      if (code.isEmpty) {
+        setState(() => _promoError = 'Enter a promo code');
+        return;
+      }
+      final ok = store.applyCoupon(code);
+      setState(() {
+        _promoError = ok ? null : 'Invalid or ineligible promo code';
+        if (ok) _promoController.clear();
+      });
+    }
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: Center(
@@ -348,66 +411,602 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // LEFT COLUMN: Delivery Information + Review Items
               Expanded(
                 flex: 7,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (var i = 0; i < _titles.length; i++)
-                      _accordionStep(context, config, store, user, i),
+                    if (_orderErrorMessage != null) ...[
+                      _OrderErrorNotice(message: _orderErrorMessage!),
+                      const SizedBox(height: 16),
+                    ],
+                    // 1. Delivery Information card
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: cardBox(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  'Delivery information',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF141A1A),
+                                  ),
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed: () => setState(() {
+                                  _editingDelivery = !_editingDelivery;
+                                  if (_editingDelivery && _addresses.isEmpty) {
+                                    _addingAddress = true;
+                                  }
+                                }),
+                                icon: Icon(
+                                  _editingDelivery
+                                      ? Icons.check_rounded
+                                      : Icons.edit_outlined,
+                                  size: 15,
+                                  color: const Color(0xFF0D5C58),
+                                ),
+                                label: Text(
+                                  _editingDelivery ? 'Done' : 'Edit',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF0D5C58),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          if (!_editingDelivery && selectedAddr != null)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 56,
+                                  height: 56,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE6F4F3),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: const Color(0xFFC5E3E0),
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.location_on_rounded,
+                                    color: Color(0xFF1B7D78),
+                                    size: 26,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Delivery to · ${selectedAddr.name}',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF141A1A),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        'Phone: ${selectedAddr.phone}',
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          color: Color(0xFF5A6B6A),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        selectedAddr.formattedAddress,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          color: Color(0xFF5A6B6A),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            _addressStep(context, config),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    // 2. Review items card (with − qty + stepper)
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: cardBox(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  'Review your items',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF141A1A),
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${store.cartCount} item(s)',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF0D5C58),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          for (final line in store.cart)
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF4FAF9),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: const Color(0xFFDDE7E6),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: SizedBox(
+                                      width: 64,
+                                      height: 64,
+                                      child: line.images.isEmpty
+                                          ? const ColoredBox(
+                                              color: Color(0xFFE6F4F3),
+                                              child: Icon(
+                                                Icons.diamond_outlined,
+                                                color: Color(0xFF1B7D78),
+                                              ),
+                                            )
+                                          : ProductImageTile(
+                                              url: line.images.first,
+                                              fit: BoxFit.cover,
+                                            ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          line.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF141A1A),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          [
+                                            if (line.selectedShade.isNotEmpty)
+                                              line.selectedShade,
+                                            if (line.selectedSize.isNotEmpty)
+                                              'Size ${line.selectedSize}',
+                                          ].join(' · '),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF5A6B6A),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          showPrice
+                                              ? Pricing.money(
+                                                  line.lineTotal,
+                                                  currencySymbol:
+                                                      config.currencySymbol,
+                                                )
+                                              : 'Contact for Price',
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w800,
+                                            color: Color(0xFF141A1A),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      InkWell(
+                                        onTap: () =>
+                                            store.decrementCart(line.lineKey),
+                                        borderRadius: BorderRadius.circular(20),
+                                        child: Container(
+                                          width: 30,
+                                          height: 30,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: Colors.white,
+                                            border: Border.all(
+                                              color: const Color(0xFF1B7D78),
+                                            ),
+                                          ),
+                                          child: const Icon(
+                                            Icons.remove,
+                                            size: 16,
+                                            color: Color(0xFF0D5C58),
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                        ),
+                                        child: Text(
+                                          '${line.quantity}',
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF141A1A),
+                                          ),
+                                        ),
+                                      ),
+                                      InkWell(
+                                        onTap: () =>
+                                            store.incrementCart(line.lineKey),
+                                        borderRadius: BorderRadius.circular(20),
+                                        child: Container(
+                                          width: 30,
+                                          height: 30,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: Colors.white,
+                                            border: Border.all(
+                                              color: const Color(0xFF1B7D78),
+                                            ),
+                                          ),
+                                          child: const Icon(
+                                            Icons.add,
+                                            size: 16,
+                                            color: Color(0xFF0D5C58),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 24),
+              // RIGHT COLUMN: Order Summary (Payment radios + Promo + Totals + Confirm order)
               SizedBox(
-                width: 360,
+                width: 380,
                 child: Container(
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFDDE7E6)),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x0A0D5C58),
-                        blurRadius: 18,
-                        offset: Offset(0, 6),
-                      ),
-                    ],
-                  ),
+                  padding: const EdgeInsets.all(24),
+                  decoration: cardBox(),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text(
                         'Order summary',
                         style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
                           color: Color(0xFF141A1A),
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      const Row(
-                        children: [
-                          Icon(
-                            Icons.shield_outlined,
-                            size: 14,
-                            color: Color(0xFF0D5C58),
-                          ),
-                          SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              '100% BIS Hallmarked · Insured Vault Transit',
-                              style: TextStyle(
-                                color: Color(0xFF4A5C5B),
-                                fontSize: 11.5,
+                      const SizedBox(height: 14),
+                      // Payment method radios
+                      RadioGroup<String>(
+                        groupValue: _paymentMethod,
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _paymentMethod = value);
+                          }
+                        },
+                        child: Column(
+                          children: [
+                            for (final method in _payments)
+                              InkWell(
+                                onTap: () => setState(
+                                  () => _paymentMethod = method.name,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Radio<String>(
+                                        value: method.name,
+                                        activeColor: const Color(0xFF1B7D78),
+                                        materialTapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          method.name,
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight:
+                                                _paymentMethod == method.name
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                            color:
+                                                _paymentMethod == method.name
+                                                ? const Color(0xFF141A1A)
+                                                : const Color(0xFF7A8C8B),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      // Promo pill input + Apply pill button
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF4FAF9),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: const Color(0xFFDDE7E6)),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _promoController,
+                                onSubmitted: (_) => handleApplyPromo(),
+                                decoration: const InputDecoration(
+                                  hintText: 'Add Promo',
+                                  hintStyle: TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF7A8C8B),
+                                  ),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            FilledButton(
+                              onPressed: handleApplyPromo,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFF0A2E2C),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 22,
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(24),
+                                ),
+                              ),
+                              child: const Text(
+                                'Apply',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (_promoError != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          _promoError!,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Colors.redAccent,
+                          ),
+                        ),
+                      ] else if (store.appliedCoupon != null) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              size: 14,
+                              color: Color(0xFF1B7D78),
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'Applied: ${store.appliedCoupon!.code}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF0D5C58),
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: store.removeCoupon,
+                              style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
+                              ),
+                              child: const Text(
+                                'Remove',
+                                style: TextStyle(fontSize: 11.5),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 18),
+                      totalRow(
+                        'Subtotal',
+                        showPrice
+                            ? Pricing.money(
+                                totals.subtotal,
+                                currencySymbol: config.currencySymbol,
+                              )
+                            : 'Contact',
+                      ),
+                      totalRow(
+                        'Delivery fee',
+                        showPrice
+                            ? (totals.shipping > 0
+                                  ? Pricing.money(
+                                      totals.shipping,
+                                      currencySymbol: config.currencySymbol,
+                                    )
+                                  : 'Free')
+                            : 'Contact',
+                      ),
+                      if (totals.discount > 0)
+                        totalRow(
+                          'Coupon discount',
+                          '-${Pricing.money(totals.discount, currencySymbol: config.currencySymbol)}',
+                          valueColor: const Color(0xFF1B7D78),
+                        ),
+                      totalRow(
+                        'Taxes',
+                        showPrice
+                            ? Pricing.money(
+                                totals.tax,
+                                currencySymbol: config.currencySymbol,
+                              )
+                            : 'Contact',
+                      ),
+                      const Divider(height: 20, color: Color(0xFFDDE7E6)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF141A1A),
+                            ),
+                          ),
+                          Text(
+                            showPrice
+                                ? Pricing.money(
+                                    totals.grandTotal,
+                                    currencySymbol: config.currencySymbol,
+                                  )
+                                : 'Contact',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF141A1A),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-                      _summaryBody(context, config, store),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        height: 48,
+                        child: FilledButton(
+                          onPressed: !canPlaceOrder
+                              ? null
+                              : () {
+                                  if (_selectedAddress < 0 ||
+                                      _selectedAddress >= _addresses.length) {
+                                    setState(() {
+                                      _editingDelivery = true;
+                                      _addingAddress = true;
+                                    });
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Add or select a delivery address first.',
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  _placeOrder(config, store, user);
+                                },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF1B7D78),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                          ),
+                          child: Text(
+                            _placingOrder
+                                ? 'Placing order...'
+                                : 'Confirm order',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.shield_outlined,
+                            size: 13,
+                            color: Color(0xFF0D5C58),
+                          ),
+                          SizedBox(width: 5),
+                          Text(
+                            '100% BIS Hallmarked · Insured Vault Transit',
+                            style: TextStyle(
+                              color: Color(0xFF5A6B6A),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -1639,133 +2238,136 @@ class _OrderPlacementOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const ModalBarrier(dismissible: false, color: Color(0x990A1615)),
-        SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 380),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 34,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x260A1615),
-                        blurRadius: 32,
-                        offset: Offset(0, 14),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(
-                        width: 68,
-                        height: 68,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            SizedBox(
-                              width: 68,
-                              height: 68,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 3.5,
-                                color: Color(0xFF1B7D78),
-                                backgroundColor: Color(0xFFE6F4F3),
-                              ),
-                            ),
-                            Icon(
-                              Icons.lock_outline_rounded,
-                              color: Color(0xFF141A1A),
-                              size: 26,
-                            ),
-                          ],
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: [
+          const ModalBarrier(dismissible: false, color: Color(0x990A1615)),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 380),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 28,
+                      vertical: 34,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x260A1615),
+                          blurRadius: 32,
+                          offset: Offset(0, 14),
                         ),
-                      ),
-                      const SizedBox(height: 22),
-                      const Text(
-                        'Securely placing your order..',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF141A1A),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Please keep this window open while we verify availability and confirm your order.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF5A6B6A),
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      for (var index = 0; index < _stageLabels.length; index++)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            bottom: index == _stageLabels.length - 1 ? 0 : 10,
-                          ),
-                          child: Row(
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const SizedBox(
+                          width: 68,
+                          height: 68,
+                          child: Stack(
+                            alignment: Alignment.center,
                             children: [
                               SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: index < stage
-                                    ? const Icon(
-                                        Icons.check_circle_rounded,
-                                        color: Color(0xFF1B7D78),
-                                        size: 19,
-                                      )
-                                    : index == stage
-                                    ? const CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Color(0xFF1B7D78),
-                                      )
-                                    : const Icon(
-                                        Icons.circle_outlined,
-                                        color: Color(0xFFB4C5C3),
-                                        size: 18,
-                                      ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  _stageLabels[index],
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: index == stage
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                    color: index <= stage
-                                        ? const Color(0xFF141A1A)
-                                        : const Color(0xFF7A8C8B),
-                                  ),
+                                width: 68,
+                                height: 68,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3.5,
+                                  color: Color(0xFF1B7D78),
+                                  backgroundColor: Color(0xFFE6F4F3),
                                 ),
+                              ),
+                              Icon(
+                                Icons.lock_outline_rounded,
+                                color: Color(0xFF141A1A),
+                                size: 26,
                               ),
                             ],
                           ),
                         ),
-                    ],
+                        const SizedBox(height: 22),
+                        const Text(
+                          'Securely placing your order..',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF141A1A),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Please keep this window open while we verify availability and confirm your order.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Color(0xFF5A6B6A),
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        for (var index = 0; index < _stageLabels.length; index++)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              bottom: index == _stageLabels.length - 1 ? 0 : 10,
+                            ),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: index < stage
+                                      ? const Icon(
+                                          Icons.check_circle_rounded,
+                                          color: Color(0xFF1B7D78),
+                                          size: 19,
+                                        )
+                                      : index == stage
+                                      ? const CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Color(0xFF1B7D78),
+                                        )
+                                      : const Icon(
+                                          Icons.circle_outlined,
+                                          color: Color(0xFFB4C5C3),
+                                          size: 18,
+                                        ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    _stageLabels[index],
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: index == stage
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                      color: index <= stage
+                                          ? const Color(0xFF141A1A)
+                                          : const Color(0xFF7A8C8B),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
