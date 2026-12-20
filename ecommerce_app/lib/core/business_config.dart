@@ -218,9 +218,9 @@ class BusinessConfig {
       tagline: 'Powered by Renic Technology',
       icon: Icons.diamond,
       // Royal Maroon & Warm Champagne Gold fine jewellery luxury brand palette
-      primaryColor: Color(0xFF140F0B),
-      secondaryColor: Color(0xFF5C4736),
-      accentColor: Color(0xFFEFECE5),
+      primaryColor: Color(0xFF1B7D78),
+      secondaryColor: Color(0xFF5CB8B2),
+      accentColor: Color(0xFFE6F4F3),
       categories: [
         'Gold Chains',
         'Gold Rings',

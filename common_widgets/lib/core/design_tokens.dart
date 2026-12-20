@@ -71,38 +71,38 @@ class AppRadius {
 class AppPalette {
   const AppPalette._();
 
-  /// Warm bone editorial page background (`#F4F2EE`).
-  static const Color background = Color(0xFFF4F2EE);
+  /// Crisp gallery white page background (GEMORA fine-jewellery canvas).
+  static const Color background = Color(0xFFFFFFFF);
   /// Clean white for drawers, modals, and elevated inputs.
   static const Color surface = Color(0xFFFFFFFF);
-  /// Warm ivory well for product & stock photography (`#EFECE5`).
-  static const Color surfaceMuted = Color(0xFFEFECE5);
-  /// Primary text — rich obsidian espresso (`#140F0B`).
-  static const Color textPrimary = Color(0xFF140F0B);
-  static const Color textSecondary = Color(0xFF5C564E);
-  /// Hint text cleared for AA contrast on bone & white surfaces.
-  static const Color textHint = Color(0xFF6E6860);
-  static const Color divider = Color(0xFFE0DCD2);
-  static const Color border = Color(0xFFE0DCD2);
-  static const Color skeleton = Color(0xFFEAE5DC);
-  static const Color skeletonHighlight = Color(0xFFF4F2EE);
-  static const Color success = Color(0xFF2D7D46);
-  static const Color warning = Color(0xFFA57752);
-  static const Color error = Color(0xFF4A0E17);
-  static const Color info = Color(0xFF6E93A9);
-  static const Color overlay = Color(0xCC140F0B);
+  /// Soft ice-mint / whisper mist well for product & stock photography.
+  static const Color surfaceMuted = Color(0xFFEAF5F4);
+  /// Primary text — deep cool charcoal (`#141A1A`).
+  static const Color textPrimary = Color(0xFF141A1A);
+  static const Color textSecondary = Color(0xFF526160);
+  /// Hint text cleared for AA contrast on white & ice-mint surfaces.
+  static const Color textHint = Color(0xFF667574);
+  static const Color divider = Color(0xFFDDE7E6);
+  static const Color border = Color(0xFFDDE7E6);
+  static const Color skeleton = Color(0xFFEBF2F1);
+  static const Color skeletonHighlight = Color(0xFFF7FAFA);
+  static const Color success = Color(0xFF1B7D78);
+  static const Color warning = Color(0xFFB08D57);
+  static const Color error = Color(0xFFC0392B);
+  static const Color info = Color(0xFF5CB8B2);
+  static const Color overlay = Color(0xCC0E3F3C);
 
-  /// Accent antique champagne gold (`#B08D57`) — highlights, purity badges, luxury cues.
-  static const Color gold = Color(0xFFB08D57);
+  /// Accent Tiffany Teal (`#1B7D78`) — primary brand & luxury highlights.
+  static const Color gold = Color(0xFF1B7D78);
 
-  /// Pale champagne tint for selected chips and subtle highlights.
-  static const Color goldLight = Color(0xFFF1E9DC);
+  /// Soft aqua mist tint for selected chips, banners & highlights.
+  static const Color goldLight = Color(0xFFE6F4F3);
 
-  /// Darkened antique gold (AA contrast for small text on light backgrounds).
-  static const Color goldDark = Color(0xFF7C5E32);
+  /// Deepened teal (AA contrast for small text on white backgrounds).
+  static const Color goldDark = Color(0xFF0D5C58);
 
-  /// Ink used on gold fills.
-  static const Color onGold = Color(0xFF140F0B);
+  /// Ink used on aqua/teal fills.
+  static const Color onGold = Color(0xFFFFFFFF);
 
   // --- Jewellery storefront brand (architecture §2.1) --------------------
   /// Monochrome primary retained under its legacy semantic name.
