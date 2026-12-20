@@ -35,7 +35,7 @@ Future<void> showProductReviewDialog(
           children: [
             const Icon(
               Icons.reviews_outlined,
-              color: Color(0xFF9F7A38),
+              color: Color(0xFF0D5C58),
               size: 20,
             ),
             const SizedBox(width: 8),
@@ -428,9 +428,9 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
             ),
       padding: EdgeInsets.all(widget.embeddedInSidePanel ? 18 : 20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF6EE),
+        color: const Color(0xFFF4FAF9),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE5DAC6)),
+        border: Border.all(color: const Color(0xFFDDE7E6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,7 +447,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                   Text(
                     'CUSTOMER REVIEWS & RATINGS',
                     style: AppTypography.overline.copyWith(
-                      color: const Color(0xFF8C6A36),
+                      color: const Color(0xFF0D5C58),
                       letterSpacing: 1.1,
                       fontWeight: FontWeight.w700,
                     ),
@@ -457,7 +457,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                     'Buyer Ratings & Feedback',
                     style: AppTypography.title.copyWith(
                       fontSize: 18,
-                      color: const Color(0xFF282019),
+                      color: const Color(0xFF141A1A),
                     ),
                   ),
                 ],
@@ -502,7 +502,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFEAE0CE)),
+              border: Border.all(color: const Color(0xFFDDE7E6)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -517,7 +517,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                         fontSize: 30,
                         fontWeight: FontWeight.w700,
                         height: 1.0,
-                        color: const Color(0xFF282019),
+                        color: const Color(0xFF141A1A),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -555,7 +555,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: Color(0xFFF0E8DA)),
+                const Divider(height: 1, color: Color(0xFFDDE7E6)),
                 const SizedBox(height: 10),
                 for (var star = 5; star >= 1; star--)
                   _AmazonHistogramRow(
@@ -578,9 +578,9 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8F1E3),
+                          color: const Color(0xFFE6F4F3),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFD5BE98)),
+                          border: Border.all(color: const Color(0xFF72C6C0)),
                         ),
                         child: InkWell(
                           onTap: () => setState(() => _starFilter = null),
@@ -592,14 +592,14 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                                 style: const TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF5D4222),
+                                  color: Color(0xFF0D5C58),
                                 ),
                               ),
                               const SizedBox(width: 6),
                               const Icon(
                                 Icons.close_rounded,
                                 size: 14,
-                                color: Color(0xFF5D4222),
+                                color: Color(0xFF0D5C58),
                               ),
                             ],
                           ),
@@ -618,14 +618,14 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE6DCCB)),
+                border: Border.all(color: const Color(0xFFDDE7E6)),
               ),
               child: user == null || user.role == UserRole.kaarigar
                   ? Row(
                       children: [
                         const Icon(
                           Icons.star_outline_rounded,
-                          color: Color(0xFF9F7A38),
+                          color: Color(0xFF0D5C58),
                         ),
                         const SizedBox(width: 10),
                         const Expanded(
@@ -648,7 +648,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                           'Rate & review this jewellery',
                           style: AppTypography.label.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF282019),
+                            color: const Color(0xFF141A1A),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -681,7 +681,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                               _starHint(_selectedRating),
                               style: AppTypography.caption.copyWith(
                                 color: _selectedRating > 0
-                                    ? const Color(0xFF7D5B34)
+                                    ? const Color(0xFF0D5C58)
                                     : AppPalette.textSecondary,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -754,7 +754,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                 'Customer Reviews (${filteredReviews.length})',
                 style: AppTypography.label.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF282019),
+                  color: const Color(0xFF141A1A),
                 ),
               ),
               if (isLoading) ...[
@@ -775,7 +775,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEAE2D3)),
+                border: Border.all(color: const Color(0xFFDDE7E6)),
               ),
               child: Text(
                 _starFilter != null
@@ -794,7 +794,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFEAE2D3)),
+                      border: Border.all(color: const Color(0xFFDDE7E6)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -804,13 +804,13 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                           children: [
                             CircleAvatar(
                               radius: 14,
-                              backgroundColor: const Color(0xFFF3E8D4),
+                              backgroundColor: const Color(0xFFE6F4F3),
                               child: Text(
                                 _initials(r.authorName),
                                 style: const TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF6B4C23),
+                                  color: Color(0xFF0D5C58),
                                 ),
                               ),
                             ),
@@ -823,7 +823,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13.5,
-                                  color: Color(0xFF282019),
+                                  color: Color(0xFF141A1A),
                                 ),
                               ),
                             ),
@@ -862,7 +862,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13,
-                                  color: Color(0xFF282019),
+                                  color: Color(0xFF141A1A),
                                 ),
                               ),
                             if (r.verifiedPurchase)
@@ -896,7 +896,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                             style: const TextStyle(
                               fontSize: 13,
                               height: 1.48,
-                              color: Color(0xFF3E342C),
+                              color: Color(0xFF344443),
                             ),
                           ),
                         ],
@@ -937,7 +937,7 @@ class _AmazonHistogramRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFFBF5E8) : Colors.transparent,
+          color: selected ? const Color(0xFFE6F4F3) : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
@@ -949,7 +949,7 @@ class _AmazonHistogramRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  color: const Color(0xFF7D5B34),
+                  color: const Color(0xFF0D5C58),
                 ),
               ),
             ),
@@ -962,14 +962,14 @@ class _AmazonHistogramRow extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      const ColoredBox(color: Color(0xFFF0E7D5)),
+                      const ColoredBox(color: Color(0xFFE6F4F3)),
                       FractionallySizedBox(
                         alignment: Alignment.centerLeft,
                         widthFactor: pct,
                         child: Container(
                           decoration: const BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [Color(0xFFC59F58), Color(0xFF9F7A38)],
+                              colors: [Color(0xFF5CB8B2), Color(0xFF1B7D78)],
                             ),
                           ),
                         ),
@@ -987,7 +987,7 @@ class _AmazonHistogramRow extends StatelessWidget {
                 textAlign: TextAlign.right,
                 style: AppTypography.caption.copyWith(
                   fontSize: 11.5,
-                  color: const Color(0xFF5A4E43),
+                  color: const Color(0xFF4A5C5B),
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),

@@ -115,16 +115,16 @@ class AppPalette {
   static const Color copperPressed = Color(0xFF111111);
 
   /// Selected chips and subtle eligible-state surfaces.
-  static const Color copperTint = Color(0xFFF1ECE3);
+  static const Color copperTint = Color(0xFFE6F4F3);
 
-  /// Alternate warm section band.
-  static const Color warm = Color(0xFFF5F1EA);
+  /// Alternate cool mist section band.
+  static const Color warm = Color(0xFFF4FAF9);
 
-  /// Hairline dividers / card borders on warm surfaces.
-  static const Color hairline = Color(0xFFEAE3DB);
+  /// Hairline dividers / card borders on light surfaces.
+  static const Color hairline = Color(0xFFDDE7E6);
 
   /// Architectural ink (headings/body) per spec.
-  static const Color ink = Color(0xFF1C1B19);
+  static const Color ink = Color(0xFF141A1A);
 
   /// Supporting text per spec.
   static const Color textSupporting = Color(0xFF555555);
