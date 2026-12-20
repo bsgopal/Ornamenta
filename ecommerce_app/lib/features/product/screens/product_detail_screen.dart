@@ -793,7 +793,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             padding: const EdgeInsets.only(bottom: 10),
             decoration: const BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: Color(0xFFE0DCD2), width: 1),
+                bottom: BorderSide(color: Color(0xFFDDE7E6), width: 1),
               ),
             ),
             child: Column(
@@ -812,7 +812,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.overline.copyWith(
-                    color: const Color(0xFF7C5E32),
+                    color: const Color(0xFF0D5C58),
                     letterSpacing: 1.5,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -827,7 +827,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     fontWeight: FontWeight.w700,
                     height: 1.12,
                     letterSpacing: -0.4,
-                    color: const Color(0xFF140F0B),
+                    color: const Color(0xFF141A1A),
                   ),
                 ),
                 if (product.sku.trim().isNotEmpty) ...[
@@ -1529,14 +1529,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         child: FilledButton.icon(
                           onPressed: () => _add(context, buyNow: false),
                           style: FilledButton.styleFrom(
-                            backgroundColor: config.primaryColor,
-                            foregroundColor: config.onPrimaryColor,
+                            backgroundColor: const Color(0xFF1B7D78),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
+                              horizontal: 20,
                               vertical: 10,
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(24),
                             ),
                           ),
                           icon: const Icon(
@@ -1550,6 +1551,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5,
+                              letterSpacing: 0.2,
                             ),
                           ),
                         ),
@@ -1563,17 +1565,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         child: OutlinedButton.icon(
                           onPressed: () => _add(context, buyNow: true),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: config.primaryColor,
-                            backgroundColor: Colors.white,
-                            side: BorderSide(
-                              color: config.primaryColor.withValues(alpha: 0.55),
+                            foregroundColor: const Color(0xFF0D5C58),
+                            backgroundColor: const Color(0xFFE6F4F3),
+                            side: const BorderSide(
+                              color: Color(0xFF1B7D78),
+                              width: 1,
                             ),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
+                              horizontal: 18,
                               vertical: 10,
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(24),
                             ),
                           ),
                           icon: const Icon(Icons.flash_on_outlined, size: 17),
@@ -1584,6 +1587,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5,
+                              letterSpacing: 0.2,
                             ),
                           ),
                         ),
@@ -1599,11 +1603,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     FilledButton.icon(
                       onPressed: () => _add(context, buyNow: false),
                       style: FilledButton.styleFrom(
-                        backgroundColor: config.primaryColor,
-                        foregroundColor: config.onPrimaryColor,
+                        backgroundColor: const Color(0xFF1B7D78),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
                         minimumSize: const Size(0, 44),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                       ),
                       icon: const Icon(Icons.shopping_bag_outlined, size: 17),
@@ -1612,10 +1617,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     OutlinedButton(
                       onPressed: () => _add(context, buyNow: true),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: config.primaryColor,
+                        foregroundColor: const Color(0xFF0D5C58),
+                        backgroundColor: const Color(0xFFE6F4F3),
+                        side: const BorderSide(
+                          color: Color(0xFF1B7D78),
+                          width: 1,
+                        ),
                         minimumSize: const Size(0, 44),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                       ),
                       child: const Text('Buy Now'),
@@ -1631,9 +1641,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     OutlinedButton.icon(
                       onPressed: () => _enquire(config, product),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF5D4222),
-                        backgroundColor: const Color(0xFFFCF9F4),
-                        side: const BorderSide(color: Color(0xFFD9C7A6)),
+                        foregroundColor: const Color(0xFF0D5C58),
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: Color(0xFFDDE7E6)),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 8,
@@ -2064,7 +2074,7 @@ class _BuyBar extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: AppPalette.divider)),
+        border: Border(top: BorderSide(color: Color(0xFFDDE7E6))),
       ),
       child: SafeArea(
         top: false,
@@ -2083,15 +2093,16 @@ class _BuyBar extends StatelessWidget {
                           OutlinedButton.icon(
                             onPressed: onEnquire,
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF5D4222),
-                              side: const BorderSide(color: Color(0xFFD9C7A6)),
+                              foregroundColor: const Color(0xFF0D5C58),
+                              backgroundColor: Colors.white,
+                              side: const BorderSide(color: Color(0xFFDDE7E6)),
                               minimumSize: const Size(0, 42),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 10,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(24),
                               ),
                             ),
                             icon: const Icon(
@@ -2104,36 +2115,55 @@ class _BuyBar extends StatelessWidget {
                         ],
                         Expanded(
                           child: SizedBox(
-                            height: 42,
-                            child: FilledButton(
+                            height: 44,
+                            child: FilledButton.icon(
                               onPressed: enabled ? onAddToBag : null,
                               style: FilledButton.styleFrom(
-                                backgroundColor: primaryColor,
-                                foregroundColor: onPrimaryColor,
+                                backgroundColor: const Color(0xFF1B7D78),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(24),
                                 ),
                               ),
-                              child: Text(ctaLabel),
+                              icon: const Icon(
+                                Icons.shopping_bag_outlined,
+                                size: 16,
+                              ),
+                              label: Text(
+                                ctaLabel,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: SizedBox(
-                            height: 42,
+                            height: 44,
                             child: OutlinedButton(
                               onPressed: enabled ? onBuyNow : null,
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: primaryColor,
-                                side: BorderSide(
-                                  color: primaryColor.withValues(alpha: 0.55),
+                                foregroundColor: const Color(0xFF0D5C58),
+                                backgroundColor: const Color(0xFFE6F4F3),
+                                side: const BorderSide(
+                                  color: Color(0xFF1B7D78),
+                                  width: 1,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(24),
                                 ),
                               ),
-                              child: const Text('Buy Now'),
+                              child: const Text(
+                                'Buy Now',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -2151,8 +2181,9 @@ class _BuyBar extends StatelessWidget {
                       child: OutlinedButton.icon(
                         onPressed: onEnquire,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF5D4222),
-                          side: const BorderSide(color: Color(0xFFD9C7A6)),
+                          foregroundColor: const Color(0xFF0D5C58),
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: Color(0xFFDDE7E6)),
                           minimumSize: const Size(0, 36),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -2176,19 +2207,28 @@ class _BuyBar extends StatelessWidget {
                       Expanded(
                         child: SizedBox(
                           height: 44,
-                          child: FilledButton(
+                          child: FilledButton.icon(
                             onPressed: enabled ? onAddToBag : null,
                             style: FilledButton.styleFrom(
-                              backgroundColor: primaryColor,
-                              foregroundColor: onPrimaryColor,
+                              backgroundColor: const Color(0xFF1B7D78),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(24),
                               ),
                             ),
-                            child: Text(
+                            icon: const Icon(
+                              Icons.shopping_bag_outlined,
+                              size: 16,
+                            ),
+                            label: Text(
                               ctaLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.2,
+                              ),
                             ),
                           ),
                         ),
@@ -2200,15 +2240,23 @@ class _BuyBar extends StatelessWidget {
                           child: OutlinedButton(
                             onPressed: enabled ? onBuyNow : null,
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: primaryColor,
-                              side: BorderSide(
-                                color: primaryColor.withValues(alpha: 0.55),
+                              foregroundColor: const Color(0xFF0D5C58),
+                              backgroundColor: const Color(0xFFE6F4F3),
+                              side: const BorderSide(
+                                color: Color(0xFF1B7D78),
+                                width: 1,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(24),
                               ),
                             ),
-                            child: const Text('Buy Now'),
+                            child: const Text(
+                              'Buy Now',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
                           ),
                         ),
                       ),
