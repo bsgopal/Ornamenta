@@ -25,6 +25,7 @@ class OwnerProductsScreen extends StatefulWidget {
 class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
   String _statusFilter = '';
   String _search = '';
+  bool _cardView = true;
   final Set<String> _selectedProductIds = {};
   bool _updatingPublication = false;
 
@@ -218,6 +219,13 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Add Stock',
+        backgroundColor: const Color(0xFF4A0E17),
+        foregroundColor: Colors.white,
+        onPressed: () => context.go('/owner/products/new'),
+        child: const Icon(Icons.add),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -260,6 +268,23 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
                   label: const Text('Sold'),
                   selected: _statusFilter == 'sold',
                   onSelected: (_) => setState(() => _statusFilter = 'sold'),
+                ),
+                SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(
+                      value: true,
+                      icon: Icon(Icons.view_agenda_outlined, size: 16),
+                      label: Text('Cards'),
+                    ),
+                    ButtonSegment(
+                      value: false,
+                      icon: Icon(Icons.table_rows_outlined, size: 16),
+                      label: Text('Table'),
+                    ),
+                  ],
+                  selected: {_cardView},
+                  onSelectionChanged: (s) =>
+                      setState(() => _cardView = s.first),
                 ),
               ],
             ),
@@ -382,6 +407,23 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
               ),
               const SizedBox(height: 12),
             ],
+            if (_cardView)
+              _StockCardsGrid(
+                rows: rows,
+                erp: erp,
+                commerce: commerce,
+                selectedIds: _selectedProductIds,
+                resolveImageUrl: _resolveImageUrl,
+                onToggleSelect: (id) => setState(() {
+                  if (_selectedProductIds.contains(id)) {
+                    _selectedProductIds.remove(id);
+                  } else {
+                    _selectedProductIds.add(id);
+                  }
+                }),
+                onEdit: (id) => context.go('/owner/products/$id/edit'),
+              )
+            else
             ErpDataTable(
               emptyMessage:
                   'No jewellery stock pieces yet. Click "+ Add Stock" or import via Excel.',
@@ -592,6 +634,312 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
               }).toList(),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Dribbble-inspired 3-zone horizontal stock card grid:
+/// - Left: rounded square photo thumbnail (no overlaid badges)
+/// - Center: Item name, metal/purity/design, key net/gross weight + SKU
+/// - Right: status pill + matching color-coded net weight + live INR value
+class _StockCardsGrid extends StatelessWidget {
+  const _StockCardsGrid({
+    required this.rows,
+    required this.erp,
+    required this.commerce,
+    required this.selectedIds,
+    required this.resolveImageUrl,
+    required this.onToggleSelect,
+    required this.onEdit,
+  });
+
+  final List<ErpStockRowModel> rows;
+  final ErpStore erp;
+  final CommerceStore? commerce;
+  final Set<String> selectedIds;
+  final String? Function(ErpStockRowModel, Product?) resolveImageUrl;
+  final ValueChanged<String> onToggleSelect;
+  final ValueChanged<String> onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 20),
+        decoration: BoxDecoration(
+          color: AppPalette.surfaceMuted,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppPalette.divider),
+        ),
+        child: const Column(
+          children: [
+            Icon(Icons.inventory_2_outlined, size: 32, color: AppPalette.textHint),
+            SizedBox(height: 10),
+            Text(
+              'No jewellery stock pieces yet. Tap "+" or import via Excel.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppPalette.textSecondary, fontSize: 13),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        final cols = w >= 1180 ? 3 : (w >= 700 ? 2 : 1);
+        const gap = 12.0;
+        final itemW = (w - gap * (cols - 1)) / cols;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final r in rows)
+              SizedBox(
+                width: itemW,
+                child: _DribbbleStockCard(
+                  row: r,
+                  selected: selectedIds.contains(r.id),
+                  imageUrl: resolveImageUrl(r, commerce?.productById(r.id)),
+                  displayValue: erp.currentStockValuation(r) ?? r.price,
+                  onTap: () => onToggleSelect(r.id),
+                  onEdit: () => onEdit(r.id),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _DribbbleStockCard extends StatelessWidget {
+  const _DribbbleStockCard({
+    required this.row,
+    required this.selected,
+    required this.imageUrl,
+    required this.displayValue,
+    required this.onTap,
+    required this.onEdit,
+  });
+
+  final ErpStockRowModel row;
+  final bool selected;
+  final String? imageUrl;
+  final double displayValue;
+  final VoidCallback onTap;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = row.stockStatus.trim().toLowerCase();
+    final (String statusLabel, Color pillBg, Color accentColor) = switch (status) {
+      'reserved' => (
+        'Reserved',
+        const Color(0xFFFFF7E6),
+        const Color(0xFFB45309),
+      ),
+      'sold' => (
+        'Sold',
+        const Color(0xFFFEECEC),
+        const Color(0xFFB91C1C),
+      ),
+      _ => (
+        'Available',
+        const Color(0xFFEDF9F0),
+        const Color(0xFF15803D),
+      ),
+    };
+
+    final metaLine = [
+      if (row.metal.isNotEmpty) row.metal,
+      if (row.purity.isNotEmpty) row.purity,
+      if (row.designName.isNotEmpty) row.designName,
+    ].join(' · ');
+
+    final specParts = [
+      if (row.netWeightGrams > 0) 'Net ${row.netWeightGrams.toStringAsFixed(2)} g',
+      if (row.grossWeightGrams > 0) 'Gross ${row.grossWeightGrams.toStringAsFixed(2)} g',
+      if (row.floorName.isNotEmpty) row.floorName,
+    ];
+
+    final formattedValue = displayValue > 0
+        ? '₹${displayValue.round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d\d)+\d$)'), (m) => '${m[1]},')}'
+        : '';
+
+    return Material(
+      color: selected ? const Color(0xFFFAF6EE) : Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? const Color(0xFF4A0E17) : AppPalette.divider,
+              width: selected ? 1.6 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Zone 1 (Left): Clean square rounded thumbnail
+              Container(
+                width: 68,
+                height: 68,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF6F4F0),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppPalette.divider.withValues(alpha: 0.6)),
+                ),
+                child: (imageUrl != null && imageUrl!.isNotEmpty)
+                    ? Image.network(
+                        imageUrl!,
+                        cacheWidth: 180,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.diamond_outlined,
+                          size: 24,
+                          color: AppPalette.textHint,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.diamond_outlined,
+                        size: 24,
+                        color: AppPalette.textHint,
+                      ),
+              ),
+              const SizedBox(width: 12),
+              // Zone 2 (Center): Name, Metal/Purity/Design, Weight Spec & SKU
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      row.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppPalette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    if (metaLine.isNotEmpty)
+                      Text(
+                        metaLine,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppPalette.textSecondary,
+                        ),
+                      ),
+                    const SizedBox(height: 3),
+                    Text(
+                      specParts.isNotEmpty ? specParts.join(' · ') : row.sku,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppPalette.textHint,
+                      ),
+                    ),
+                    if (row.sku.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        row.sku,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: AppPalette.textHint,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              // Zone 3 (Right): Status pill + color-matched weight + INR value
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: pillBg,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: accentColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    row.netWeightGrams > 0
+                        ? '${row.netWeightGrams.toStringAsFixed(2)} g'
+                        : '—',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: accentColor,
+                    ),
+                  ),
+                  if (formattedValue.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      formattedValue,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF380B13),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 2),
+                  InkWell(
+                    onTap: onEdit,
+                    borderRadius: BorderRadius.circular(6),
+                    child: const Padding(
+                      padding: EdgeInsets.all(2),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        size: 15,
+                        color: AppPalette.textHint,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
