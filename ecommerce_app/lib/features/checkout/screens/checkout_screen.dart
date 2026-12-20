@@ -263,8 +263,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       fit: StackFit.expand,
       children: [
         Scaffold(
+          backgroundColor: const Color(0xFFF4FAF9),
           appBar: AppBar(
-            title: const Text('Checkout', style: TextStyle(fontSize: 18)),
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            title: const Text(
+              'Checkout',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF141A1A),
+              ),
+            ),
           ),
           body: Responsive.isDesktop(context)
               ? _desktop(context, config, store, user)
@@ -330,15 +340,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     CommerceStore store,
     AppUser? user,
   ) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: Responsive.padding(context),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1120),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 7,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -347,52 +358,64 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ],
                 ),
               ),
-            ),
-          ),
-        ),
-        Container(
-          width: 340,
-          decoration: BoxDecoration(
-            color: AppPalette.surface,
-            border: Border(left: BorderSide(color: AppPalette.divider)),
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.shield_outlined,
-                      size: 16,
-                      color: AppPalette.goldDark,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'ORDER SUMMARY',
-                      style: AppTypography.eyebrow.copyWith(
-                        color: AppPalette.goldDark,
-                        fontWeight: FontWeight.w700,
+              const SizedBox(width: 24),
+              SizedBox(
+                width: 360,
+                child: Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0xFFDDE7E6)),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x0A0D5C58),
+                        blurRadius: 18,
+                        offset: Offset(0, 6),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '100% BIS Hallmarked • Insured Vault Transit',
-                  style: AppTypography.caption.copyWith(
-                    color: AppPalette.textSecondary,
-                    fontSize: 11,
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Order summary',
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF141A1A),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Row(
+                        children: [
+                          Icon(
+                            Icons.shield_outlined,
+                            size: 14,
+                            color: Color(0xFF0D5C58),
+                          ),
+                          SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              '100% BIS Hallmarked · Insured Vault Transit',
+                              style: TextStyle(
+                                color: Color(0xFF4A5C5B),
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      _summaryBody(context, config, store),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                _summaryBody(context, config, store),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -1618,75 +1641,82 @@ class _OrderPlacementOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        const ModalBarrier(dismissible: false, color: Color(0xB3000000)),
+        const ModalBarrier(dismissible: false, color: Color(0x990A1615)),
         SafeArea(
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 430),
+                constraints: const BoxConstraints(maxWidth: 380),
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 34,
+                  ),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: const [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 28,
-                        offset: const Offset(0, 12),
+                        color: Color(0x260A1615),
+                        blurRadius: 32,
+                        offset: Offset(0, 14),
                       ),
                     ],
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Center(
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          decoration: const BoxDecoration(
-                            color: AppPalette.copperTint,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.lock_outline,
-                            color: AppPalette.copperDark,
-                            size: 24,
-                          ),
+                      const SizedBox(
+                        width: 68,
+                        height: 68,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              width: 68,
+                              height: 68,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3.5,
+                                color: Color(0xFF1B7D78),
+                                backgroundColor: Color(0xFFE6F4F3),
+                              ),
+                            ),
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              color: Color(0xFF141A1A),
+                              size: 26,
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      Center(
-                        child: Text(
-                          'Placing your order',
-                          textAlign: TextAlign.center,
-                          style: AppTypography.headline.copyWith(fontSize: 18),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        'Please keep this window open while we securely confirm your order.',
+                      const SizedBox(height: 22),
+                      const Text(
+                        'Securely placing your order..',
                         textAlign: TextAlign.center,
-                        style: AppTypography.caption.copyWith(
-                          color: AppPalette.textSecondary,
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF141A1A),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Please keep this window open while we verify availability and confirm your order.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF5A6B6A),
                           height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: const LinearProgressIndicator(minHeight: 4),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: 22),
                       for (var index = 0; index < _stageLabels.length; index++)
                         Padding(
                           padding: EdgeInsets.only(
-                            bottom: index == _stageLabels.length - 1
-                                ? 0
-                                : AppSpacing.md,
+                            bottom: index == _stageLabels.length - 1 ? 0 : 10,
                           ),
                           child: Row(
                             children: [
@@ -1695,32 +1725,33 @@ class _OrderPlacementOverlay extends StatelessWidget {
                                 height: 20,
                                 child: index < stage
                                     ? const Icon(
-                                        Icons.check_circle,
-                                        color: AppPalette.success,
+                                        Icons.check_circle_rounded,
+                                        color: Color(0xFF1B7D78),
                                         size: 19,
                                       )
                                     : index == stage
                                     ? const CircularProgressIndicator(
                                         strokeWidth: 2,
+                                        color: Color(0xFF1B7D78),
                                       )
                                     : const Icon(
                                         Icons.circle_outlined,
-                                        color: AppPalette.textMuted,
+                                        color: Color(0xFFB4C5C3),
                                         size: 18,
                                       ),
                               ),
-                              const SizedBox(width: AppSpacing.sm),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   _stageLabels[index],
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 12.5,
                                     fontWeight: index == stage
                                         ? FontWeight.w600
                                         : FontWeight.w400,
                                     color: index <= stage
-                                        ? AppPalette.textPrimary
-                                        : AppPalette.textMuted,
+                                        ? const Color(0xFF141A1A)
+                                        : const Color(0xFF7A8C8B),
                                   ),
                                 ),
                               ),

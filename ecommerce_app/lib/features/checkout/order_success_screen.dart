@@ -44,25 +44,24 @@ class OrderSuccessScreen extends StatelessWidget {
         'Delivery by ${_weekdays[eta.weekday - 1]}, ${eta.day} ${_months[eta.month - 1]}';
 
     return Scaffold(
-      backgroundColor: AppPalette.background,
-      appBar: AppBar(title: const Text('Order confirmed')),
+      backgroundColor: const Color(0xFFF4FAF9),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(20),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
+            constraints: const BoxConstraints(maxWidth: 460),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(AppSpacing.xl),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 38),
               decoration: BoxDecoration(
-                color: AppPalette.surface,
-                borderRadius: AppRadius.allLg,
-                border: Border.all(color: AppPalette.border),
-                boxShadow: [
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFFDDE7E6)),
+                boxShadow: const [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
+                    color: Color(0x120D5C58),
+                    blurRadius: 28,
+                    offset: Offset(0, 12),
                   ),
                 ],
               ),
@@ -70,45 +69,49 @@ class OrderSuccessScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: AppPalette.success.withValues(alpha: 0.12),
+                    width: 78,
+                    height: 78,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE6F4F3),
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppPalette.success.withValues(alpha: 0.35),
-                      ),
                     ),
-                    child: Icon(
-                      Icons.check_circle_rounded,
-                      size: 44,
-                      color: AppPalette.success,
+                    child: const Icon(
+                      Icons.check_rounded,
+                      size: 48,
+                      color: Color(0xFF1B7D78),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'Order placed!',
-                    style: AppTypography.headline.copyWith(fontSize: 22),
+                  const SizedBox(height: 22),
+                  const Text(
+                    'Order Confirmed',
+                    style: TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF141A1A),
+                      letterSpacing: -0.3,
+                    ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: 8),
                   Text(
                     order == null
-                        ? orderId
-                        : '${order.id} · ${order.itemCount} item(s)',
-                    style: AppTypography.subtitle.copyWith(
-                      color: AppPalette.textSecondary,
+                        ? 'We have received your order ($orderId).'
+                        : 'We have received order ${order.id} · ${order.itemCount} item(s).',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      color: Color(0xFF5A6B6A),
+                      height: 1.4,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: 18),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppPalette.surfaceMuted,
-                      borderRadius: AppRadius.allMd,
-                      border: Border.all(color: AppPalette.divider),
+                      color: const Color(0xFFF4FAF9),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFDDE7E6)),
                     ),
                     child: Column(
                       children: [
@@ -118,14 +121,15 @@ class OrderSuccessScreen extends StatelessWidget {
                             const Icon(
                               Icons.local_shipping_outlined,
                               size: 16,
-                              color: AppPalette.goldDark,
+                              color: Color(0xFF0D5C58),
                             ),
                             const SizedBox(width: 6),
                             Text(
                               etaLabel,
-                              style: AppTypography.caption.copyWith(
+                              style: const TextStyle(
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: AppPalette.textPrimary,
+                                color: Color(0xFF141A1A),
                               ),
                             ),
                           ],
@@ -134,9 +138,10 @@ class OrderSuccessScreen extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             '${Pricing.money(order.total, currencySymbol: config.currencySymbol)} via ${order.paymentMethod}',
-                            style: AppTypography.body.copyWith(
+                            style: const TextStyle(
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppPalette.goldDark,
+                              color: Color(0xFF0D5C58),
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -144,49 +149,84 @@ class OrderSuccessScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
-                    child: AppButton(
-                      text: 'Track order',
-                      icon: Icons.radar_outlined,
-                      isExpanded: true,
+                    height: 48,
+                    child: OutlinedButton(
                       onPressed: () => context.push('/order/$orderId'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF0D5C58),
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: Color(0xFFDDE7E6)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                      ),
+                      child: const Text(
+                        'View order details',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
-                  if (order != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppPalette.goldDark,
-                          side: const BorderSide(color: AppPalette.goldDark),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: FilledButton(
+                      onPressed: () => context.go('/app'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF1B7D78),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
                         ),
-                        icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                        label: const Text('Download GST Tax Invoice'),
-                        onPressed: () =>
-                            B2bTaxInvoiceDialog.show(context, order),
+                      ),
+                      child: const Text(
+                        'Continue shopping',
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 14,
                     children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => context.go('/orders'),
-                          child: const Text('Orders & Payments'),
+                      if (order != null)
+                        TextButton.icon(
+                          onPressed: () =>
+                              B2bTaxInvoiceDialog.show(context, order),
+                          icon: const Icon(
+                            Icons.receipt_long_outlined,
+                            size: 16,
+                            color: Color(0xFF0D5C58),
+                          ),
+                          label: const Text(
+                            'GST Tax Invoice',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Color(0xFF0D5C58),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: AppButton(
-                          text: 'Continue shopping',
-                          type: AppButtonType.outlined,
-                          isExpanded: true,
-                          onPressed: () => context.go('/app'),
+                      TextButton(
+                        onPressed: () => context.go('/orders'),
+                        child: const Text(
+                          'Orders & Payments',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF5A6B6A),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
