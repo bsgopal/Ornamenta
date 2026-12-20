@@ -32,7 +32,7 @@ class BusinessConfigProvider extends ChangeNotifier {
       final savedAccent = store.number(_kAccent)?.round();
       final migrateJewelleryPalette =
           type == BusinessType.jewellery &&
-          (store.number(_kJewelleryPaletteVersion) ?? 0) < 1;
+          (store.number(_kJewelleryPaletteVersion) ?? 0) < 2;
 
       _config = base.copyWith(
         primaryColor: migrateJewelleryPalette
@@ -47,7 +47,7 @@ class BusinessConfigProvider extends ChangeNotifier {
       );
       if (migrateJewelleryPalette) {
         await UserPrefsStore.instance.setAll({
-          _kJewelleryPaletteVersion: 1,
+          _kJewelleryPaletteVersion: 2,
           _kPrimary: base.primaryColor.toARGB32(),
           _kSecondary: base.secondaryColor.toARGB32(),
           _kAccent: base.accentColor.toARGB32(),

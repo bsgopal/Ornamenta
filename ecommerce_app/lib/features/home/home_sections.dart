@@ -2855,23 +2855,19 @@ class BridalBanner extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               key: homeTileKey('bridal', 'Bandhan', '/realbrides'),
-              borderRadius: AppRadius.allLg,
+              borderRadius: BorderRadius.circular(4),
               onTap: () => navTo(context, '/realbrides'),
               child: Ink(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      config.primaryColor,
-                      Color.lerp(
-                        config.primaryColor,
-                        config.secondaryColor,
-                        0.6,
-                      )!,
-                    ],
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF140F0B), Color(0xFF2B221B)],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),
-                  borderRadius: AppRadius.allLg,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    color: AppPalette.gold.withValues(alpha: 0.45),
+                  ),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
