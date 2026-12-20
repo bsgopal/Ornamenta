@@ -160,9 +160,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   fallback: catalogueLocation(category: product.category),
                 ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF7D5B34),
+                  foregroundColor: const Color(0xFF0D5C58),
                   backgroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFD5BE98)),
+                  side: const BorderSide(color: Color(0xFFDDE7E6)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 8,
@@ -539,10 +539,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE8DCCB)),
+        border: Border.all(color: const Color(0xFFDDE7E6)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0D382716),
+            color: Color(0x0D0D5C58),
             blurRadius: 18,
             offset: Offset(0, 6),
           ),
@@ -865,10 +865,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     '${product.reviewCount} ratings · Read & rate reviews',
                     style: AppTypography.caption.copyWith(
                       fontSize: 12.5,
-                      color: const Color(0xFF7D5B34),
+                      color: const Color(0xFF0D5C58),
                       fontWeight: FontWeight.w600,
                       decoration: TextDecoration.underline,
-                      decorationColor: const Color(0xFFD5BE98),
+                      decorationColor: const Color(0xFF72C6C0),
                     ),
                   ),
                 ],
@@ -894,7 +894,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         currencySymbol: config.currencySymbol,
                       ),
                       style: AppTypography.price.copyWith(
-                        fontSize: 22,
+                        fontFamily: 'PlayfairDisplay',
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF141A1A),
                         height: 1.15,
                       ),
                     ),
@@ -915,8 +918,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         padding: const EdgeInsets.only(bottom: 3),
                         child: ProductBadge(
                           label: '${product.discountPercent}% off',
-                          background: AppPalette.goldLight,
-                          foreground: AppPalette.textPrimary,
+                          background: const Color(0xFFE6F4F3),
+                          foreground: const Color(0xFF0D5C58),
                         ),
                       ),
                     ],
@@ -959,8 +962,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppPalette.goldLight,
+                    color: const Color(0xFFE6F4F3),
                     borderRadius: AppRadius.allPill,
+                    border: Border.all(color: const Color(0xFFC5E3E0)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -968,7 +972,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       const Icon(
                         Icons.verified,
                         size: 13,
-                        color: AppPalette.goldDark,
+                        color: Color(0xFF0D5C58),
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -976,7 +980,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         style: AppTypography.caption.copyWith(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppPalette.goldDark,
+                          color: const Color(0xFF0D5C58),
                         ),
                       ),
                     ],
@@ -1008,9 +1012,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFCF9F4),
+                color: const Color(0xFFF4FAF9),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE8DCCB)),
+                border: Border.all(color: const Color(0xFFDDE7E6)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1020,7 +1024,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       const Icon(
                         Icons.tune_rounded,
                         size: 16,
-                        color: AppPalette.goldDark,
+                        color: Color(0xFF0D5C58),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -1029,7 +1033,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           style: AppTypography.subtitle.copyWith(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF3E2D18),
+                            color: const Color(0xFF141A1A),
                           ),
                         ),
                       ),
@@ -1039,7 +1043,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3EBDD),
+                          color: const Color(0xFFE6F4F3),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
@@ -1047,7 +1051,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF7D5B34),
+                            color: Color(0xFF0D5C58),
                           ),
                         ),
                       ),
@@ -1666,15 +1670,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     onPressed: () => store.toggleWishlist(product.id),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: liked
-                          ? config.primaryColor
-                          : const Color(0xFF5D4222),
+                          ? const Color(0xFF0D5C58)
+                          : const Color(0xFF0D5C58),
                       backgroundColor: liked
-                          ? config.primaryColor.withValues(alpha: 0.08)
-                          : const Color(0xFFFCF9F4),
+                          ? const Color(0xFFE6F4F3)
+                          : Colors.white,
                       side: BorderSide(
                         color: liked
-                            ? config.primaryColor.withValues(alpha: 0.45)
-                            : const Color(0xFFD9C7A6),
+                            ? const Color(0xFF1B7D78)
+                            : const Color(0xFFDDE7E6),
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -1769,25 +1773,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       children: [
         Container(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
-            color: const Color(0xFFD4AF37).withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(8),
+            color: const Color(0xFFE6F4F3),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: const Color(0xFFD4AF37).withValues(alpha: 0.4),
+              color: const Color(0xFFB8DCDA),
             ),
           ),
           child: Row(
             children: [
-              const Icon(Icons.verified, size: 16, color: Color(0xFFB8860B)),
+              const Icon(Icons.verified, size: 16, color: Color(0xFF0D5C58)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Bullion Formula: Net Gold (~${Pricing.formatGrams(product.netGoldWeightGrams)} / ${Pricing.toMilligrams(product.netGoldWeightGrams)} mg) × Live ${product.purity.isNotEmpty ? product.purity : "22K BIS 916"} Rate + Artisan Making + GST (3%)',
                   style: const TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF140F0B),
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF141A1A),
                   ),
                 ),
               ),
@@ -1846,9 +1850,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   vertical: AppSpacing.xs + 2,
                 ),
                 decoration: BoxDecoration(
-                  color: AppPalette.surfaceMuted,
+                  color: const Color(0xFFF4FAF9),
                   borderRadius: AppRadius.allPill,
-                  border: Border.all(color: AppPalette.divider),
+                  border: Border.all(color: const Color(0xFFDDE7E6)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1856,7 +1860,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     const Icon(
                       Icons.local_offer_outlined,
                       size: 13,
-                      color: AppPalette.copperDark,
+                      color: Color(0xFF0D5C58),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Text(
@@ -1873,25 +1877,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  /// The three promises the top strip makes, repeated beside the CTAs.
+  /// The GEMORA assurance promises, repeated beside the CTAs.
   Widget _trustRow(BusinessConfig config) {
     Widget item(IconData icon, String label) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: config.primaryColor),
+        Icon(icon, size: 15, color: const Color(0xFF1B7D78)),
         const SizedBox(width: AppSpacing.xs),
-        Text(label, style: AppTypography.caption),
+        Text(
+          label,
+          style: AppTypography.caption.copyWith(
+            color: const Color(0xFF141A1A),
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ],
     );
 
-    return Wrap(
-      spacing: AppSpacing.lg,
-      runSpacing: AppSpacing.sm,
-      children: [
-        item(Icons.local_shipping_outlined, 'Free Shipping'),
-        item(Icons.swap_horiz, 'Ease Returns'),
-        item(Icons.history, 'Lifetime Buyback'),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4FAF9),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFDDE7E6)),
+      ),
+      child: Wrap(
+        spacing: AppSpacing.lg,
+        runSpacing: AppSpacing.sm,
+        children: [
+          item(Icons.local_shipping_outlined, 'Free Insured Shipping'),
+          item(Icons.swap_horiz, 'Easy Returns'),
+          item(Icons.history, 'Lifetime Buyback'),
+          item(Icons.verified_outlined, 'BIS Hallmarked'),
+        ],
+      ),
     );
   }
 
@@ -2506,9 +2525,9 @@ class _PincodeCheckState extends State<_PincodeCheck> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFCF9F4),
+        color: const Color(0xFFF4FAF9),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE8DCCB)),
+        border: Border.all(color: const Color(0xFFDDE7E6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2519,10 +2538,15 @@ class _PincodeCheckState extends State<_PincodeCheck> {
               const Icon(
                 Icons.location_on_outlined,
                 size: 16,
-                color: AppPalette.goldDark,
+                color: Color(0xFF0D5C58),
               ),
               const SizedBox(width: 6),
-              Text('Check delivery', style: AppTypography.subtitle),
+              Text(
+                'Check delivery',
+                style: AppTypography.subtitle.copyWith(
+                  color: const Color(0xFF141A1A),
+                ),
+              ),
             ],
           ),
           if (_addresses.isNotEmpty) ...[
@@ -2541,11 +2565,11 @@ class _PincodeCheckState extends State<_PincodeCheck> {
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFE5DAC6)),
+                  borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFE5DAC6)),
+                  borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
                 ),
               ),
               items: _addresses
@@ -2593,12 +2617,12 @@ class _PincodeCheckState extends State<_PincodeCheck> {
                         vertical: 11,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFE5DAC6)),
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFE5DAC6)),
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
                       ),
                     ),
                   ),
@@ -2609,11 +2633,12 @@ class _PincodeCheckState extends State<_PincodeCheck> {
                   child: FilledButton(
                     onPressed: _check,
                     style: FilledButton.styleFrom(
-                      backgroundColor: widget.accent,
+                      backgroundColor: const Color(0xFF1B7D78),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(24),
                       ),
                     ),
                     child: const Text(
