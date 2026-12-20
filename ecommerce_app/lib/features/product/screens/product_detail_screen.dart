@@ -789,24 +789,60 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (product.category.trim().isNotEmpty) ...[
-            Text(
-              product.category.trim().toUpperCase(),
-              style: AppTypography.overline.copyWith(
-                color: const Color(0xFF8C6A36),
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w700,
+          Container(
+            padding: const EdgeInsets.only(bottom: 10),
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Color(0xFFE0DCD2), width: 1),
               ),
             ),
-            const SizedBox(height: 4),
-          ],
-          Text(
-            product.name,
-            style: AppTypography.title.copyWith(
-              fontSize: Responsive.isDesktop(context) ? 27 : 24,
-              fontWeight: FontWeight.w700,
-              height: 1.2,
-              color: const Color(0xFF282019),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  [
+                    'FIG. 01',
+                    if (product.purity.trim().isNotEmpty)
+                      product.purity.trim().toUpperCase(),
+                    if (product.metal.trim().isNotEmpty)
+                      product.metal.trim().toUpperCase(),
+                    if (product.category.trim().isNotEmpty)
+                      product.category.trim().toUpperCase(),
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.overline.copyWith(
+                    color: const Color(0xFF7C5E32),
+                    letterSpacing: 1.5,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  product.name,
+                  style: AppTypography.title.copyWith(
+                    fontFamily: 'PlayfairDisplay',
+                    fontSize: Responsive.isDesktop(context) ? 32 : 26,
+                    fontWeight: FontWeight.w700,
+                    height: 1.12,
+                    letterSpacing: -0.4,
+                    color: const Color(0xFF140F0B),
+                  ),
+                ),
+                if (product.sku.trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'REF ${product.sku.trim().toUpperCase()}',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      letterSpacing: 1.1,
+                      fontWeight: FontWeight.w600,
+                      color: AppPalette.textHint,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 8),
