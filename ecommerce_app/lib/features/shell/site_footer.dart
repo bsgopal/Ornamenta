@@ -60,31 +60,304 @@ class _SiteFooterState extends State<SiteFooter> {
   @override
   Widget build(BuildContext context) {
     final config = context.watch<BusinessConfigProvider>().config;
-    final tokens = HomeThemeScope.of(context);
-    final wide = Responsive.isExpanded(context);
+    final brandName = config.name.trim().isNotEmpty
+        ? config.name.trim().split(' ').first.toUpperCase()
+        : 'ORNAMENTA';
+    final wide = MediaQuery.sizeOf(context).width >= 780;
+    final hPad = wide ? 48.0 : 20.0;
 
     return Material(
-      color: tokens.band,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: tokens.maxContentWidth,
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: Responsive.pageInset(context),
-                  vertical: AppSpacing.xxxl,
+      color: const Color(0xFF0A1615),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1280),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(hPad, 40, hPad, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Centered Champagne Gold Wordmark with hairline rules
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        height: 1,
+                        color: const Color(0xFF283A38),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(
+                        children: [
+                          Text(
+                            brandName,
+                            style: const TextStyle(
+                              fontFamily: 'PlayfairDisplay',
+                              fontSize: 22,
+                              letterSpacing: 3.0,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFFE6D3A3),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          const Text(
+                            'Crafted To Shine',
+                            style: TextStyle(
+                              fontFamily: 'PlayfairDisplay',
+                              fontStyle: FontStyle.italic,
+                              fontSize: 11,
+                              color: Color(0xFF8CA5A2),
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: Container(
+                        height: 1,
+                        color: const Color(0xFF283A38),
+                      ),
+                    ),
+                  ],
                 ),
-                child: wide ? _wideColumns(tokens) : _compactColumns(tokens),
+                const SizedBox(height: 34),
+
+                // 4 Link Columns (aqua-mint headers + crisp light links)
+                wide
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final entry in SiteFooter.linkColumns.entries)
+                            Expanded(
+                              child: _gemoraLinkColumn(entry.key, entry.value),
+                            ),
+                        ],
+                      )
+                    : Wrap(
+                        spacing: 24,
+                        runSpacing: 22,
+                        children: [
+                          for (final entry in SiteFooter.linkColumns.entries)
+                            SizedBox(
+                              width: 150,
+                              child: _gemoraLinkColumn(entry.key, entry.value),
+                            ),
+                        ],
+                      ),
+                const SizedBox(height: 34),
+
+                // Newsletter Signup Row (never clips!)
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 16,
+                  runSpacing: 14,
+                  children: [
+                    const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.auto_awesome,
+                          size: 16,
+                          color: Color(0xFFE6D3A3),
+                        ),
+                        SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Be the First to Discover New Collections',
+                            style: TextStyle(
+                              fontFamily: 'PlayfairDisplay',
+                              fontStyle: FontStyle.italic,
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: wide ? 260 : 210,
+                          height: 40,
+                          child: TextField(
+                            controller: _emailController,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Email address',
+                              hintStyle: const TextStyle(
+                                color: Color(0xFF7B9391),
+                                fontSize: 12,
+                              ),
+                              filled: true,
+                              fillColor: const Color(0xFF0F201E),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(3),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF283A38),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(3),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF72C6C0),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: 40,
+                          child: FilledButton(
+                            onPressed: () {
+                              final email = _emailController.text.trim();
+                              if (email.isEmpty || !email.contains('@')) {
+                                setState(() {
+                                  _newsletterMessage =
+                                      'Please enter a valid email address.';
+                                  _subscribed = false;
+                                });
+                                return;
+                              }
+                              setState(() {
+                                _subscribed = true;
+                                _newsletterMessage =
+                                    'Subscribed! Watch your inbox for new arrivals.';
+                                _emailController.clear();
+                              });
+                            },
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFFE6D3A3),
+                              foregroundColor: const Color(0xFF0A1615),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 22,
+                              ),
+                            ),
+                            child: const Text(
+                              'Sign Up',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                if (_newsletterMessage != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _newsletterMessage!,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: _subscribed
+                          ? const Color(0xFF72C6C0)
+                          : const Color(0xFFE6D3A3),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 28),
+                Container(height: 1, color: const Color(0xFF1F302E)),
+                const SizedBox(height: 16),
+
+                // Bottom Social + Copyright Row
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 10,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final icon in const [
+                          Icons.camera_alt_outlined,
+                          Icons.play_circle_outline,
+                          Icons.public_outlined,
+                          Icons.mail_outline,
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.only(right: 10),
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFF334A47),
+                                ),
+                              ),
+                              child: Icon(
+                                icon,
+                                size: 14,
+                                color: const Color(0xFFD4DFDE),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    Text(
+                      '© 2026 ${config.name.trim().isNotEmpty ? config.name.trim() : "Ornamenta"}. All Rights Reserved.',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF8CA5A2),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _gemoraLinkColumn(String heading, List<List<String>> links) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          heading,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF72C6C0),
+            letterSpacing: 0.4,
+          ),
+        ),
+        const SizedBox(height: 12),
+        for (final link in links)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: InkWell(
+              onTap: () => navTo(context, link[1]),
+              child: Text(
+                link[0],
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFFD4DFDE),
+                ),
               ),
             ),
           ),
-          _copyright(config.name, tokens),
-        ],
-      ),
+      ],
     );
   }
 
