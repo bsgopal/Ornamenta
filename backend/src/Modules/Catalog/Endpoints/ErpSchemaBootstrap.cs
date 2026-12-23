@@ -799,6 +799,41 @@ public static class ErpSchemaBootstrap
                       AND price_minor = 0
                       AND dynamic_live_pricing = false;
 
+                    -- Additive rich media columns (existing rows default safely).
+                    ALTER TABLE catalog.product_images
+                        ADD COLUMN IF NOT EXISTS media_type text NOT NULL DEFAULT 'image',
+                        ADD COLUMN IF NOT EXISTS poster_media_id uuid NULL,
+                        ADD COLUMN IF NOT EXISTS duration_seconds integer NULL,
+                        ADD COLUMN IF NOT EXISTS is_cover boolean NOT NULL DEFAULT false,
+                        ADD COLUMN IF NOT EXISTS crop_json jsonb NULL;
+
+                    ALTER TABLE catalog.products
+                        ADD COLUMN IF NOT EXISTS card_media_layout text NOT NULL DEFAULT 'carousel',
+                        ADD COLUMN IF NOT EXISTS is_featured_wide boolean NOT NULL DEFAULT false;
+
+                    ALTER TABLE catalog.binary_media
+                        ADD COLUMN IF NOT EXISTS storage_key text NULL,
+                        ADD COLUMN IF NOT EXISTS cdn_url text NULL,
+                        ADD COLUMN IF NOT EXISTS poster_storage_key text NULL,
+                        ADD COLUMN IF NOT EXISTS duration_seconds integer NULL;
+
+                    CREATE TABLE IF NOT EXISTS catalog.media_jobs (
+                        id uuid PRIMARY KEY,
+                        tenant_id uuid NOT NULL,
+                        media_id uuid NOT NULL,
+                        product_id uuid NULL,
+                        source_key text NOT NULL,
+                        media_type text NOT NULL, -- 'video' | 'gif' | 'image'
+                        status text NOT NULL DEFAULT 'pending', -- pending | processing | ready | failed
+                        attempts integer NOT NULL DEFAULT 0,
+                        error_message text NULL,
+                        created_at timestamptz NOT NULL DEFAULT now(),
+                        updated_at timestamptz NOT NULL DEFAULT now()
+                    );
+
+                    CREATE INDEX IF NOT EXISTS ix_media_jobs_status_created
+                        ON catalog.media_jobs (status, created_at ASC);
+
                     -- Ensure dedicated 'kaarigar' role exists.
                     INSERT INTO identity.roles (id, name)
                     VALUES ('01a20224-fabe-7a01-9f00-112233445566', 'kaarigar')

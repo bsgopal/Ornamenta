@@ -253,6 +253,7 @@ try
         module.MapModule(app);
 
     app.MapMediaEndpoints();
+    Catalog.Endpoints.ProductRichMediaEndpoints.MapProductRichMediaEndpoints(app);
     app.MapRealtimeWebSocket();
 
     // ------------------------------------------------------------------ Binary Media Endpoints (PostgreSQL BYTEA: Images & Videos)
