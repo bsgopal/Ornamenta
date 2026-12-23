@@ -570,12 +570,20 @@ class AuthProvider extends ChangeNotifier {
             createIfMissing: false,
           );
           if (token == null || token.isEmpty) {
-            _user = null;
-            _status = AuthStatus.signedOut;
-            _sessionExpiredMessage =
-                'Your session expired. Please sign in again.';
-            _forget();
-            await BackendSessionService.clear();
+            if (BackendSessionService.lastRenewalAuthRejected) {
+              _user = null;
+              _status = AuthStatus.signedOut;
+              _sessionExpiredMessage =
+                  'Your session expired. Please sign in again.';
+              _forget();
+              await BackendSessionService.clear();
+            } else {
+              // Transient network/timeout error: preserve persisted session so
+              // auto-login survives brief offline or slow-startup hiccups.
+              _user = restored;
+              _status = AuthStatus.signedIn;
+              _scheduleExpiryCheck();
+            }
           } else {
             _user = restored;
             _status = AuthStatus.signedIn;

@@ -288,51 +288,99 @@ class _ErpDataTableState extends State<ErpDataTable> {
   }
 
   Widget _buildTableBody(List<DataRow> visibleRows) {
-    final table = LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: constraints.maxWidth > widget.minWidth
-                ? constraints.maxWidth
-                : widget.minWidth,
-          ),
-          child: DataTable(
-            headingRowColor: WidgetStatePropertyAll(widget.headingColor),
-            headingRowHeight: 46,
-            dataRowMinHeight: 48,
-            dataRowMaxHeight: 56,
-            onSelectAll: widget.onSelectAll,
-            sortColumnIndex: widget.sortColumnIndex,
-            sortAscending: widget.sortAscending,
-            dividerThickness: 1,
-            columnSpacing: 18,
-            horizontalMargin: 16,
-            headingTextStyle: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-              letterSpacing: 0.2,
-              color: AppPalette.tealDeep,
-            ),
-            dataTextStyle: const TextStyle(
-              fontSize: 12.5,
-              color: AppPalette.textPrimary,
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-            columns: widget.columns,
-            rows: visibleRows,
-          ),
+    DataTable buildTable({required bool headerOnly}) {
+      return DataTable(
+        headingRowColor: WidgetStatePropertyAll(widget.headingColor),
+        headingRowHeight: headerOnly ? 46 : 0,
+        dataRowMinHeight: 48,
+        dataRowMaxHeight: 56,
+        onSelectAll: headerOnly ? widget.onSelectAll : null,
+        sortColumnIndex: widget.sortColumnIndex,
+        sortAscending: widget.sortAscending,
+        dividerThickness: 1,
+        columnSpacing: 18,
+        horizontalMargin: 16,
+        headingTextStyle: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+          letterSpacing: 0.2,
+          color: AppPalette.tealDeep,
         ),
-      ),
-    );
-
-    if (widget.maxBodyHeight != null) {
-      return ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: widget.maxBodyHeight!),
-        child: SingleChildScrollView(child: table),
+        dataTextStyle: const TextStyle(
+          fontSize: 12.5,
+          color: AppPalette.textPrimary,
+          fontFeatures: [FontFeature.tabularFigures()],
+        ),
+        columns: widget.columns,
+        rows: headerOnly ? const [] : visibleRows,
       );
     }
-    return table;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final effectiveMinWidth = constraints.maxWidth > widget.minWidth
+            ? constraints.maxWidth
+            : widget.minWidth;
+
+        // True sticky header: pinned header row + vertically scrolling body rows
+        // sharing the same horizontal scroll viewport.
+        if (widget.maxBodyHeight != null) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: effectiveMinWidth),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  buildTable(headerOnly: true),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: widget.maxBodyHeight!,
+                    ),
+                    child: SingleChildScrollView(
+                      child: buildTable(headerOnly: false),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: effectiveMinWidth),
+            child: DataTable(
+              headingRowColor: WidgetStatePropertyAll(widget.headingColor),
+              headingRowHeight: 46,
+              dataRowMinHeight: 48,
+              dataRowMaxHeight: 56,
+              onSelectAll: widget.onSelectAll,
+              sortColumnIndex: widget.sortColumnIndex,
+              sortAscending: widget.sortAscending,
+              dividerThickness: 1,
+              columnSpacing: 18,
+              horizontalMargin: 16,
+              headingTextStyle: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                letterSpacing: 0.2,
+                color: AppPalette.tealDeep,
+              ),
+              dataTextStyle: const TextStyle(
+                fontSize: 12.5,
+                color: AppPalette.textPrimary,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+              columns: widget.columns,
+              rows: visibleRows,
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildLoading() {

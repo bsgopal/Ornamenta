@@ -26,7 +26,7 @@ class OwnerProductsScreen extends StatefulWidget {
 class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
   String _statusFilter = '';
   String _search = '';
-  bool _cardView = true;
+  bool _cardView = false;
   final Set<String> _selectedProductIds = {};
   bool _updatingPublication = false;
 
@@ -433,6 +433,10 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
               )
             else
             ErpDataTable(
+              title: 'Stock Inventory',
+              subtitle: '${rows.length} record${rows.length == 1 ? '' : 's'}',
+              enablePagination: true,
+              maxBodyHeight: 540,
               emptyMessage:
                   'No jewellery stock pieces yet. Click "+ Add Stock" or import via Excel.',
               onSelectAll: (selected) {

@@ -47,8 +47,8 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     final auth = context.read<AuthProvider>();
 
-    // Give the stored session a moment to be read back, but never hang here.
-    final deadline = DateTime.now().add(const Duration(seconds: 2));
+    // Give the stored session enough time to restore/refresh on slow networks.
+    final deadline = DateTime.now().add(const Duration(seconds: 8));
     while (auth.isRestoring && mounted && DateTime.now().isBefore(deadline)) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
