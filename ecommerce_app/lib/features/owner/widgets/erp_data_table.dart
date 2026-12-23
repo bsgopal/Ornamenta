@@ -327,23 +327,28 @@ class _ErpDataTableState extends State<ErpDataTable> {
         if (widget.maxBodyHeight != null) {
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: effectiveMinWidth),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  buildTable(headerOnly: true),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: widget.maxBodyHeight!,
-                    ),
-                    child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: effectiveMinWidth),
+                  child: buildTable(headerOnly: true),
+                ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: effectiveMinWidth,
+                    maxHeight: widget.maxBodyHeight!,
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.vertical,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: effectiveMinWidth),
                       child: buildTable(headerOnly: false),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         }
