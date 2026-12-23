@@ -2071,26 +2071,39 @@ class _OwnerMastersScreenState extends State<OwnerMastersScreen>
                 ),
               ),
             ],
-            bottom: TabBar(
-              controller: _tabs,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              indicatorColor: AppPalette.textPrimary,
-              indicatorWeight: 2.2,
-              labelColor: AppPalette.textPrimary,
-              unselectedLabelColor: AppPalette.textSecondary,
-              tabs: [
-                _masterCountTab('Purity', store.purities.length),
-                _masterCountTab('Floor', store.locations.length),
-                _masterCountTab('HSN & GST', store.hsnCodes.length),
-                _masterCountTab('Metal', store.metals.length),
-                _masterCountTab('Item', store.itemsMaster.length),
-                _masterCountTab('Design', store.categoriesMaster.length),
-                _masterCountTab('Brands', store.brands.length),
-                _masterCountTab('Stones', store.stones.length),
-                _masterCountTab('Shades', store.shades.length),
-                _masterCountTab('Sizes', store.sizes.length),
-              ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(46),
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: AppPalette.surface,
+                  border: Border(
+                    top: BorderSide(color: AppPalette.divider),
+                    bottom: BorderSide(color: AppPalette.divider),
+                  ),
+                ),
+                child: TabBar(
+                  controller: _tabs,
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  indicatorColor: AppPalette.tealPrimary,
+                  indicatorWeight: 2.5,
+                  labelColor: AppPalette.textPrimary,
+                  unselectedLabelColor: AppPalette.textSecondary,
+                  tabs: [
+                    _masterCountTab('Purity', store.purities.length),
+                    _masterCountTab('Floor', store.locations.length),
+                    _masterCountTab('HSN & GST', store.hsnCodes.length),
+                    _masterCountTab('Metal', store.metals.length),
+                    _masterCountTab('Item', store.itemsMaster.length),
+                    _masterCountTab('Design', store.categoriesMaster.length),
+                    _masterCountTab('Brands', store.brands.length),
+                    _masterCountTab('Stones', store.stones.length),
+                    _masterCountTab('Shades', store.shades.length),
+                    _masterCountTab('Sizes', store.sizes.length),
+                  ],
+                ),
+              ),
             ),
           ),
           body: Padding(
@@ -2219,8 +2232,8 @@ class _OwnerMastersScreenState extends State<OwnerMastersScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
             decoration: BoxDecoration(
-              color: AppPalette.surfaceMuted,
-              borderRadius: BorderRadius.circular(3),
+              color: AppPalette.tealSoft,
+              borderRadius: BorderRadius.circular(4),
               border: Border.all(color: AppPalette.divider),
             ),
             child: Text(
@@ -2228,7 +2241,7 @@ class _OwnerMastersScreenState extends State<OwnerMastersScreen>
               style: const TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: AppPalette.textSecondary,
+                color: AppPalette.tealDeep,
               ),
             ),
           ),
