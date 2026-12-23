@@ -354,7 +354,7 @@ class _DashboardViewTab extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? const Color(0xFF141A1A) : Colors.transparent,
+              color: selected ? const Color(0xFF1F2A2E) : Colors.transparent,
               width: 2.2,
             ),
           ),
@@ -366,7 +366,7 @@ class _DashboardViewTab extends StatelessWidget {
               icon,
               size: 16,
               color: selected
-                  ? const Color(0xFF141A1A)
+                  ? const Color(0xFF1F2A2E)
                   : AppPalette.textSecondary,
             ),
             const SizedBox(width: 6),
@@ -963,8 +963,8 @@ class _QuickActions extends StatelessWidget {
                 icon: const Icon(Icons.analytics_outlined, size: 18),
                 label: const Text('Reports & Vault Analytics'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF141A1A),
-                  side: const BorderSide(color: Color(0xFF141A1A)),
+                  foregroundColor: const Color(0xFF1F2A2E),
+                  side: const BorderSide(color: Color(0xFF1F2A2E)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 onPressed: () => context.go('/owner/reports'),
@@ -976,8 +976,8 @@ class _QuickActions extends StatelessWidget {
                 icon: const Icon(Icons.badge_outlined, size: 18),
                 label: const Text('Staff & Team (RBAC)'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF141A1A),
-                  side: const BorderSide(color: Color(0xFF141A1A)),
+                  foregroundColor: const Color(0xFF1F2A2E),
+                  side: const BorderSide(color: Color(0xFF1F2A2E)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 onPressed: () => context.go('/owner/staff'),
@@ -993,8 +993,8 @@ class _QuickActions extends StatelessWidget {
                 icon: const Icon(Icons.photo_library_outlined, size: 18),
                 label: const Text('Edit Banners & Theme'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF141A1A),
-                  side: const BorderSide(color: Color(0xFF141A1A)),
+                  foregroundColor: const Color(0xFF1F2A2E),
+                  side: const BorderSide(color: Color(0xFF1F2A2E)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 onPressed: () => context.go('/owner/home-builder'),

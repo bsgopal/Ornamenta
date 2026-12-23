@@ -321,7 +321,7 @@ class _ProductCardState extends State<ProductCard> {
                     widget.badgeOverride ??
                     (p.badges.isNotEmpty ? p.badges.first : 'Sale'),
                 background: Colors.white.withValues(alpha: 0.94),
-                foreground: const Color(0xFF0D5C58),
+                foreground: const Color(0xFF08524F),
               ),
             ),
           if (p.hasDiscount && widget.showPrice)
@@ -571,7 +571,7 @@ class _ProductCardState extends State<ProductCard> {
                   border: Border.all(
                     color: _hovered
                         ? const Color(0xFFB69150)
-                        : const Color(0xFFDDE7E6),
+                        : const Color(0xFFE5E7E4),
                     width: 1.1,
                   ),
                   boxShadow: const [
@@ -603,7 +603,7 @@ class _ProductCardState extends State<ProductCard> {
                               ? [
                                   BoxShadow(
                                     color: const Color(
-                                      0xFF0D5C58,
+                                      0xFF08524F,
                                     ).withValues(alpha: 0.12),
                                     blurRadius: 10,
                                     offset: const Offset(0, 3),
@@ -687,7 +687,7 @@ class _ProductCardState extends State<ProductCard> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF4FAF9),
+                            color: const Color(0xFFFAF9F6),
                             borderRadius: BorderRadius.circular(7),
                             border: Border.all(color: const Color(0xFFEDE2CE)),
                           ),
@@ -713,7 +713,7 @@ class _ProductCardState extends State<ProductCard> {
                                   style: const TextStyle(
                                     fontSize: 9,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF0D5C58),
+                                    color: Color(0xFF08524F),
                                   ),
                                 ),
                             ],

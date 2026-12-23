@@ -240,7 +240,7 @@ class _OwnerCompanyScreenState extends State<OwnerCompanyScreen> {
       width: 96,
       height: 96,
       decoration: BoxDecoration(
-        color: const Color(0xFFF4FAF9),
+        color: const Color(0xFFFAF9F6),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade300),
       ),

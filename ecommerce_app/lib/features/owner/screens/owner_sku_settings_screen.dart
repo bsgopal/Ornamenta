@@ -375,13 +375,13 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF4FAF9),
+                color: const Color(0xFFFAF9F6),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: const Color(0xFFD4AF37)),
               ),
               child: Row(
                 children: [
-                  Icon(previewIcon, size: 20, color: const Color(0xFF141A1A)),
+                  Icon(previewIcon, size: 20, color: const Color(0xFF1F2A2E)),
                   const SizedBox(width: 10),
                   Text('$previewLabel: ', style: const TextStyle(fontWeight: FontWeight.w600)),
                   Flexible(
@@ -391,7 +391,7 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
                         letterSpacing: 1.1,
-                        color: Color(0xFF141A1A),
+                        color: Color(0xFF1F2A2E),
                       ),
                     ),
                   ),
@@ -560,13 +560,13 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF4FAF9),
+                            color: const Color(0xFFFAF9F6),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFFD4AF37)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.qr_code_2, size: 20, color: Color(0xFF141A1A)),
+                              const Icon(Icons.qr_code_2, size: 20, color: Color(0xFF1F2A2E)),
                               const SizedBox(width: 10),
                               const Text('Live Sample SKU: ', style: TextStyle(fontWeight: FontWeight.w600)),
                               SelectableText(
@@ -575,7 +575,7 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                                   fontWeight: FontWeight.w800,
                                   fontSize: 15,
                                   letterSpacing: 1.1,
-                                  color: Color(0xFF141A1A),
+                                  color: Color(0xFF1F2A2E),
                                 ),
                               ),
                             ],
@@ -716,13 +716,13 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF4FAF9),
+                            color: const Color(0xFFFAF9F6),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFFD4AF37)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.layers_outlined, size: 20, color: Color(0xFF141A1A)),
+                              const Icon(Icons.layers_outlined, size: 20, color: Color(0xFF1F2A2E)),
                               const SizedBox(width: 10),
                               const Text('Live Sample Batch ID: ', style: TextStyle(fontWeight: FontWeight.w600)),
                               SelectableText(
@@ -731,7 +731,7 @@ class _OwnerSkuSettingsScreenState extends State<OwnerSkuSettingsScreen> {
                                   fontWeight: FontWeight.w800,
                                   fontSize: 15,
                                   letterSpacing: 1.1,
-                                  color: Color(0xFF141A1A),
+                                  color: Color(0xFF1F2A2E),
                                 ),
                               ),
                             ],

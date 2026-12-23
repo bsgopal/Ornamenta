@@ -44,7 +44,7 @@ class OrderSuccessScreen extends StatelessWidget {
         'Delivery by ${_weekdays[eta.weekday - 1]}, ${eta.day} ${_months[eta.month - 1]}';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4FAF9),
+      backgroundColor: const Color(0xFFFAF9F6),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -56,7 +56,7 @@ class OrderSuccessScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFDDE7E6)),
+                border: Border.all(color: const Color(0xFFE5E7E4)),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x120D5C58),
@@ -72,13 +72,13 @@ class OrderSuccessScreen extends StatelessWidget {
                     width: 78,
                     height: 78,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFE6F4F3),
+                      color: Color(0xFFE8F6F5),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.check_rounded,
                       size: 48,
-                      color: Color(0xFF1B7D78),
+                      color: Color(0xFF0B6E6A),
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -87,7 +87,7 @@ class OrderSuccessScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 25,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF141A1A),
+                      color: Color(0xFF1F2A2E),
                       letterSpacing: -0.3,
                     ),
                     textAlign: TextAlign.center,
@@ -99,7 +99,7 @@ class OrderSuccessScreen extends StatelessWidget {
                         : 'We have received order ${order.id} · ${order.itemCount} item(s).',
                     style: const TextStyle(
                       fontSize: 13.5,
-                      color: Color(0xFF5A6B6A),
+                      color: Color(0xFF5F6B70),
                       height: 1.4,
                     ),
                     textAlign: TextAlign.center,
@@ -109,9 +109,9 @@ class OrderSuccessScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4FAF9),
+                      color: const Color(0xFFFAF9F6),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFDDE7E6)),
+                      border: Border.all(color: const Color(0xFFE5E7E4)),
                     ),
                     child: Column(
                       children: [
@@ -121,7 +121,7 @@ class OrderSuccessScreen extends StatelessWidget {
                             const Icon(
                               Icons.local_shipping_outlined,
                               size: 16,
-                              color: Color(0xFF0D5C58),
+                              color: Color(0xFF08524F),
                             ),
                             const SizedBox(width: 6),
                             Text(
@@ -129,7 +129,7 @@ class OrderSuccessScreen extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF141A1A),
+                                color: Color(0xFF1F2A2E),
                               ),
                             ),
                           ],
@@ -141,7 +141,7 @@ class OrderSuccessScreen extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0D5C58),
+                              color: Color(0xFF08524F),
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -156,9 +156,9 @@ class OrderSuccessScreen extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: () => context.push('/order/$orderId'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF0D5C58),
+                        foregroundColor: const Color(0xFF08524F),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Color(0xFFDDE7E6)),
+                        side: const BorderSide(color: Color(0xFFE5E7E4)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(28),
                         ),
@@ -179,7 +179,7 @@ class OrderSuccessScreen extends StatelessWidget {
                     child: FilledButton(
                       onPressed: () => context.go('/app'),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF1B7D78),
+                        backgroundColor: const Color(0xFF0B6E6A),
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -207,13 +207,13 @@ class OrderSuccessScreen extends StatelessWidget {
                           icon: const Icon(
                             Icons.receipt_long_outlined,
                             size: 16,
-                            color: Color(0xFF0D5C58),
+                            color: Color(0xFF08524F),
                           ),
                           label: const Text(
                             'GST Tax Invoice',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF0D5C58),
+                              color: Color(0xFF08524F),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -224,7 +224,7 @@ class OrderSuccessScreen extends StatelessWidget {
                           'Orders & Payments',
                           style: TextStyle(
                             fontSize: 12.5,
-                            color: Color(0xFF5A6B6A),
+                            color: Color(0xFF5F6B70),
                             fontWeight: FontWeight.w600,
                           ),
                         ),

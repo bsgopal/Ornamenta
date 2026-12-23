@@ -94,7 +94,7 @@ class _AirborneStorefrontShowcaseState
                       fontSize: isMobile ? 22 : 28,
                       fontStyle: FontStyle.italic,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF141A1A),
+                      color: const Color(0xFF1F2A2E),
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -141,7 +141,7 @@ class _AirborneStorefrontShowcaseState
                                 allProducts[2].images.first,
                               )
                             : '',
-                        background: const Color(0xFFF3F6F6),
+                        background: const Color(0xFFFAF9F6),
                         onTap: () => context.go('/catalogue'),
                       ),
                       const SizedBox(height: 12),
@@ -155,7 +155,7 @@ class _AirborneStorefrontShowcaseState
                                 allProducts[3].images.first,
                               )
                             : '',
-                        background: const Color(0xFFE6F4F3),
+                        background: const Color(0xFFE8F6F5),
                         onTap: () => context.go('/catalogue'),
                       ),
                     ],
@@ -173,7 +173,7 @@ class _AirborneStorefrontShowcaseState
                                   allProducts[2].images.first,
                                 )
                               : '',
-                          background: const Color(0xFFF3F6F6),
+                          background: const Color(0xFFFAF9F6),
                           onTap: () => context.go('/catalogue'),
                         ),
                       ),
@@ -189,7 +189,7 @@ class _AirborneStorefrontShowcaseState
                                   allProducts[3].images.first,
                                 )
                               : '',
-                          background: const Color(0xFFE6F4F3),
+                          background: const Color(0xFFE8F6F5),
                           onTap: () => context.go('/catalogue'),
                         ),
                       ),
@@ -216,7 +216,7 @@ class _AirborneStorefrontShowcaseState
                               fontSize: isMobile ? 21 : 26,
                               fontStyle: FontStyle.italic,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF141A1A),
+                              color: const Color(0xFF1F2A2E),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -224,7 +224,7 @@ class _AirborneStorefrontShowcaseState
                             'Our most-loved designs, valued live from today’s rate.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF526160),
+                              color: Color(0xFF5F6B70),
                             ),
                           ),
                         ],
@@ -234,7 +234,7 @@ class _AirborneStorefrontShowcaseState
                       tooltip: 'View catalogue',
                       onPressed: () => context.go('/catalogue'),
                       style: IconButton.styleFrom(
-                        backgroundColor: const Color(0xFF141A1A),
+                        backgroundColor: const Color(0xFF1F2A2E),
                         foregroundColor: Colors.white,
                       ),
                       icon: const Icon(Icons.chevron_right_rounded, size: 18),
@@ -312,7 +312,7 @@ class _AirborneStorefrontShowcaseState
                         fontSize: isMobile ? 20 : 25,
                         fontStyle: FontStyle.italic,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFF141A1A),
+                        color: const Color(0xFF1F2A2E),
                       ),
                     ),
                     SingleChildScrollView(
@@ -367,7 +367,7 @@ class _AirborneStorefrontShowcaseState
                     fontSize: isMobile ? 20 : 25,
                     fontStyle: FontStyle.italic,
                     fontWeight: FontWeight.w500,
-                    color: const Color(0xFF141A1A),
+                    color: const Color(0xFF1F2A2E),
                   ),
                 ),
                 const SizedBox(height: 22),
@@ -417,7 +417,7 @@ class _AirborneStorefrontShowcaseState
                                 Icon(
                                   p.$1,
                                   size: 28,
-                                  color: const Color(0xFF1B7D78),
+                                  color: const Color(0xFF0B6E6A),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
@@ -428,7 +428,7 @@ class _AirborneStorefrontShowcaseState
                                     fontSize: 13.5,
                                     fontStyle: FontStyle.italic,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF141A1A),
+                                    color: Color(0xFF1F2A2E),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -437,7 +437,7 @@ class _AirborneStorefrontShowcaseState
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     fontSize: 11,
-                                    color: Color(0xFF526160),
+                                    color: Color(0xFF5F6B70),
                                     height: 1.35,
                                   ),
                                 ),
@@ -450,7 +450,7 @@ class _AirborneStorefrontShowcaseState
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 0.9,
-                                      color: Color(0xFF141A1A),
+                                      color: Color(0xFF1F2A2E),
                                       decoration: TextDecoration.underline,
                                     ),
                                   ),
@@ -466,7 +466,7 @@ class _AirborneStorefrontShowcaseState
             ),
           ),
 
-          const Divider(height: 1, color: Color(0xFFDDE7E6)),
+          const Divider(height: 1, color: Color(0xFFE5E7E4)),
         ],
       ),
     );
@@ -496,16 +496,21 @@ class _GemoraHero extends StatelessWidget {
         ? ApiConstants.resolveMediaUrl(product!.images.first)
         : '';
 
+    final hasHeroImage = imgUrl.isNotEmpty;
+    final alignCenter = !hasHeroImage;
+
     final copy = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment:
+          alignCenter ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           'Jewels that Whisper\nYour Story.',
+          textAlign: alignCenter ? TextAlign.center : TextAlign.start,
           style: TextStyle(
             fontFamily: 'PlayfairDisplay',
             color: Colors.white,
-            fontSize: isMobile ? 30 : 46,
+            fontSize: isMobile ? 28 : 44,
             height: 1.08,
             fontWeight: FontWeight.w500,
           ),
@@ -513,72 +518,73 @@ class _GemoraHero extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           'Minimal & Memorable',
+          textAlign: alignCenter ? TextAlign.center : TextAlign.start,
           style: TextStyle(
             fontFamily: 'PlayfairDisplay',
             fontStyle: FontStyle.italic,
-            color: const Color(0xFFE6F4F3),
-            fontSize: isMobile ? 22 : 30,
+            color: AppPalette.tealSoft,
+            fontSize: isMobile ? 19 : 28,
             fontWeight: FontWeight.w400,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         Wrap(
+          alignment: alignCenter ? WrapAlignment.center : WrapAlignment.start,
           spacing: 10,
           runSpacing: 10,
           children: [
             FilledButton.icon(
               onPressed: onShopTap,
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.white.withValues(alpha: 0.22),
-                foregroundColor: Colors.white,
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
+                backgroundColor: Colors.white,
+                foregroundColor: AppPalette.tealDeep,
                 shape: const StadiumBorder(),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
               icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-              label: Text(
-                'Shop Collection ($totalCount)',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+              label: const Text(
+                'Shop Collection',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            FilledButton(
+            OutlinedButton(
               onPressed: onStoryTap,
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF0D5C58),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.75)),
                 shape: const StadiumBorder(),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
               child: const Text(
                 'Custom Studio',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.16),
+            color: Colors.white.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
           ),
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.verified_rounded, color: Colors.white, size: 16),
+              Icon(Icons.verified_rounded, color: Colors.white, size: 15),
               SizedBox(width: 8),
               Text(
-                'BIS Hallmarked · Live Bullion Rates · 4.9/5',
+                'BIS Hallmarked · Live Bullion Rates',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -588,76 +594,63 @@ class _GemoraHero extends StatelessWidget {
       ],
     );
 
-    final heroImage = ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: AspectRatio(
-        aspectRatio: isMobile ? 1.35 : 1.1,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (imgUrl.isNotEmpty)
-              Image.network(
-                imgUrl,
-                cacheWidth: 900,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  color: const Color(0xFF0D5C58),
-                  child: const Icon(
-                    Icons.diamond_outlined,
-                    size: 48,
-                    color: Colors.white54,
+    final heroImage = !hasHeroImage
+        ? null
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+              aspectRatio: isMobile ? 1.5 : 1.1,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.network(
+                    imgUrl,
+                    cacheWidth: 900,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
-                ),
-              )
-            else
-              Container(
-                color: const Color(0xFF0D5C58),
-                child: const Icon(
-                  Icons.diamond_outlined,
-                  size: 48,
-                  color: Colors.white54,
-                ),
-              ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    const Color(0xFF0D5C58).withValues(alpha: 0.35),
-                    Colors.transparent,
-                  ],
-                ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [
+                          AppPalette.tealDeep.withValues(alpha: 0.35),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
-    );
+          );
 
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
-          colors: [Color(0xFF0D5C58), Color(0xFF2B918B), Color(0xFF72C6C0)],
+          colors: [Color(0xFF08524F), Color(0xFF0B6E6A)],
         ),
       ),
       padding: EdgeInsets.fromLTRB(
         hPad,
-        isMobile ? 24 : 38,
+        isMobile ? 20 : 38,
         hPad,
-        isMobile ? 24 : 38,
+        isMobile ? 20 : 38,
       ),
-      child: isMobile
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [copy, const SizedBox(height: 18), heroImage],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(flex: 6, child: copy),
+      child: heroImage == null
+          ? Center(child: copy)
+          : isMobile
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [copy, const SizedBox(height: 16), heroImage],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(flex: 6, child: copy),
                 const SizedBox(width: 28),
                 Expanded(flex: 5, child: heroImage),
               ],
@@ -690,9 +683,9 @@ class _StyleCircleTile extends StatelessWidget {
             height: 84,
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F6F6),
+              color: const Color(0xFFFAF9F6),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFDDE7E6)),
+              border: Border.all(color: const Color(0xFFE5E7E4)),
             ),
             child: ClipOval(
               child: imageUrl.isNotEmpty
@@ -702,12 +695,12 @@ class _StyleCircleTile extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const Icon(
                         Icons.diamond_outlined,
-                        color: Color(0xFF1B7D78),
+                        color: Color(0xFF0B6E6A),
                       ),
                     )
                   : const Icon(
                       Icons.diamond_outlined,
-                      color: Color(0xFF1B7D78),
+                      color: Color(0xFF0B6E6A),
                     ),
             ),
           ),
@@ -722,7 +715,7 @@ class _StyleCircleTile extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF141A1A),
+                color: Color(0xFF1F2A2E),
               ),
             ),
           ),
@@ -759,7 +752,7 @@ class _MintSplitBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: background,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFDDE7E6)),
+          border: Border.all(color: const Color(0xFFE5E7E4)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Row(
@@ -781,7 +774,7 @@ class _MintSplitBanner extends StatelessWidget {
                         fontSize: 20,
                         fontStyle: FontStyle.italic,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF141A1A),
+                        color: Color(0xFF1F2A2E),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -791,7 +784,7 @@ class _MintSplitBanner extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 11.5,
-                        color: Color(0xFF526160),
+                        color: Color(0xFF5F6B70),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -803,14 +796,14 @@ class _MintSplitBanner extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0xFFDDE7E6)),
+                        border: Border.all(color: const Color(0xFFE5E7E4)),
                       ),
                       child: Text(
                         '↗ $cta',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF141A1A),
+                          color: Color(0xFF1F2A2E),
                         ),
                       ),
                     ),
@@ -874,7 +867,7 @@ class _LifestyleHighlightBox extends StatelessWidget {
         height: height,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: const Color(0xFFEAF5F4),
+          color: const Color(0xFFE8F6F5),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Stack(
@@ -896,7 +889,7 @@ class _LifestyleHighlightBox extends StatelessWidget {
                     stops: const [0.55, 1.0],
                     colors: [
                       Colors.transparent,
-                      const Color(0xFF0D5C58).withValues(alpha: 0.72),
+                      const Color(0xFF08524F).withValues(alpha: 0.72),
                     ],
                   ),
                 ),
@@ -932,7 +925,7 @@ class _LifestyleHighlightBox extends StatelessWidget {
                                 )
                               : 'Live Rate',
                           style: const TextStyle(
-                            color: Color(0xFFE6F4F3),
+                            color: Color(0xFFE8F6F5),
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -954,7 +947,7 @@ class _LifestyleHighlightBox extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0D5C58),
+                        color: Color(0xFF08524F),
                       ),
                     ),
                   ),
@@ -988,10 +981,10 @@ class _AquaFilterPill extends StatelessWidget {
         duration: const Duration(milliseconds: 220),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF1B7D78) : const Color(0xFFF3F6F6),
+          color: active ? const Color(0xFF0B6E6A) : const Color(0xFFFAF9F6),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: active ? const Color(0xFF1B7D78) : const Color(0xFFDDE7E6),
+            color: active ? const Color(0xFF0B6E6A) : const Color(0xFFE5E7E4),
           ),
         ),
         child: Text(
@@ -999,7 +992,7 @@ class _AquaFilterPill extends StatelessWidget {
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: active ? Colors.white : const Color(0xFF141A1A),
+            color: active ? Colors.white : const Color(0xFF1F2A2E),
           ),
         ),
       ),
@@ -1028,12 +1021,12 @@ class _GemoraCardGrid extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 36),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Color(0xFFF3F6F6),
+          color: const Color(0xFFFAF9F6),
           borderRadius: BorderRadius.circular(10),
         ),
         child: const Text(
           'No pieces match this filter yet.',
-          style: TextStyle(fontSize: 12.5, color: Color(0xFF526160)),
+          style: TextStyle(fontSize: 12.5, color: Color(0xFF5F6B70)),
         ),
       );
     }
@@ -1107,7 +1100,7 @@ class _GemoraProductCardState extends State<_GemoraProductCard> {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: _hovered
-                      ? const Color(0xFF1B7D78)
+                      ? const Color(0xFF0B6E6A)
                       : const Color(0xFFE3ECEB),
                 ),
               ),
@@ -1128,7 +1121,7 @@ class _GemoraProductCardState extends State<_GemoraProductCard> {
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => const Icon(
                             Icons.diamond_outlined,
-                            color: Color(0xFF1B7D78),
+                            color: Color(0xFF0B6E6A),
                           ),
                         ),
                       ),
@@ -1158,7 +1151,7 @@ class _GemoraProductCardState extends State<_GemoraProductCard> {
                           style: const TextStyle(
                             fontSize: 8.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0D5C58),
+                            color: Color(0xFF08524F),
                           ),
                         ),
                       ),
@@ -1176,7 +1169,7 @@ class _GemoraProductCardState extends State<_GemoraProductCard> {
                         child: const Icon(
                           Icons.favorite_border_rounded,
                           size: 14,
-                          color: Color(0xFF526160),
+                          color: Color(0xFF5F6B70),
                         ),
                       ),
                     ),
@@ -1198,7 +1191,7 @@ class _GemoraProductCardState extends State<_GemoraProductCard> {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF141A1A),
+                          color: Color(0xFF1F2A2E),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1207,7 +1200,7 @@ class _GemoraProductCardState extends State<_GemoraProductCard> {
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1B7D78),
+                          color: Color(0xFF0B6E6A),
                         ),
                       ),
                     ],
@@ -1218,14 +1211,14 @@ class _GemoraProductCardState extends State<_GemoraProductCard> {
                   height: 30,
                   decoration: BoxDecoration(
                     color: _hovered
-                        ? const Color(0xFF1B7D78)
-                        : const Color(0xFFE6F4F3),
+                        ? const Color(0xFF0B6E6A)
+                        : const Color(0xFFE8F6F5),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Icon(
                     Icons.shopping_bag_outlined,
                     size: 15,
-                    color: _hovered ? Colors.white : const Color(0xFF0D5C58),
+                    color: _hovered ? Colors.white : const Color(0xFF08524F),
                   ),
                 ),
               ],

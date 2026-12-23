@@ -67,7 +67,7 @@ class _SiteFooterState extends State<SiteFooter> {
     final hPad = wide ? 48.0 : 20.0;
 
     return Material(
-      color: const Color(0xFF0A1615),
+      color: const Color(0xFF08524F),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1280),
@@ -239,7 +239,7 @@ class _SiteFooterState extends State<SiteFooter> {
                             },
                             style: FilledButton.styleFrom(
                               backgroundColor: const Color(0xFFE6D3A3),
-                              foregroundColor: const Color(0xFF0A1615),
+                              foregroundColor: const Color(0xFF08524F),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(3),
                               ),

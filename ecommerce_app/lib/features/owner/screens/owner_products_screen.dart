@@ -222,7 +222,7 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add Stock',
-        backgroundColor: const Color(0xFF141A1A),
+        backgroundColor: const Color(0xFF1F2A2E),
         foregroundColor: Colors.white,
         onPressed: () => context.go('/owner/products/new'),
         child: const Icon(Icons.add),
@@ -356,7 +356,7 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4FAF9),
+                  color: const Color(0xFFFAF9F6),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFFD4AF37)),
                 ),
@@ -367,7 +367,7 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
                   children: [
                     Text(
                       '${_selectedProductIds.length} stock piece(s) selected',
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF141A1A)),
+                      style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1F2A2E)),
                     ),
                     OutlinedButton.icon(
                       onPressed: _updatingPublication
@@ -619,7 +619,7 @@ class _OwnerProductsScreenState extends State<OwnerProductsScreen> {
                             icon: const Icon(
                               Icons.rate_review_outlined,
                               size: 18,
-                              color: Color(0xFF0D5C58),
+                              color: Color(0xFF08524F),
                             ),
                             onPressed: () => showProductReviewDialog(
                               context,
@@ -808,7 +808,7 @@ class _DribbbleStockCard extends StatelessWidget {
         : '';
 
     return Material(
-      color: selected ? const Color(0xFFF4FAF9) : Colors.white,
+      color: selected ? const Color(0xFFFAF9F6) : Colors.white,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -818,7 +818,7 @@ class _DribbbleStockCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? const Color(0xFF141A1A) : AppPalette.divider,
+              color: selected ? const Color(0xFF1F2A2E) : AppPalette.divider,
               width: selected ? 1.6 : 1,
             ),
             boxShadow: [
@@ -838,7 +838,7 @@ class _DribbbleStockCard extends StatelessWidget {
                 height: 68,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4FAF9),
+                  color: const Color(0xFFFAF9F6),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppPalette.divider.withValues(alpha: 0.6)),
                 ),
@@ -955,7 +955,7 @@ class _DribbbleStockCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF141A1A),
+                        color: Color(0xFF1F2A2E),
                       ),
                     ),
                   ],
@@ -973,7 +973,7 @@ class _DribbbleStockCard extends StatelessWidget {
                             child: Icon(
                               Icons.rate_review_outlined,
                               size: 15,
-                              color: Color(0xFF0D5C58),
+                              color: Color(0xFF08524F),
                             ),
                           ),
                         ),
@@ -1045,7 +1045,7 @@ class _HoverMagnifiedStockImageState extends State<_HoverMagnifiedStockImage> {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFFF4FAF9),
+          color: const Color(0xFFFAF9F6),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.black12),
         ),
@@ -1109,7 +1109,7 @@ class _HoverMagnifiedStockImageState extends State<_HoverMagnifiedStockImage> {
                           widget.sku,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 10.5, color: Color(0xFF0D5C58)),
+                          style: const TextStyle(fontSize: 10.5, color: Color(0xFF08524F)),
                         ),
                       ],
                     ),
@@ -1128,7 +1128,7 @@ class _HoverMagnifiedStockImageState extends State<_HoverMagnifiedStockImage> {
             height: 44,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: const Color(0xFFF4FAF9),
+              color: const Color(0xFFFAF9F6),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: Colors.black12),
             ),

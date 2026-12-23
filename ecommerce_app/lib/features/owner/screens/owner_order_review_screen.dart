@@ -489,7 +489,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                       horizontal: 20,
                       vertical: 14,
                     ),
-                    color: const Color(0xFF141A1A),
+                    color: const Color(0xFF1F2A2E),
                     child: Row(
                       children: [
                         Container(
@@ -1002,7 +1002,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                             live.status != CustomOrderStatus.rejected)
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF0D5C58),
+                              backgroundColor: const Color(0xFF08524F),
                               foregroundColor: Colors.white,
                             ),
                             icon: const Icon(Icons.factory_outlined, size: 17),
@@ -1533,7 +1533,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
       child: _ErpReviewTableContainer(
         child: DataTable(
           showCheckboxColumn: false,
-          headingRowColor: const WidgetStatePropertyAll(Color(0xFFF4FAF9)),
+          headingRowColor: const WidgetStatePropertyAll(Color(0xFFFAF9F6)),
           dataRowMinHeight: 62,
           dataRowMaxHeight: 96,
           columnSpacing: 12,
@@ -1569,7 +1569,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                         order.customOrderNumber,
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF141A1A),
+                          color: Color(0xFF1F2A2E),
                         ),
                       ),
                       if (order.erpOrderNumber.isNotEmpty ||
@@ -1646,13 +1646,13 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                           _MiniCountBadge(
                             icon: Icons.photo_outlined,
                             label: '$imgCount',
-                            color: const Color(0xFF0D5C58),
+                            color: const Color(0xFF08524F),
                           ),
                         if (vidCount > 0)
                           _MiniCountBadge(
                             icon: Icons.videocam_outlined,
                             label: '$vidCount',
-                            color: const Color(0xFF141A1A),
+                            color: const Color(0xFF1F2A2E),
                           ),
                         if (imgCount == 0 && vidCount == 0)
                           Text(
@@ -1678,7 +1678,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF0D5C58),
+                            color: Color(0xFF08524F),
                           ),
                         ),
                     ],
@@ -1751,7 +1751,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                           order.status != CustomOrderStatus.rejected)
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF0D5C58),
+                            backgroundColor: const Color(0xFF08524F),
                             foregroundColor: Colors.white,
                             visualDensity: VisualDensity.compact,
                             padding: const EdgeInsets.symmetric(
@@ -1813,7 +1813,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
       child: _ErpReviewTableContainer(
         child: DataTable(
           showCheckboxColumn: false,
-          headingRowColor: const WidgetStatePropertyAll(Color(0xFFF4FAF9)),
+          headingRowColor: const WidgetStatePropertyAll(Color(0xFFFAF9F6)),
           dataRowMinHeight: 58,
           dataRowMaxHeight: 88,
           columnSpacing: 18,
@@ -1839,7 +1839,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                         order.orderNumber,
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF141A1A),
+                          color: Color(0xFF1F2A2E),
                         ),
                       ),
                       if (order.erpOrderNumber.isNotEmpty ||
@@ -1912,7 +1912,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF0D5C58),
+                            color: Color(0xFF08524F),
                           ),
                         ),
                     ],
@@ -1954,7 +1954,7 @@ class _OwnerOrderReviewScreenState extends State<OwnerOrderReviewScreen> {
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             visualDensity: VisualDensity.compact,
-                            foregroundColor: const Color(0xFF0D5C58),
+                            foregroundColor: const Color(0xFF08524F),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                               vertical: 8,
@@ -2137,7 +2137,7 @@ class _CustomOrderItemDetailCard extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF141A1A),
+                    color: const Color(0xFF1F2A2E),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -2160,7 +2160,7 @@ class _CustomOrderItemDetailCard extends StatelessWidget {
                   '×${item.quantity}',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0D5C58),
+                    color: Color(0xFF08524F),
                   ),
                 ),
                 if (item.estimatedPrice != null)
@@ -2168,7 +2168,7 @@ class _CustomOrderItemDetailCard extends StatelessWidget {
                     '· Est. ₹${item.estimatedPrice!.toStringAsFixed(0)}',
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF141A1A),
+                      color: Color(0xFF1F2A2E),
                     ),
                   ),
               ],

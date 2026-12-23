@@ -256,7 +256,7 @@ class _OwnerStaffScreenState extends State<OwnerStaffScreen> {
                     },
                     children: [
                       const TableRow(
-                        decoration: BoxDecoration(color: Color(0xFFF4FAF9)),
+                        decoration: BoxDecoration(color: Color(0xFFFAF9F6)),
                         children: [
                           Padding(
                             padding: EdgeInsets.all(8),
@@ -428,20 +428,20 @@ class _OwnerStaffScreenState extends State<OwnerStaffScreen> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF4FAF9),
+                color: const Color(0xFFFAF9F6),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: const Color(0xFFE0D1B8)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.admin_panel_settings_outlined, size: 18, color: Color(0xFF141A1A)),
+                  const Icon(Icons.admin_panel_settings_outlined, size: 18, color: Color(0xFF1F2A2E)),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       erp.isSuperAdmin
                           ? 'Super Admin Access Active — you hold unrestricted access across all ERP, Orders, Workshop, Billing & Master modules and control staff CRUD grants below.'
                           : 'Role-Based Access Control — Super Admin grants explicit View / Create / Edit / Delete permissions per screen.',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF141A1A)),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1F2A2E)),
                     ),
                   ),
                 ],

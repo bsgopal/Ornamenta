@@ -117,7 +117,7 @@ class _DashboardKanbanBoardState extends State<DashboardKanbanBoard> {
           column: col,
           categoryLabel: 'Custom Order',
           priorityScore: col == _KanbanColumn.todo ? 8 : 6,
-          priorityColor: const Color(0xFF141A1A),
+          priorityColor: const Color(0xFF1F2A2E),
           statusLabel: c.status.name,
           progress: progress,
           assigneeName: c.customerName.isEmpty ? 'Customer' : c.customerName,
@@ -288,7 +288,7 @@ class _DashboardKanbanBoardState extends State<DashboardKanbanBoard> {
           column: col,
           categoryLabel: 'Storefront',
           priorityScore: 5,
-          priorityColor: const Color(0xFF141A1A),
+          priorityColor: const Color(0xFF1F2A2E),
           statusLabel: o.status.label,
           progress: progress,
           assigneeName: o.customerName.isEmpty ? 'Buyer' : o.customerName,
@@ -528,7 +528,7 @@ class _KanbanColumnView extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 17, color: const Color(0xFF141A1A)),
+              Icon(icon, size: 17, color: const Color(0xFF1F2A2E)),
               const SizedBox(width: 7),
               Text(
                 title,
@@ -646,7 +646,7 @@ class _BoardCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: selected ? const Color(0xFF141A1A) : AppPalette.divider,
+              color: selected ? const Color(0xFF1F2A2E) : AppPalette.divider,
               width: selected ? 1.6 : 1,
             ),
             boxShadow: [
@@ -747,7 +747,7 @@ class _BoardCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 12,
-                    backgroundColor: const Color(0xFF141A1A),
+                    backgroundColor: const Color(0xFF1F2A2E),
                     child: Text(
                       initials,
                       style: const TextStyle(
@@ -777,7 +777,7 @@ class _BoardCard extends StatelessWidget {
                       value: task.progress,
                       strokeWidth: 2.2,
                       backgroundColor: AppPalette.divider,
-                      color: const Color(0xFF141A1A),
+                      color: const Color(0xFF1F2A2E),
                     ),
                   ),
                   const SizedBox(width: 5),
@@ -937,7 +937,7 @@ class _DetailPanel extends StatelessWidget {
                             value: task.progress,
                             minHeight: 7,
                             backgroundColor: AppPalette.surfaceMuted,
-                            color: const Color(0xFF141A1A),
+                            color: const Color(0xFF1F2A2E),
                           ),
                         ),
                       ),
@@ -1128,7 +1128,7 @@ class _DetailPanel extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onOpenModule,
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF141A1A),
+                    backgroundColor: const Color(0xFF1F2A2E),
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(42),
                     shape: RoundedRectangleBorder(
@@ -1208,7 +1208,7 @@ class _TabBtn extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? const Color(0xFF141A1A) : Colors.transparent,
+              color: selected ? const Color(0xFF1F2A2E) : Colors.transparent,
               width: 2.2,
             ),
           ),

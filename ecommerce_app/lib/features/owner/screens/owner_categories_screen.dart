@@ -334,7 +334,7 @@ class _OwnerCategoriesScreenState extends State<OwnerCategoriesScreen> {
           ),
           FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF141A1A),
+              backgroundColor: const Color(0xFF1F2A2E),
               foregroundColor: const Color(0xFFF3DFA2),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               shape: RoundedRectangleBorder(
@@ -587,7 +587,7 @@ class _OwnerCategoriesScreenState extends State<OwnerCategoriesScreen> {
                                 Switch(
                                   value: item.patch.visible,
                                   activeThumbColor: Colors.white,
-                                  activeTrackColor: const Color(0xFF141A1A),
+                                  activeTrackColor: const Color(0xFF1F2A2E),
                                   inactiveThumbColor: Colors.white,
                                   inactiveTrackColor: AppPalette.border,
                                   onChanged: (visible) =>
@@ -1145,7 +1145,7 @@ class _CreateOrAddMenuDialogState extends State<_CreateOrAddMenuDialog> {
                       ),
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF141A1A),
+                          backgroundColor: const Color(0xFF1F2A2E),
                           foregroundColor: const Color(0xFFF3DFA2),
                         ),
                         onPressed: _labelCtrl.text.trim().isEmpty

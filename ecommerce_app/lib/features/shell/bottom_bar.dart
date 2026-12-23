@@ -38,7 +38,7 @@ class BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const activeColor = Color(0xFF0D5C58);
+    const activeColor = Color(0xFF08524F);
 
     return Container(
       decoration: const BoxDecoration(

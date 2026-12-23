@@ -266,7 +266,7 @@ class _OwnerWorkshopConsumptionScreenState extends State<OwnerWorkshopConsumptio
                         children: [
                           Chip(
                             label: Text('Calculated Net Metal Weight: ${_netGrams.toStringAsFixed(3)} g', style: const TextStyle(fontWeight: FontWeight.w700)),
-                            backgroundColor: const Color(0xFFF4FAF9),
+                            backgroundColor: const Color(0xFFFAF9F6),
                           ),
                           FilledButton.icon(
                             onPressed: _saving ? null : () => _submit(erp),

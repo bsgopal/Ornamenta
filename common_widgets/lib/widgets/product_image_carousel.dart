@@ -1072,7 +1072,7 @@ class ProductHoverZoomGalleryState extends State<ProductHoverZoomGallery> {
               ),
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4FAF9),
+                  color: const Color(0xFFFAF9F6),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: const Color(0xFFD4AF37),
@@ -1131,7 +1131,7 @@ class ProductHoverZoomGalleryState extends State<ProductHoverZoomGallery> {
                               Icon(
                                 Icons.zoom_in_rounded,
                                 size: 14,
-                                color: Color(0xFF0D5C58),
+                                color: Color(0xFF08524F),
                               ),
                               SizedBox(width: 4),
                               Text(
@@ -1139,7 +1139,7 @@ class ProductHoverZoomGalleryState extends State<ProductHoverZoomGallery> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0D5C58),
+                                  color: Color(0xFF08524F),
                                 ),
                               ),
                             ],
@@ -1209,7 +1209,7 @@ class ProductHoverZoomGalleryState extends State<ProductHoverZoomGallery> {
               key: _viewportKey,
               height: leadHeight,
               decoration: BoxDecoration(
-                color: const Color(0xFFF4FAF9),
+                color: const Color(0xFFFAF9F6),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFE2D6C0), width: 1.2),
                 boxShadow: [
@@ -1384,7 +1384,7 @@ class ProductHoverZoomGalleryState extends State<ProductHoverZoomGallery> {
                             icon: const Icon(
                               Icons.fullscreen,
                               size: 22,
-                              color: Color(0xFF0D5C58),
+                              color: Color(0xFF08524F),
                             ),
                             tooltip: 'View Full Screen',
                             onPressed: () {
@@ -1420,7 +1420,7 @@ class ProductHoverZoomGalleryState extends State<ProductHoverZoomGallery> {
                                   decoration: BoxDecoration(
                                     color: hovering
                                         ? const Color(
-                                            0xFF0D5C58,
+                                            0xFF08524F,
                                           ).withValues(alpha: 0.9)
                                         : Colors.black.withValues(alpha: 0.6),
                                     borderRadius: BorderRadius.circular(20),

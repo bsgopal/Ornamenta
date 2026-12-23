@@ -704,7 +704,7 @@ class _ListingViewState extends State<ListingView> {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF141A1A),
+                        color: Color(0xFF1F2A2E),
                       ),
                     ),
                   ),
@@ -821,17 +821,17 @@ class _ListingViewState extends State<ListingView> {
                 minimumSize: const Size(34, 34),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 backgroundColor: selected == columns
-                    ? const Color(0xFF0D5C58)
+                    ? const Color(0xFF08524F)
                     : Colors.transparent,
                 foregroundColor: selected == columns
-                    ? const Color(0xFF1B7D78)
+                    ? const Color(0xFF0B6E6A)
                     : AppPalette.textSecondary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(6),
                   side: BorderSide(
                     color: selected == columns
-                        ? const Color(0xFF1B7D78)
-                        : const Color(0xFFDDE7E6),
+                        ? const Color(0xFF0B6E6A)
+                        : const Color(0xFFE5E7E4),
                   ),
                 ),
               ),

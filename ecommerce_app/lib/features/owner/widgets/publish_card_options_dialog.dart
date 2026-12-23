@@ -60,7 +60,7 @@ Future<StorefrontCardDisplayConfig?> promptPublishCardOptions(
                     width: double.infinity,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4FAF9),
+                      color: const Color(0xFFFAF9F6),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFFD4AF37)),
                     ),

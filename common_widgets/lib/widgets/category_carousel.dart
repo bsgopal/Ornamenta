@@ -305,7 +305,7 @@ class _CategoryTileState extends State<_CategoryTile> {
                                 placeholderIcon:
                                     item.icon ?? Icons.diamond_outlined,
                                 placeholderColor: Colors.transparent,
-                                placeholderAccent: const Color(0xFF0D5C58),
+                                placeholderAccent: const Color(0xFF08524F),
                               )
                             : item.icon != null
                             ? Icon(
@@ -331,7 +331,7 @@ class _CategoryTileState extends State<_CategoryTile> {
                           fontSize: _labelFontSize + 1,
                           fontWeight: FontWeight.w600,
                           color: _hovered
-                              ? const Color(0xFF0D5C58)
+                              ? const Color(0xFF08524F)
                               : AppPalette.textPrimary,
                           height: _labelLineHeight,
                         ),

@@ -197,12 +197,12 @@ class _AddressesScreenState extends State<AddressesScreen> {
                     vertical: 16,
                   ),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF4FAF9),
+                    color: Color(0xFFFAF9F6),
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(12),
                     ),
                     border: Border(
-                      bottom: BorderSide(color: Color(0xFFDDE7E6)),
+                      bottom: BorderSide(color: Color(0xFFE5E7E4)),
                     ),
                   ),
                   child: Row(
@@ -215,14 +215,14 @@ class _AddressesScreenState extends State<AddressesScreen> {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF141A1A),
+                          color: Color(0xFF1F2A2E),
                         ),
                       ),
                       IconButton(
                         icon: const Icon(
                           Icons.close,
                           size: 20,
-                          color: Color(0xFF526160),
+                          color: Color(0xFF5F6B70),
                         ),
                         onPressed: () => Navigator.pop(dialogContext, false),
                       ),
@@ -256,10 +256,10 @@ class _AddressesScreenState extends State<AddressesScreen> {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEAF5F4),
+                              color: const Color(0xFFE8F6F5),
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: const Color(0xFFDDE7E6),
+                                color: const Color(0xFFE5E7E4),
                               ),
                             ),
                             child: const Text(
@@ -267,7 +267,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF141A1A),
+                                color: Color(0xFF1F2A2E),
                               ),
                             ),
                           ),
@@ -466,7 +466,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: const Color(0xFFDDE7E6),
+                                color: const Color(0xFFE5E7E4),
                               ),
                             ),
                             child: DropdownButtonHideUnderline(
@@ -520,11 +520,11 @@ class _AddressesScreenState extends State<AddressesScreen> {
                                   side: BorderSide(
                                     color: selectedLabel == opt
                                         ? const Color(0xFFD4AF37)
-                                        : const Color(0xFFDDE7E6),
+                                        : const Color(0xFFE5E7E4),
                                   ),
                                   labelStyle: TextStyle(
                                     color: selectedLabel == opt
-                                        ? const Color(0xFF0D5C58)
+                                        ? const Color(0xFF08524F)
                                         : const Color(0xFF475569),
                                     fontWeight: selectedLabel == opt
                                         ? FontWeight.bold
@@ -548,11 +548,11 @@ class _AddressesScreenState extends State<AddressesScreen> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF141A1A),
+                                color: Color(0xFF1F2A2E),
                               ),
                             ),
                             value: isDefault,
-                            activeColor: const Color(0xFF0D5C58),
+                            activeColor: const Color(0xFF08524F),
                             onChanged: (val) =>
                                 setModalState(() => isDefault = val ?? false),
                           ),
@@ -569,11 +569,11 @@ class _AddressesScreenState extends State<AddressesScreen> {
                     vertical: 14,
                   ),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF4FAF9),
+                    color: Color(0xFFFAF9F6),
                     borderRadius: BorderRadius.vertical(
                       bottom: Radius.circular(12),
                     ),
-                    border: Border(top: BorderSide(color: Color(0xFFDDE7E6))),
+                    border: Border(top: BorderSide(color: Color(0xFFE5E7E4))),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
@@ -751,11 +751,11 @@ class _AddressesScreenState extends State<AddressesScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
+        borderSide: const BorderSide(color: Color(0xFFE5E7E4)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
+        borderSide: const BorderSide(color: Color(0xFFE5E7E4)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
@@ -768,7 +768,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4FAF9),
+      backgroundColor: const Color(0xFFFAF9F6),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         child: Center(
@@ -789,7 +789,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                         'Home',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF526160),
+                          color: Color(0xFF5F6B70),
                         ),
                       ),
                     ),
@@ -803,7 +803,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                         'Your Account',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF526160),
+                          color: Color(0xFF5F6B70),
                         ),
                       ),
                     ),
@@ -816,7 +816,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF141A1A),
+                        color: Color(0xFF1F2A2E),
                       ),
                     ),
                   ],
@@ -830,7 +830,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF141A1A),
+                    color: Color(0xFF1F2A2E),
                   ),
                 ),
 
@@ -913,7 +913,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFDDE7E6), width: 1.8),
+            border: Border.all(color: const Color(0xFFE5E7E4), width: 1.8),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.02),
@@ -932,13 +932,13 @@ class _AddressesScreenState extends State<AddressesScreen> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF141A1A),
+                  color: Color(0xFF1F2A2E),
                 ),
               ),
               SizedBox(height: 4),
               Text(
                 'Add delivery address for orders & gifts',
-                style: TextStyle(fontSize: 12, color: Color(0xFF526160)),
+                style: TextStyle(fontSize: 12, color: Color(0xFF5F6B70)),
               ),
             ],
           ),
@@ -956,7 +956,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
         border: Border.all(
           color: addr.isDefault
               ? const Color(0xFFD4AF37)
-              : const Color(0xFFDDE7E6),
+              : const Color(0xFFE5E7E4),
           width: addr.isDefault ? 1.6 : 1.0,
         ),
         boxShadow: [
@@ -990,7 +990,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                       const Icon(
                         Icons.check_circle,
                         size: 12,
-                        color: Color(0xFF0D5C58),
+                        color: Color(0xFF08524F),
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -998,7 +998,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF0D5C58),
+                          color: Color(0xFF08524F),
                         ),
                       ),
                     ],
@@ -1011,7 +1011,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAF5F4),
+                    color: const Color(0xFFE8F6F5),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -1034,7 +1034,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF141A1A),
+              color: Color(0xFF1F2A2E),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1073,7 +1073,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                       'Landmark: ${addr.landmark}',
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF526160),
+                        color: Color(0xFF5F6B70),
                         height: 1.3,
                       ),
                       maxLines: 1,
@@ -1084,20 +1084,20 @@ class _AddressesScreenState extends State<AddressesScreen> {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF141A1A),
+                      color: Color(0xFF1F2A2E),
                       height: 1.3,
                     ),
                   ),
                   const Text(
                     'India',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF526160)),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF5F6B70)),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Phone: ${addr.phone}',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF141A1A),
+                      color: Color(0xFF1F2A2E),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -1106,7 +1106,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
             ),
           ),
 
-          const Divider(height: 16, color: Color(0xFFDDE7E6)),
+          const Divider(height: 16, color: Color(0xFFE5E7E4)),
 
           // Actions Row: Edit | Remove | Set as default
           Wrap(
@@ -1128,7 +1128,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                   ),
                 ),
               ),
-              const Text('  |  ', style: TextStyle(color: Color(0xFFDDE7E6))),
+              const Text('  |  ', style: TextStyle(color: Color(0xFFE5E7E4))),
               InkWell(
                 onTap: () => _removeAddress(addr),
                 child: const Padding(
@@ -1144,7 +1144,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
                 ),
               ),
               if (!addr.isDefault) ...[
-                const Text('  |  ', style: TextStyle(color: Color(0xFFDDE7E6))),
+                const Text('  |  ', style: TextStyle(color: Color(0xFFE5E7E4))),
                 InkWell(
                   onTap: () => _setDefault(addr),
                   child: const Padding(

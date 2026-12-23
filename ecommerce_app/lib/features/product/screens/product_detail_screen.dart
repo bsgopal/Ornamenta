@@ -160,9 +160,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   fallback: catalogueLocation(category: product.category),
                 ),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF0D5C58),
+                  foregroundColor: const Color(0xFF08524F),
                   backgroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFDDE7E6)),
+                  side: const BorderSide(color: Color(0xFFE5E7E4)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 8,
@@ -539,7 +539,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDDE7E6)),
+        border: Border.all(color: const Color(0xFFE5E7E4)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0D0D5C58),
@@ -793,7 +793,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             padding: const EdgeInsets.only(bottom: 10),
             decoration: const BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: Color(0xFFDDE7E6), width: 1),
+                bottom: BorderSide(color: Color(0xFFE5E7E4), width: 1),
               ),
             ),
             child: Column(
@@ -812,7 +812,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.overline.copyWith(
-                    color: const Color(0xFF0D5C58),
+                    color: const Color(0xFF08524F),
                     letterSpacing: 1.5,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -827,7 +827,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     fontWeight: FontWeight.w700,
                     height: 1.12,
                     letterSpacing: -0.4,
-                    color: const Color(0xFF141A1A),
+                    color: const Color(0xFF1F2A2E),
                   ),
                 ),
                 if (product.sku.trim().isNotEmpty) ...[
@@ -865,7 +865,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     '${product.reviewCount} ratings · Read & rate reviews',
                     style: AppTypography.caption.copyWith(
                       fontSize: 12.5,
-                      color: const Color(0xFF0D5C58),
+                      color: const Color(0xFF08524F),
                       fontWeight: FontWeight.w600,
                       decoration: TextDecoration.underline,
                       decorationColor: const Color(0xFF72C6C0),
@@ -897,7 +897,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         fontFamily: 'PlayfairDisplay',
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF141A1A),
+                        color: const Color(0xFF1F2A2E),
                         height: 1.15,
                       ),
                     ),
@@ -918,8 +918,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         padding: const EdgeInsets.only(bottom: 3),
                         child: ProductBadge(
                           label: '${product.discountPercent}% off',
-                          background: const Color(0xFFE6F4F3),
-                          foreground: const Color(0xFF0D5C58),
+                          background: const Color(0xFFE8F6F5),
+                          foreground: const Color(0xFF08524F),
                         ),
                       ),
                     ],
@@ -962,7 +962,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE6F4F3),
+                    color: const Color(0xFFE8F6F5),
                     borderRadius: AppRadius.allPill,
                     border: Border.all(color: const Color(0xFFC5E3E0)),
                   ),
@@ -972,7 +972,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       const Icon(
                         Icons.verified,
                         size: 13,
-                        color: Color(0xFF0D5C58),
+                        color: Color(0xFF08524F),
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -980,7 +980,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         style: AppTypography.caption.copyWith(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF0D5C58),
+                          color: const Color(0xFF08524F),
                         ),
                       ),
                     ],
@@ -1012,9 +1012,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFF4FAF9),
+                color: const Color(0xFFFAF9F6),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFDDE7E6)),
+                border: Border.all(color: const Color(0xFFE5E7E4)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1024,7 +1024,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       const Icon(
                         Icons.tune_rounded,
                         size: 16,
-                        color: Color(0xFF0D5C58),
+                        color: Color(0xFF08524F),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -1033,7 +1033,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           style: AppTypography.subtitle.copyWith(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF141A1A),
+                            color: const Color(0xFF1F2A2E),
                           ),
                         ),
                       ),
@@ -1043,7 +1043,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE6F4F3),
+                          color: const Color(0xFFE8F6F5),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
@@ -1051,7 +1051,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF0D5C58),
+                            color: Color(0xFF08524F),
                           ),
                         ),
                       ),
@@ -1533,7 +1533,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         child: FilledButton.icon(
                           onPressed: () => _add(context, buyNow: false),
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF1B7D78),
+                            backgroundColor: const Color(0xFF0B6E6A),
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(
@@ -1569,10 +1569,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         child: OutlinedButton.icon(
                           onPressed: () => _add(context, buyNow: true),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF0D5C58),
-                            backgroundColor: const Color(0xFFE6F4F3),
+                            foregroundColor: const Color(0xFF08524F),
+                            backgroundColor: const Color(0xFFE8F6F5),
                             side: const BorderSide(
-                              color: Color(0xFF1B7D78),
+                              color: Color(0xFF0B6E6A),
                               width: 1,
                             ),
                             padding: const EdgeInsets.symmetric(
@@ -1607,7 +1607,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     FilledButton.icon(
                       onPressed: () => _add(context, buyNow: false),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF1B7D78),
+                        backgroundColor: const Color(0xFF0B6E6A),
                         foregroundColor: Colors.white,
                         elevation: 0,
                         minimumSize: const Size(0, 44),
@@ -1621,10 +1621,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     OutlinedButton(
                       onPressed: () => _add(context, buyNow: true),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF0D5C58),
-                        backgroundColor: const Color(0xFFE6F4F3),
+                        foregroundColor: const Color(0xFF08524F),
+                        backgroundColor: const Color(0xFFE8F6F5),
                         side: const BorderSide(
-                          color: Color(0xFF1B7D78),
+                          color: Color(0xFF0B6E6A),
                           width: 1,
                         ),
                         minimumSize: const Size(0, 44),
@@ -1645,9 +1645,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     OutlinedButton.icon(
                       onPressed: () => _enquire(config, product),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF0D5C58),
+                        foregroundColor: const Color(0xFF08524F),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Color(0xFFDDE7E6)),
+                        side: const BorderSide(color: Color(0xFFE5E7E4)),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 8,
@@ -1670,15 +1670,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     onPressed: () => store.toggleWishlist(product.id),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: liked
-                          ? const Color(0xFF0D5C58)
-                          : const Color(0xFF0D5C58),
+                          ? const Color(0xFF08524F)
+                          : const Color(0xFF08524F),
                       backgroundColor: liked
-                          ? const Color(0xFFE6F4F3)
+                          ? const Color(0xFFE8F6F5)
                           : Colors.white,
                       side: BorderSide(
                         color: liked
-                            ? const Color(0xFF1B7D78)
-                            : const Color(0xFFDDE7E6),
+                            ? const Color(0xFF0B6E6A)
+                            : const Color(0xFFE5E7E4),
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -1775,7 +1775,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
-            color: const Color(0xFFE6F4F3),
+            color: const Color(0xFFE8F6F5),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: const Color(0xFFB8DCDA),
@@ -1783,7 +1783,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.verified, size: 16, color: Color(0xFF0D5C58)),
+              const Icon(Icons.verified, size: 16, color: Color(0xFF08524F)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1791,7 +1791,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF141A1A),
+                    color: Color(0xFF1F2A2E),
                   ),
                 ),
               ),
@@ -1850,9 +1850,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   vertical: AppSpacing.xs + 2,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4FAF9),
+                  color: const Color(0xFFFAF9F6),
                   borderRadius: AppRadius.allPill,
-                  border: Border.all(color: const Color(0xFFDDE7E6)),
+                  border: Border.all(color: const Color(0xFFE5E7E4)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1860,7 +1860,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     const Icon(
                       Icons.local_offer_outlined,
                       size: 13,
-                      color: Color(0xFF0D5C58),
+                      color: Color(0xFF08524F),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Text(
@@ -1882,12 +1882,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     Widget item(IconData icon, String label) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: const Color(0xFF1B7D78)),
+        Icon(icon, size: 15, color: const Color(0xFF0B6E6A)),
         const SizedBox(width: AppSpacing.xs),
         Text(
           label,
           style: AppTypography.caption.copyWith(
-            color: const Color(0xFF141A1A),
+            color: const Color(0xFF1F2A2E),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -1897,9 +1897,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4FAF9),
+        color: const Color(0xFFFAF9F6),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFDDE7E6)),
+        border: Border.all(color: const Color(0xFFE5E7E4)),
       ),
       child: Wrap(
         spacing: AppSpacing.lg,
@@ -2093,7 +2093,7 @@ class _BuyBar extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFDDE7E6))),
+        border: Border(top: BorderSide(color: Color(0xFFE5E7E4))),
       ),
       child: SafeArea(
         top: false,
@@ -2112,9 +2112,9 @@ class _BuyBar extends StatelessWidget {
                           OutlinedButton.icon(
                             onPressed: onEnquire,
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF0D5C58),
+                              foregroundColor: const Color(0xFF08524F),
                               backgroundColor: Colors.white,
-                              side: const BorderSide(color: Color(0xFFDDE7E6)),
+                              side: const BorderSide(color: Color(0xFFE5E7E4)),
                               minimumSize: const Size(0, 42),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
@@ -2138,7 +2138,7 @@ class _BuyBar extends StatelessWidget {
                             child: FilledButton.icon(
                               onPressed: enabled ? onAddToBag : null,
                               style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xFF1B7D78),
+                                backgroundColor: const Color(0xFF0B6E6A),
                                 foregroundColor: Colors.white,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
@@ -2166,10 +2166,10 @@ class _BuyBar extends StatelessWidget {
                             child: OutlinedButton(
                               onPressed: enabled ? onBuyNow : null,
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF0D5C58),
-                                backgroundColor: const Color(0xFFE6F4F3),
+                                foregroundColor: const Color(0xFF08524F),
+                                backgroundColor: const Color(0xFFE8F6F5),
                                 side: const BorderSide(
-                                  color: Color(0xFF1B7D78),
+                                  color: Color(0xFF0B6E6A),
                                   width: 1,
                                 ),
                                 shape: RoundedRectangleBorder(
@@ -2200,9 +2200,9 @@ class _BuyBar extends StatelessWidget {
                       child: OutlinedButton.icon(
                         onPressed: onEnquire,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF0D5C58),
+                          foregroundColor: const Color(0xFF08524F),
                           backgroundColor: Colors.white,
-                          side: const BorderSide(color: Color(0xFFDDE7E6)),
+                          side: const BorderSide(color: Color(0xFFE5E7E4)),
                           minimumSize: const Size(0, 36),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -2229,7 +2229,7 @@ class _BuyBar extends StatelessWidget {
                           child: FilledButton.icon(
                             onPressed: enabled ? onAddToBag : null,
                             style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF1B7D78),
+                              backgroundColor: const Color(0xFF0B6E6A),
                               foregroundColor: Colors.white,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
@@ -2259,10 +2259,10 @@ class _BuyBar extends StatelessWidget {
                           child: OutlinedButton(
                             onPressed: enabled ? onBuyNow : null,
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF0D5C58),
-                              backgroundColor: const Color(0xFFE6F4F3),
+                              foregroundColor: const Color(0xFF08524F),
+                              backgroundColor: const Color(0xFFE8F6F5),
                               side: const BorderSide(
-                                color: Color(0xFF1B7D78),
+                                color: Color(0xFF0B6E6A),
                                 width: 1,
                               ),
                               shape: RoundedRectangleBorder(
@@ -2525,9 +2525,9 @@ class _PincodeCheckState extends State<_PincodeCheck> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4FAF9),
+        color: const Color(0xFFFAF9F6),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFDDE7E6)),
+        border: Border.all(color: const Color(0xFFE5E7E4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2538,13 +2538,13 @@ class _PincodeCheckState extends State<_PincodeCheck> {
               const Icon(
                 Icons.location_on_outlined,
                 size: 16,
-                color: Color(0xFF0D5C58),
+                color: Color(0xFF08524F),
               ),
               const SizedBox(width: 6),
               Text(
                 'Check delivery',
                 style: AppTypography.subtitle.copyWith(
-                  color: const Color(0xFF141A1A),
+                  color: const Color(0xFF1F2A2E),
                 ),
               ),
             ],
@@ -2565,11 +2565,11 @@ class _PincodeCheckState extends State<_PincodeCheck> {
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
+                  borderSide: const BorderSide(color: Color(0xFFE5E7E4)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
+                  borderSide: const BorderSide(color: Color(0xFFE5E7E4)),
                 ),
               ),
               items: _addresses
@@ -2618,11 +2618,11 @@ class _PincodeCheckState extends State<_PincodeCheck> {
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
-                        borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7E4)),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
-                        borderSide: const BorderSide(color: Color(0xFFDDE7E6)),
+                        borderSide: const BorderSide(color: Color(0xFFE5E7E4)),
                       ),
                     ),
                   ),
@@ -2633,7 +2633,7 @@ class _PincodeCheckState extends State<_PincodeCheck> {
                   child: FilledButton(
                     onPressed: _check,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF1B7D78),
+                      backgroundColor: const Color(0xFF0B6E6A),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 20),

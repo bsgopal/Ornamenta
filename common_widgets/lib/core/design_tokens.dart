@@ -71,66 +71,67 @@ class AppRadius {
 class AppPalette {
   const AppPalette._();
 
-  /// Crisp gallery white page background (GEMORA fine-jewellery canvas).
-  static const Color background = Color(0xFFFFFFFF);
-  /// Clean white for drawers, modals, and elevated inputs.
+  /// Soft ivory customer page background (`#FAF9F6`).
+  static const Color background = Color(0xFFFAF9F6);
+  /// Clean white for header, menus, cards, forms, dialogs, and tables.
   static const Color surface = Color(0xFFFFFFFF);
-  /// Soft ice-mint / whisper mist well for product & stock photography.
-  static const Color surfaceMuted = Color(0xFFEAF5F4);
-  /// Primary text — deep cool charcoal (`#141A1A`).
-  static const Color textPrimary = Color(0xFF141A1A);
-  static const Color textSecondary = Color(0xFF526160);
-  /// Hint text cleared for AA contrast on white & ice-mint surfaces.
-  static const Color textHint = Color(0xFF667574);
-  static const Color divider = Color(0xFFDDE7E6);
-  static const Color border = Color(0xFFDDE7E6);
-  static const Color skeleton = Color(0xFFEBF2F1);
-  static const Color skeletonHighlight = Color(0xFFF7FAFA);
-  static const Color success = Color(0xFF1B7D78);
-  static const Color warning = Color(0xFFB08D57);
-  static const Color error = Color(0xFFC0392B);
-  static const Color info = Color(0xFF5CB8B2);
-  static const Color overlay = Color(0xCC0E3F3C);
+  /// Soft teal tint well (`#E8F6F5`) for subtle highlights & photography.
+  static const Color surfaceMuted = Color(0xFFE8F6F5);
+  /// Primary text — rich charcoal (`#1F2A2E`).
+  static const Color textPrimary = Color(0xFF1F2A2E);
+  /// Secondary text (`#5F6B70`).
+  static const Color textSecondary = Color(0xFF5F6B70);
+  /// Hint text cleared for AA contrast on white & ivory surfaces.
+  static const Color textHint = Color(0xFF5F6B70);
+  static const Color divider = Color(0xFFE5E7E4);
+  static const Color border = Color(0xFFE5E7E4);
+  static const Color skeleton = Color(0xFFE8ECEA);
+  static const Color skeletonHighlight = Color(0xFFF6F7F5);
+  static const Color success = Color(0xFF1E7F4F);
+  static const Color warning = Color(0xFF9A6200);
+  static const Color error = Color(0xFFB3261E);
+  static const Color info = Color(0xFF0B6E6A);
+  static const Color overlay = Color(0xCC08524F);
 
-  /// Accent Tiffany Teal (`#1B7D78`) — primary brand & luxury highlights.
-  static const Color gold = Color(0xFF1B7D78);
+  /// Accent Deep Teal (`#0B6E6A`) — primary buttons, links, active items.
+  static const Color gold = Color(0xFF0B6E6A);
 
-  /// Soft aqua mist tint for selected chips, banners & highlights.
-  static const Color goldLight = Color(0xFFE6F4F3);
+  /// Soft teal tint (`#E8F6F5`) for selected chips & highlights.
+  static const Color goldLight = Color(0xFFE8F6F5);
 
-  /// Deepened teal (AA contrast for small text on white backgrounds).
-  static const Color goldDark = Color(0xFF0D5C58);
+  /// Pressed / dark teal (`#08524F`) — AA+ contrast for small text.
+  static const Color goldDark = Color(0xFF08524F);
 
-  /// Ink used on aqua/teal fills.
+  /// Ink used on teal fills.
   static const Color onGold = Color(0xFFFFFFFF);
 
   // --- Jewellery storefront brand (architecture §2.1) --------------------
   /// Monochrome primary retained under its legacy semantic name.
-  static const Color copper = Color(0xFF171717);
+  static const Color copper = Color(0xFF1F2A2E);
 
   /// Secondary ink used for muted links and controls.
-  static const Color copperDark = Color(0xFF333333);
+  static const Color copperDark = Color(0xFF08524F);
 
-  /// Pressed state for monochrome controls.
-  static const Color copperPressed = Color(0xFF111111);
+  /// Pressed state for primary controls.
+  static const Color copperPressed = Color(0xFF08524F);
 
   /// Selected chips and subtle eligible-state surfaces.
-  static const Color copperTint = Color(0xFFE6F4F3);
+  static const Color copperTint = Color(0xFFE8F6F5);
 
-  /// Alternate cool mist section band.
-  static const Color warm = Color(0xFFF4FAF9);
+  /// Alternate ivory section band.
+  static const Color warm = Color(0xFFFAF9F6);
 
   /// Hairline dividers / card borders on light surfaces.
-  static const Color hairline = Color(0xFFDDE7E6);
+  static const Color hairline = Color(0xFFE5E7E4);
 
   /// Architectural ink (headings/body) per spec.
-  static const Color ink = Color(0xFF141A1A);
+  static const Color ink = Color(0xFF1F2A2E);
 
   /// Supporting text per spec.
-  static const Color textSupporting = Color(0xFF555555);
+  static const Color textSupporting = Color(0xFF5F6B70);
 
   /// Captions / strikethrough MRP per spec — AA on white and ivory (§10.73).
-  static const Color textMuted = Color(0xFF6B6B6B);
+  static const Color textMuted = Color(0xFF5F6B70);
 
   /// Mobile drawer / dark chrome surface (inferred from white icon set).
   static const Color drawerSurface = Color(0xFF1E1E1E);
@@ -140,16 +141,16 @@ class AppPalette {
   static const Color metalWhite = Color(0xFFE5E5E8);
   static const Color metalRose = Color(0xFFE8B4A0);
 
-  // --- Finalized GEMORA Tiffany Teal semantic aliases (Option A) ---------
-  static const Color tealPrimary = Color(0xFF1B7D78);
-  static const Color tealDeep = Color(0xFF0D5C58);
-  static const Color tealAqua = Color(0xFF5CB8B2);
-  static const Color tealSoft = Color(0xFFE6F4F3);
-  static const Color tealWash = Color(0xFFF4FAF9);
-  static const Color mistBorder = Color(0xFFDDE7E6);
-  static const Color obsidianFooter = Color(0xFF0A1615);
-  /// Decorative only — never use as small text on white backgrounds.
-  static const Color champagneGold = Color(0xFFE6D3A3);
+  // --- Unified Deep Teal semantic aliases --------------------------------
+  static const Color tealPrimary = Color(0xFF0B6E6A);
+  static const Color tealDeep = Color(0xFF08524F);
+  static const Color tealAqua = Color(0xFF0B6E6A);
+  static const Color tealSoft = Color(0xFFE8F6F5);
+  static const Color tealWash = Color(0xFFFAF9F6);
+  static const Color mistBorder = Color(0xFFE5E7E4);
+  static const Color obsidianFooter = Color(0xFF08524F);
+  /// Thin dividers and premium badges only — never small text on white.
+  static const Color champagneGold = Color(0xFFB08D57);
 }
 
 /// Shared layout bounds so customer & admin pages stay visually aligned.

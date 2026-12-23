@@ -33,7 +33,7 @@ class NotificationsScreen extends StatelessWidget {
     final unread = notes.where((n) => !n.read).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4FAF9),
+      backgroundColor: const Color(0xFFFAF9F6),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1440),
@@ -53,7 +53,7 @@ class NotificationsScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF526160),
+                          color: Color(0xFF5F6B70),
                         ),
                       ),
                     ),
@@ -77,7 +77,7 @@ class NotificationsScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF526160),
+                          color: Color(0xFF5F6B70),
                         ),
                       ),
                     ),
@@ -96,7 +96,7 @@ class NotificationsScreen extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF141A1A),
+                        color: Color(0xFF1F2A2E),
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -120,7 +120,7 @@ class NotificationsScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF141A1A),
+                            color: Color(0xFF1F2A2E),
                             letterSpacing: -0.5,
                           ),
                         ),
@@ -131,7 +131,7 @@ class NotificationsScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF526160),
+                            color: Color(0xFF5F6B70),
                           ),
                         ),
                       ],

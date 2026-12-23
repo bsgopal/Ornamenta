@@ -15,13 +15,13 @@ import '../../owner/widgets/order_media_preview.dart';
 import '../../shell/app_header.dart';
 import '../../shell/nav_drawer.dart';
 
-const _ivoryBg = Color(0xFFF4FAF9);
+const _ivoryBg = Color(0xFFFAF9F6);
 const _champagneSurface = Color(0xFFF4EDE0);
 const _softChampagne = Color(0xFFFBF8F2);
-const _cardBorder = Color(0xFFDDE7E6);
+const _cardBorder = Color(0xFFE5E7E4);
 const _antiqueGold = Color(0xFF8B6B3E);
 const _goldBorder = Color(0xFFC5E3E0);
-const _deepUmber = Color(0xFF141A1A);
+const _deepUmber = Color(0xFF1F2A2E);
 const _mutedBronze = Color(0xFF7A6A55);
 
 enum _QueueFilter { all, issued, inProgress, delivered, overdue }
@@ -102,7 +102,7 @@ class _KaarigarWorkbenchScreenState extends State<KaarigarWorkbenchScreen> {
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   border: Border(
-                    top: BorderSide(color: Color(0xFFDDE7E6)),
+                    top: BorderSide(color: Color(0xFFE5E7E4)),
                     bottom: BorderSide(color: _cardBorder),
                   ),
                 ),
@@ -3446,7 +3446,7 @@ void _showToast(BuildContext context, String message, {bool isError = false}) {
       content: Text(message),
       backgroundColor: isError
           ? const Color(0xFFB42318)
-          : const Color(0xFF141A1A),
+          : const Color(0xFF1F2A2E),
     ),
   );
 }

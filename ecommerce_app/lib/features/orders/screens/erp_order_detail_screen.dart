@@ -799,7 +799,7 @@ class _OrderPieceTile extends StatelessWidget {
                       vertical: 4,
                     ),
                     minimumSize: const Size(0, 28),
-                    foregroundColor: const Color(0xFF0D5C58),
+                    foregroundColor: const Color(0xFF08524F),
                     side: const BorderSide(color: Color(0xFFD5BE98)),
                   ),
                   icon: Icon(
@@ -807,7 +807,7 @@ class _OrderPieceTile extends StatelessWidget {
                         ? Icons.star_rounded
                         : Icons.rate_review_outlined,
                     size: 14,
-                    color: const Color(0xFF1B7D78),
+                    color: const Color(0xFF0B6E6A),
                   ),
                   label: Text(
                     existingReview != null
