@@ -445,7 +445,7 @@ class _ViewTabStrip extends StatelessWidget {
           ChoiceChip(
             label: Text(t.$2),
             selected: selected == t.$1,
-            selectedColor: const Color(0xFF380B13),
+            selectedColor: const Color(0xFF0D5C58),
             labelStyle: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,

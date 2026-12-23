@@ -357,7 +357,7 @@ class _OwnerMastersScreenState extends State<OwnerMastersScreen>
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF6EE),
+        color: const Color(0xFFF4FAF9),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -407,7 +407,7 @@ class _OwnerMastersScreenState extends State<OwnerMastersScreen>
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF6EE),
+        color: const Color(0xFFF4FAF9),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -1280,7 +1280,7 @@ class _OwnerMastersScreenState extends State<OwnerMastersScreen>
                       width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFAF6EE),
+                        color: const Color(0xFFF4FAF9),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -1447,7 +1447,7 @@ class _OwnerMastersScreenState extends State<OwnerMastersScreen>
                       width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFAF6EE),
+                        color: const Color(0xFFF4FAF9),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(

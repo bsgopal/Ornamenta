@@ -20,10 +20,10 @@ class LoyaltyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4FAF9),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
+          constraints: const BoxConstraints(maxWidth: 1440),
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
             children: [
@@ -32,21 +32,21 @@ class LoyaltyScreen extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () => navTo(context, '/app'),
-                    child: const Text('Home', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                    child: const Text('Home', style: TextStyle(fontSize: 13, color: Color(0xFF526160))),
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('›', style: TextStyle(fontSize: 14, color: Color(0xFF94A3B8))),
+                    child: Text('›', style: TextStyle(fontSize: 14, color: Color(0xFF667574))),
                   ),
                   InkWell(
                     onTap: () => navTo(context, '/profile'),
-                    child: const Text('Your Account', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                    child: const Text('Your Account', style: TextStyle(fontSize: 13, color: Color(0xFF526160))),
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('›', style: TextStyle(fontSize: 14, color: Color(0xFF94A3B8))),
+                    child: Text('›', style: TextStyle(fontSize: 14, color: Color(0xFF667574))),
                   ),
-                  const Text('Loyalty Points', style: TextStyle(fontSize: 13, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+                  const Text('Loyalty Points', style: TextStyle(fontSize: 13, color: Color(0xFF141A1A), fontWeight: FontWeight.bold)),
                 ],
               ),
               const SizedBox(height: 16),
@@ -57,14 +57,14 @@ class LoyaltyScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF0F172A),
+                  color: Color(0xFF141A1A),
                   letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 4),
               const Text(
                 'Earn points on every hallmarked gold and diamond purchase. Redeem directly at checkout.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                style: TextStyle(fontSize: 13, color: Color(0xFF526160)),
               ),
               const SizedBox(height: 24),
 
@@ -73,7 +73,7 @@ class LoyaltyScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF380B13), Color(0xFF541220)],
+                    colors: [Color(0xFF0D5C58), Color(0xFF541220)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -86,7 +86,7 @@ class LoyaltyScreen extends StatelessWidget {
                     Text(
                       'CLUB LOYAL PRIVILEGE',
                       style: AppTypography.overline.copyWith(
-                        color: const Color(0xFFF0C14B),
+                        color: const Color(0xFF1B7D78),
                         letterSpacing: 1.2,
                       ),
                     ),

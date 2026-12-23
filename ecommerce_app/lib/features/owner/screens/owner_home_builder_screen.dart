@@ -2199,9 +2199,9 @@ class _OwnerHomeBuilderScreenState extends State<OwnerHomeBuilderScreen> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFAF6EE),
+                        color: const Color(0xFFF4FAF9),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFE5DAC6)),
+                        border: Border.all(color: const Color(0xFFDDE7E6)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2211,7 +2211,7 @@ class _OwnerHomeBuilderScreenState extends State<OwnerHomeBuilderScreen> {
                               const Icon(
                                 Icons.dashboard_customize_outlined,
                                 size: 18,
-                                color: Color(0xFF7D5B34),
+                                color: Color(0xFF0D5C58),
                               ),
                               const SizedBox(width: 8),
                               Expanded(

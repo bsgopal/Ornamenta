@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -357,16 +358,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF6E5),
+                        color: AppPalette.tealSoft,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFE0B45B)),
+                        border: Border.all(color: AppPalette.tealAqua),
                       ),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.timer_off_outlined,
                             size: 18,
-                            color: Color(0xFF8B5E14),
+                            color: AppPalette.tealDeep,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -375,7 +376,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   .watch<AuthProvider>()
                                   .sessionExpiredMessage!,
                               style: const TextStyle(
-                                color: Color(0xFF5D3D08),
+                                color: AppPalette.textPrimary,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -411,15 +412,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: _sendOtp,
                     ),
                   ] else ...[
-                    AppTextField(
+                    _OtpPinBoxes(
                       controller: _otpController,
-                      label: '6-digit code',
-                      hint: AuthProvider.demoOtp,
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      keyboardType: TextInputType.number,
-                      maxLength: 6,
+                      length: 6,
                       validator: AuthProvider.validateOtp,
-                      onFieldSubmitted: (_) => _verify(),
+                      onSubmitted: (_) => _verify(),
                     ),
                     SizedBox(height: spacing / 2),
                     Container(
@@ -740,6 +737,162 @@ class _BrandPanel extends StatelessWidget {
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+class _OtpPinBoxes extends StatefulWidget {
+  const _OtpPinBoxes({
+    required this.controller,
+    this.length = 6,
+    this.validator,
+    this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final int length;
+  final FormFieldValidator<String>? validator;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  State<_OtpPinBoxes> createState() => _OtpPinBoxesState();
+}
+
+class _OtpPinBoxesState extends State<_OtpPinBoxes> {
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onChanged);
+    _focusNode.addListener(_onChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onChanged);
+    _focusNode.removeListener(_onChanged);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = widget.controller.text;
+    final hasFocus = _focusNode.hasFocus;
+
+    return FormField<String>(
+      initialValue: text,
+      validator: (_) => widget.validator?.call(widget.controller.text),
+      builder: (field) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '6-digit verification code',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppPalette.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _focusNode.requestFocus(),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: List.generate(widget.length, (i) {
+                      final char = i < text.length ? text[i] : '';
+                      final isActive =
+                          hasFocus &&
+                          (i == text.length ||
+                              (text.length == widget.length &&
+                                  i == widget.length - 1));
+                      return Expanded(
+                        child: Container(
+                          height: 50,
+                          margin: EdgeInsets.only(
+                            right: i == widget.length - 1 ? 0 : 8,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: char.isNotEmpty
+                                ? AppPalette.tealWash
+                                : AppPalette.surface,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: field.hasError
+                                  ? AppPalette.error
+                                  : isActive
+                                  ? AppPalette.tealPrimary
+                                  : AppPalette.mistBorder,
+                              width: isActive ? 1.8 : 1.0,
+                            ),
+                          ),
+                          child: Text(
+                            char,
+                            style: const TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              color: AppPalette.textPrimary,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  // Transparent single input enables native paste, backspace,
+                  // keyboard navigation, and SMS autofill without changing APIs.
+                  Positioned.fill(
+                    child: Opacity(
+                      opacity: 0.0,
+                      child: TextField(
+                        controller: widget.controller,
+                        focusNode: _focusNode,
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        maxLength: widget.length,
+                        showCursor: false,
+                        enableInteractiveSelection: true,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(widget.length),
+                        ],
+                        onChanged: (v) => field.didChange(v),
+                        onSubmitted: widget.onSubmitted,
+                        decoration: const InputDecoration(
+                          counterText: '',
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (field.hasError) ...[
+              const SizedBox(height: 6),
+              Text(
+                field.errorText!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppPalette.error,
+                ),
+              ),
+            ],
+          ],
         );
       },
     );

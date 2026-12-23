@@ -2860,7 +2860,7 @@ class BridalBanner extends StatelessWidget {
               child: Ink(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF140F0B), Color(0xFF2B221B)],
+                    colors: [Color(0xFF141A1A), Color(0xFF2B221B)],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),

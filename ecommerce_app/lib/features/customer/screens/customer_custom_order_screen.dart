@@ -369,7 +369,7 @@ class _CustomerCustomOrderScreenState extends State<CustomerCustomOrderScreen> {
         centerTitle: false,
         showBack: true,
         onBackPressed: () => navBack(context),
-        foregroundColor: const Color(0xFF380B13),
+        foregroundColor: const Color(0xFF0D5C58),
         backgroundColor: Colors.white,
         actions: [
           Padding(
@@ -378,7 +378,7 @@ class _CustomerCustomOrderScreenState extends State<CustomerCustomOrderScreen> {
               icon: const Icon(Icons.add, size: 18),
               label: const Text('New Custom Order'),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF380B13),
+                backgroundColor: const Color(0xFF0D5C58),
                 foregroundColor: Colors.white,
                 minimumSize: const Size(0, 36),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -404,7 +404,7 @@ class _CustomerCustomOrderScreenState extends State<CustomerCustomOrderScreen> {
                       Icon(
                         Icons.design_services_outlined,
                         size: 64,
-                        color: const Color(0xFF380B13).withValues(alpha: 0.7),
+                        color: const Color(0xFF0D5C58).withValues(alpha: 0.7),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -428,7 +428,7 @@ class _CustomerCustomOrderScreenState extends State<CustomerCustomOrderScreen> {
                         icon: const Icon(Icons.add),
                         label: const Text('Create Custom Order'),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF380B13),
+                          backgroundColor: const Color(0xFF0D5C58),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 24,
@@ -458,7 +458,7 @@ class _CustomerCustomOrderScreenState extends State<CustomerCustomOrderScreen> {
                             icon: const Icon(Icons.add),
                             label: const Text('Create Custom Order'),
                             style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF380B13),
+                              backgroundColor: const Color(0xFF0D5C58),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20,
@@ -534,7 +534,7 @@ class _CustomerCustomOrderScreenState extends State<CustomerCustomOrderScreen> {
                       vertical: isCompact ? 12 : 16,
                     ),
                     decoration: const BoxDecoration(
-                      color: Color(0xFF380B13),
+                      color: Color(0xFF0D5C58),
                       border: Border(
                         bottom: BorderSide(color: Color(0xFFD4AF37), width: 2),
                       ),
@@ -696,7 +696,7 @@ class _CustomerCustomOrderScreenState extends State<CustomerCustomOrderScreen> {
                                       Icon(
                                         Icons.event_available_outlined,
                                         size: 18,
-                                        color: Color(0xFF7D5B34),
+                                        color: Color(0xFF0D5C58),
                                       ),
                                       SizedBox(width: 6),
                                       Text(
@@ -866,9 +866,9 @@ class _CustomerCustomOrderScreenState extends State<CustomerCustomOrderScreen> {
                                     : 'Add Another Item',
                               ),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF380B13),
+                                foregroundColor: const Color(0xFF0D5C58),
                                 side: const BorderSide(
-                                  color: Color(0xFF380B13),
+                                  color: Color(0xFF0D5C58),
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
@@ -906,7 +906,7 @@ class _CustomerCustomOrderScreenState extends State<CustomerCustomOrderScreen> {
                                   size: 18,
                                 ),
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF380B13),
+                            backgroundColor: const Color(0xFF0D5C58),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
@@ -1364,12 +1364,12 @@ class _CustomOrderItemFormState extends State<_CustomOrderItemForm> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFCF9F4),
+        color: const Color(0xFFF4FAF9),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: hasInvalidOrder
               ? AppPalette.warning
-              : const Color(0xFFE5DAC6),
+              : const Color(0xFFDDE7E6),
         ),
       ),
       child: Column(
@@ -1390,7 +1390,7 @@ class _CustomOrderItemFormState extends State<_CustomOrderItemForm> {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF3E2D18),
+                    color: Color(0xFF141A1A),
                   ),
                 ),
               ),
@@ -1644,7 +1644,7 @@ class _CustomOrderItemFormState extends State<_CustomOrderItemForm> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF380B13),
+                        color: const Color(0xFF0D5C58),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -2388,7 +2388,7 @@ class _CustomOrderItemFormState extends State<_CustomOrderItemForm> {
                                   : 'Add Item to Table',
                             ),
                             style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF7D5B34),
+                              backgroundColor: const Color(0xFF0D5C58),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 16,
@@ -2560,7 +2560,7 @@ class _AddedCustomItemsTable extends StatelessWidget {
                     const Icon(
                       Icons.table_rows_outlined,
                       size: 18,
-                      color: Color(0xFF380B13),
+                      color: Color(0xFF0D5C58),
                     ),
                     const SizedBox(width: 8),
                     Flexible(
@@ -2621,7 +2621,7 @@ class _AddedCustomItemsTable extends StatelessWidget {
                     constraints: BoxConstraints(minWidth: constraints.maxWidth),
                     child: DataTable(
                       headingRowColor: WidgetStateProperty.all(
-                        const Color(0xFFFCF9F4),
+                        const Color(0xFFF4FAF9),
                       ),
                       dataRowMinHeight: 54,
                       dataRowMaxHeight: 82,
@@ -2726,7 +2726,7 @@ class _AddedCustomItemsTable extends StatelessWidget {
                                       icon: const Icon(
                                         Icons.edit_outlined,
                                         size: 18,
-                                        color: Color(0xFF7D5B34),
+                                        color: Color(0xFF0D5C58),
                                       ),
                                       onPressed: () => onEdit(i),
                                     ),
@@ -2767,7 +2767,7 @@ class _AddedCustomItemsTable extends StatelessWidget {
       style: const TextStyle(
         fontSize: 11.5,
         fontWeight: FontWeight.w700,
-        color: Color(0xFF380B13),
+        color: Color(0xFF0D5C58),
       ),
     ),
   );
@@ -2789,7 +2789,7 @@ class _AddedCustomItemsTable extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFFFDF5E6) : const Color(0xFFFCF9F4),
+        color: isSelected ? const Color(0xFFFDF5E6) : const Color(0xFFF4FAF9),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: isSelected ? AppPalette.goldDark : const Color(0xFFE6DDD0),
@@ -2802,7 +2802,7 @@ class _AddedCustomItemsTable extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 11,
-                backgroundColor: const Color(0xFF380B13),
+                backgroundColor: const Color(0xFF0D5C58),
                 child: Text(
                   '${i + 1}',
                   style: const TextStyle(
@@ -2830,7 +2830,7 @@ class _AddedCustomItemsTable extends StatelessWidget {
                 icon: const Icon(
                   Icons.edit_outlined,
                   size: 18,
-                  color: Color(0xFF7D5B34),
+                  color: Color(0xFF0D5C58),
                 ),
                 onPressed: () => onEdit(i),
               ),
@@ -3130,7 +3130,7 @@ class _CustomOrderCard extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF7D5B34),
+                                  color: Color(0xFF0D5C58),
                                 ),
                               ),
                             if (order.revisedDeliveryDate != null)
@@ -3139,7 +3139,7 @@ class _CustomOrderCard extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF380B13),
+                                  color: Color(0xFF0D5C58),
                                 ),
                               ),
                           ],

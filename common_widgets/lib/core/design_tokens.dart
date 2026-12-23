@@ -139,6 +139,34 @@ class AppPalette {
   static const Color metalYellow = Color(0xFFE6C46A);
   static const Color metalWhite = Color(0xFFE5E5E8);
   static const Color metalRose = Color(0xFFE8B4A0);
+
+  // --- Finalized GEMORA Tiffany Teal semantic aliases (Option A) ---------
+  static const Color tealPrimary = Color(0xFF1B7D78);
+  static const Color tealDeep = Color(0xFF0D5C58);
+  static const Color tealAqua = Color(0xFF5CB8B2);
+  static const Color tealSoft = Color(0xFFE6F4F3);
+  static const Color tealWash = Color(0xFFF4FAF9);
+  static const Color mistBorder = Color(0xFFDDE7E6);
+  static const Color obsidianFooter = Color(0xFF0A1615);
+  /// Decorative only — never use as small text on white backgrounds.
+  static const Color champagneGold = Color(0xFFE6D3A3);
+}
+
+/// Shared layout bounds so customer & admin pages stay visually aligned.
+class AppLayout {
+  const AppLayout._();
+
+  static const double customerMaxWidth = 1440;
+  static const double dialogSmall = 440;
+  static const double dialogMedium = 720;
+  static const double dialogLarge = 1100;
+  static const double sidePanel = 640;
+
+  static EdgeInsets customerPadding(double width) {
+    if (width >= 1024) return const EdgeInsets.symmetric(horizontal: 48);
+    if (width >= 768) return const EdgeInsets.symmetric(horizontal: 24);
+    return const EdgeInsets.symmetric(horizontal: 16);
+  }
 }
 
 /// Dark-mode counterparts of [AppPalette].

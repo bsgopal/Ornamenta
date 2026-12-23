@@ -36,7 +36,7 @@ class ProfileScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF380B13),
+                  color: const Color(0xFF0D5C58),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
@@ -52,7 +52,7 @@ class ProfileScreen extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
-                    color: Color(0xFF380B13),
+                    color: Color(0xFF0D5C58),
                   ),
                 ),
               ),
@@ -139,12 +139,12 @@ class ProfileScreen extends StatelessWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(UiMessages.updated('Profile credentials')),
-                          backgroundColor: const Color(0xFF380B13),
+                          backgroundColor: const Color(0xFF0D5C58),
                         ),
                       );
                     },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF380B13),
+                backgroundColor: const Color(0xFF0D5C58),
                 foregroundColor: const Color(0xFFD4AF37),
               ),
               child: saving
@@ -174,7 +174,7 @@ class ProfileScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF380B13),
+                color: const Color(0xFF0D5C58),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(
@@ -189,7 +189,7 @@ class ProfileScreen extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
-                color: Color(0xFF380B13),
+                color: Color(0xFF0D5C58),
               ),
             ),
           ],
@@ -210,7 +210,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: const [
-                    Icon(Icons.phone_in_talk, color: Color(0xFF380B13)),
+                    Icon(Icons.phone_in_talk, color: Color(0xFF0D5C58)),
                     SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -221,7 +221,7 @@ class ProfileScreen extends StatelessWidget {
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
-                              color: Color(0xFF380B13),
+                              color: Color(0xFF0D5C58),
                             ),
                           ),
                           Text(
@@ -240,7 +240,7 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
-                  color: Color(0xFF380B13),
+                  color: Color(0xFF0D5C58),
                 ),
               ),
               const SizedBox(height: 8),
@@ -372,7 +372,7 @@ class ProfileScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF380B13), Color(0xFF541220)],
+                      colors: [Color(0xFF0D5C58), Color(0xFF541220)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -382,7 +382,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF380B13).withValues(alpha: 0.15),
+                        color: const Color(0xFF0D5C58).withValues(alpha: 0.15),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -455,7 +455,7 @@ class ProfileScreen extends StatelessWidget {
                                           Icon(
                                             Icons.verified,
                                             size: 13,
-                                            color: Color(0xFFF0C14B),
+                                            color: Color(0xFF1B7D78),
                                           ),
                                           SizedBox(width: 4),
                                           Flexible(

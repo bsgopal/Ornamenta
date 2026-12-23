@@ -47,7 +47,7 @@ class _CartScreenState extends State<CartScreen> {
     final desktop = Responsive.isDesktop(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4FAF9),
       body: lines.isEmpty
           ? _empty(context, config, store)
           : desktop
@@ -85,7 +85,7 @@ class _CartScreenState extends State<CartScreen> {
                         'Home',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF526160),
                         ),
                       ),
                     ),
@@ -95,7 +95,7 @@ class _CartScreenState extends State<CartScreen> {
                         '›',
                         style: TextStyle(
                           fontSize: 14,
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFF667574),
                         ),
                       ),
                     ),
@@ -103,7 +103,7 @@ class _CartScreenState extends State<CartScreen> {
                       'Shopping Cart',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF141A1A),
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -118,7 +118,7 @@ class _CartScreenState extends State<CartScreen> {
                       style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF141A1A),
                       ),
                     ),
                     TextButton.icon(

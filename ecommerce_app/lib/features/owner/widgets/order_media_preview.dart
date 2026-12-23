@@ -261,7 +261,7 @@ class CustomOrderAssignmentPreviewCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF6EE),
+        color: const Color(0xFFF4FAF9),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE0D1B8)),
       ),
@@ -283,7 +283,7 @@ class CustomOrderAssignmentPreviewCard extends StatelessWidget {
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 13.5,
-                  color: Color(0xFF380B13),
+                  color: Color(0xFF0D5C58),
                 ),
               ),
               OrderLinkBadges(
@@ -325,7 +325,7 @@ class CustomOrderAssignmentPreviewCard extends StatelessWidget {
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
-                color: Color(0xFF380B13),
+                color: Color(0xFF0D5C58),
               ),
             ),
             const SizedBox(height: 8),
@@ -409,7 +409,7 @@ class _CustomItemSpecTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFEAE0CF)),
+        border: Border.all(color: const Color(0xFFDDE7E6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -456,7 +456,7 @@ class CustomerOrderAssignmentPreviewCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF6EE),
+        color: const Color(0xFFF4FAF9),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE0D1B8)),
       ),
@@ -472,7 +472,7 @@ class CustomerOrderAssignmentPreviewCard extends StatelessWidget {
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 13.5,
-                  color: Color(0xFF380B13),
+                  color: Color(0xFF0D5C58),
                 ),
               ),
               if (order.linkedWorkshopOrderNumbers.isNotEmpty)

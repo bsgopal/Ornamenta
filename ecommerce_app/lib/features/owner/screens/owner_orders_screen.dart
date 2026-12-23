@@ -332,7 +332,7 @@ class _OwnerOrdersScreenState extends State<OwnerOrdersScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFAF6EE),
+                        color: const Color(0xFFF4FAF9),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: const Color(0xFFD4AF37)),
                       ),
@@ -2034,7 +2034,7 @@ class _OwnerOrdersScreenState extends State<OwnerOrdersScreen> {
                                   icon: const Icon(
                                     Icons.factory_outlined,
                                     size: 18,
-                                    color: Color(0xFF7D5B34),
+                                    color: Color(0xFF0D5C58),
                                   ),
                                   onPressed: () =>
                                       openDirectShopOrderFromCustomerOrderDialog(
@@ -2048,7 +2048,7 @@ class _OwnerOrdersScreenState extends State<OwnerOrdersScreen> {
                                   icon: const Icon(
                                     Icons.point_of_sale_outlined,
                                     size: 18,
-                                    color: Color(0xFF140F0B),
+                                    color: Color(0xFF141A1A),
                                   ),
                                   onPressed: () => context.go('/owner/billing'),
                                 ),

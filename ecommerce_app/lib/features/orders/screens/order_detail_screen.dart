@@ -203,7 +203,7 @@ class OrderDetailScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF380B13),
+                      color: Color(0xFF0D5C58),
                     ),
                   ),
                 ),
@@ -1213,7 +1213,7 @@ class _JewelleryTimelineRow extends StatelessWidget {
                           ? Icon(
                               step.icon,
                               size: 15,
-                              color: const Color(0xFF380B13),
+                              color: const Color(0xFF0D5C58),
                             )
                           : Icon(step.icon, size: 14, color: Colors.grey[400])),
               ),
@@ -1246,7 +1246,7 @@ class _JewelleryTimelineRow extends StatelessWidget {
                               : (done ? FontWeight.w600 : FontWeight.w500),
                           fontSize: 13.5,
                           color: current
-                              ? const Color(0xFF380B13)
+                              ? const Color(0xFF0D5C58)
                               : (done
                                     ? Theme.of(context).colorScheme.onSurface
                                     : AppPalette.textMuted),
@@ -1468,7 +1468,7 @@ class _ItemRow extends StatelessWidget {
                                 vertical: 4,
                               ),
                               minimumSize: const Size(0, 28),
-                              foregroundColor: const Color(0xFF7D5B34),
+                              foregroundColor: const Color(0xFF0D5C58),
                               side: const BorderSide(color: Color(0xFFD5BE98)),
                             ),
                             icon: Icon(
@@ -1476,7 +1476,7 @@ class _ItemRow extends StatelessWidget {
                                   ? Icons.star_rounded
                                   : Icons.rate_review_outlined,
                               size: 14,
-                              color: const Color(0xFFC59F58),
+                              color: const Color(0xFF1B7D78),
                             ),
                             label: Text(
                               existingReview != null

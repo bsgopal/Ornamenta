@@ -22,10 +22,10 @@ class CouponsScreen extends StatelessWidget {
     final subtotal = store.cartSubtotal;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4FAF9),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
+          constraints: const BoxConstraints(maxWidth: 1440),
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
             children: [
@@ -34,21 +34,21 @@ class CouponsScreen extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () => navTo(context, '/app'),
-                    child: const Text('Home', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                    child: const Text('Home', style: TextStyle(fontSize: 13, color: Color(0xFF526160))),
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('›', style: TextStyle(fontSize: 14, color: Color(0xFF94A3B8))),
+                    child: Text('›', style: TextStyle(fontSize: 14, color: Color(0xFF667574))),
                   ),
                   InkWell(
                     onTap: () => navTo(context, '/profile'),
-                    child: const Text('Your Account', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                    child: const Text('Your Account', style: TextStyle(fontSize: 13, color: Color(0xFF526160))),
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text('›', style: TextStyle(fontSize: 14, color: Color(0xFF94A3B8))),
+                    child: Text('›', style: TextStyle(fontSize: 14, color: Color(0xFF667574))),
                   ),
-                  const Text('Coupons & Offers', style: TextStyle(fontSize: 13, color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+                  const Text('Coupons & Offers', style: TextStyle(fontSize: 13, color: Color(0xFF141A1A), fontWeight: FontWeight.bold)),
                 ],
               ),
               const SizedBox(height: 16),
@@ -59,14 +59,14 @@ class CouponsScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF0F172A),
+                  color: Color(0xFF141A1A),
                   letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 4),
               const Text(
                 'Coupons apply to your order subtotal. Making-charge waivers and festival vouchers update in real-time with your bag.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                style: TextStyle(fontSize: 13, color: Color(0xFF526160)),
               ),
               const SizedBox(height: 24),
 

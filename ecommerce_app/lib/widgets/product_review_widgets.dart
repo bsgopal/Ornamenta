@@ -123,7 +123,7 @@ Future<void> showProductReviewDialog(
                               : Icons.star_outline_rounded,
                           size: 30,
                           color: star <= selectedRating
-                              ? const Color(0xFFC59F58)
+                              ? const Color(0xFF1B7D78)
                               : AppPalette.textHint,
                         ),
                       ),
@@ -536,7 +536,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                                             : Icons.star_outline_rounded),
                                   size: 18,
                                   color: widget.product.rating >= s - 0.5
-                                      ? const Color(0xFFC59F58)
+                                      ? const Color(0xFF1B7D78)
                                       : AppPalette.textHint,
                                 ),
                             ],
@@ -672,7 +672,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                                       ? Icons.star_rounded
                                       : Icons.star_outline_rounded,
                                   color: star <= _selectedRating
-                                      ? const Color(0xFFC59F58)
+                                      ? const Color(0xFF1B7D78)
                                       : AppPalette.textHint,
                                 ),
                               ),
@@ -851,7 +851,7 @@ class _ProductReviewsPanelState extends State<ProductReviewsPanel> {
                                         : Icons.star_outline_rounded,
                                     size: 15,
                                     color: s <= r.rating
-                                        ? const Color(0xFFC59F58)
+                                        ? const Color(0xFF1B7D78)
                                         : AppPalette.textHint,
                                   ),
                               ],

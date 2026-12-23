@@ -33,10 +33,10 @@ class NotificationsScreen extends StatelessWidget {
     final unread = notes.where((n) => !n.read).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF4FAF9),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
+          constraints: const BoxConstraints(maxWidth: 1440),
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
             children: [
@@ -53,7 +53,7 @@ class NotificationsScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF526160),
                         ),
                       ),
                     ),
@@ -62,7 +62,7 @@ class NotificationsScreen extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
                       '›',
-                      style: TextStyle(fontSize: 14, color: Color(0xFF94A3B8)),
+                      style: TextStyle(fontSize: 14, color: Color(0xFF667574)),
                     ),
                   ),
                   Flexible(
@@ -77,7 +77,7 @@ class NotificationsScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF526160),
                         ),
                       ),
                     ),
@@ -86,7 +86,7 @@ class NotificationsScreen extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
                       '›',
-                      style: TextStyle(fontSize: 14, color: Color(0xFF94A3B8)),
+                      style: TextStyle(fontSize: 14, color: Color(0xFF667574)),
                     ),
                   ),
                   Flexible(
@@ -96,7 +96,7 @@ class NotificationsScreen extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF141A1A),
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -120,7 +120,7 @@ class NotificationsScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF0F172A),
+                            color: Color(0xFF141A1A),
                             letterSpacing: -0.5,
                           ),
                         ),
@@ -131,7 +131,7 @@ class NotificationsScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF64748B),
+                            color: Color(0xFF526160),
                           ),
                         ),
                       ],

@@ -469,7 +469,7 @@ class _HomeTabState extends State<_HomeTab>
       ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF1A1614), Color(0xFF380B13)],
+          colors: [Color(0xFF1A1614), Color(0xFF0D5C58)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -600,7 +600,7 @@ class _HomeTabState extends State<_HomeTab>
         vertical: 8,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF131921), // High-density marketplace navy
+        color: const Color(0xFF0D5C58), // High-density marketplace navy
         border: Border(
           bottom: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
         ),
@@ -618,7 +618,7 @@ class _HomeTabState extends State<_HomeTab>
               const Icon(
                 Icons.location_on_outlined,
                 size: 16,
-                color: Color(0xFFF0C14B),
+                color: Color(0xFF1B7D78),
               ),
               const SizedBox(width: 6),
               RichText(
@@ -771,7 +771,7 @@ class _HomeTabState extends State<_HomeTab>
           ),
           // Search Action Button
           Material(
-            color: const Color(0xFFF0C14B),
+            color: const Color(0xFF1B7D78),
             borderRadius: const BorderRadius.horizontal(
               right: Radius.circular(7),
             ),
@@ -980,7 +980,7 @@ class _HomeTabState extends State<_HomeTab>
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF6EE),
+        color: const Color(0xFFF4FAF9),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: const Color(0xFFD6C2A3).withValues(alpha: 0.7),
@@ -991,13 +991,13 @@ class _HomeTabState extends State<_HomeTab>
         children: [
           Row(
             children: [
-              const Icon(Icons.shield_outlined, color: Color(0xFF7D5B34), size: 22),
+              const Icon(Icons.shield_outlined, color: Color(0xFF0D5C58), size: 22),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
                   'THE ATELIER JEWELLERY ASSURANCE',
                   style: TextStyle(
-                    color: Color(0xFF7D5B34),
+                    color: Color(0xFF0D5C58),
                     fontSize: 15,
                     fontFamily: 'serif',
                     fontWeight: FontWeight.w700,
@@ -1033,7 +1033,7 @@ class _HomeTabState extends State<_HomeTab>
                           ),
                           child: Icon(
                             item['icon'] as IconData,
-                            color: const Color(0xFF7D5B34),
+                            color: const Color(0xFF0D5C58),
                             size: 19,
                           ),
                         ),

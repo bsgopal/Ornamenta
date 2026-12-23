@@ -1111,7 +1111,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
               // ─── 1. Auto-Generated Batch Session Bar ───────────────────────
               if (widget.productId == null)
                 Card(
-                  color: const Color(0xFFFAF6EE),
+                  color: const Color(0xFFF4FAF9),
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Wrap(
@@ -1121,7 +1121,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                       children: [
                         const Icon(
                           Icons.layers_outlined,
-                          color: Color(0xFF140F0B),
+                          color: Color(0xFF141A1A),
                         ),
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 420),
@@ -1725,7 +1725,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                               decoration: InputDecoration(
                                 labelText: 'Locked Auto-Generated SKU ID',
                                 filled: true,
-                                fillColor: const Color(0xFFFAF6EE),
+                                fillColor: const Color(0xFFF4FAF9),
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                                 suffixIcon: IconButton(
@@ -2180,7 +2180,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAF6EE),
+                      color: const Color(0xFFF4FAF9),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: const Color(0xFFD4AF37)),
                     ),
@@ -2191,7 +2191,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                           'SKU: ${_skuCtrl.text.isEmpty ? "Pending Metal+Item" : _skuCtrl.text}',
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF140F0B),
+                            color: Color(0xFF141A1A),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -2219,7 +2219,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF140F0B),
+                            color: Color(0xFF141A1A),
                           ),
                         ),
                       ],
@@ -2289,7 +2289,7 @@ class _OwnerProductFormScreenState extends State<OwnerProductFormScreen> {
                             const Icon(
                               Icons.inventory_2_outlined,
                               size: 19,
-                              color: Color(0xFF140F0B),
+                              color: Color(0xFF141A1A),
                             ),
                             const SizedBox(width: 8),
                             Expanded(

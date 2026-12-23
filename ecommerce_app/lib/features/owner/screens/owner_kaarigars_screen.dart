@@ -364,7 +364,7 @@ class _OwnerKaarigarsScreenState extends State<OwnerKaarigarsScreen>
                           IconButton(icon: const Icon(Icons.edit_outlined, size: 18), onPressed: () => _openKaarigarDialog(context, existing: k)),
                           IconButton(
                             tooltip: 'Settle Wages',
-                            icon: const Icon(Icons.payments_outlined, size: 18, color: Color(0xFF140F0B)),
+                            icon: const Icon(Icons.payments_outlined, size: 18, color: Color(0xFF141A1A)),
                             onPressed: () => _openPayDialog(context, erp, preselect: k),
                           ),
                           IconButton(

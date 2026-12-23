@@ -788,7 +788,7 @@ class _OwnerMenuState extends State<_OwnerMenu> {
                         width: 44,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF140F0B), Color(0xFF2B221B)],
+                            colors: [Color(0xFF141A1A), Color(0xFF2B221B)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -811,7 +811,7 @@ class _OwnerMenuState extends State<_OwnerMenu> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF140F0B), Color(0xFF2B221B)],
+                        colors: [Color(0xFF141A1A), Color(0xFF2B221B)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -1295,7 +1295,7 @@ class _OwnerTopHeader extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAF6EE),
+                      color: const Color(0xFFF4FAF9),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: const Color(0xFFB08D57)),
                     ),
@@ -1306,7 +1306,7 @@ class _OwnerTopHeader extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF140F0B),
+                        color: Color(0xFF141A1A),
                       ),
                     ),
                   ),
@@ -1417,7 +1417,7 @@ class _OwnerTopHeader extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 13,
-                        backgroundColor: const Color(0xFF140F0B),
+                        backgroundColor: const Color(0xFF141A1A),
                         child: Text(
                           user?.initials ?? 'U',
                           style: const TextStyle(
@@ -1688,7 +1688,7 @@ class _OwnerRealtimeAlertBannerState extends State<_OwnerRealtimeAlertBanner> {
             const Icon(
               Icons.notifications_active_outlined,
               size: 18,
-              color: Color(0xFF140F0B),
+              color: Color(0xFF141A1A),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -1699,7 +1699,7 @@ class _OwnerRealtimeAlertBannerState extends State<_OwnerRealtimeAlertBanner> {
                 style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF282019),
+                  color: Color(0xFF141A1A),
                 ),
               ),
             ),
